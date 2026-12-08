@@ -1,0 +1,100 @@
+/* 美術原型整合（2026-11-29）：字型、主選單、四格漫畫、書桌近景與委託信、劇情對話框。素材在 assets/art/。 */
+@font-face{font-family:"ThenKhung";src:url("../fonts/proto/ThenKhung-subset.woff2") format("woff2");font-weight:400;font-display:swap}
+/* 字型未上傳（授權未確認）：改用系統字型 */
+:root{--motion:1;--op-ink:#4c3028}
+body{font-family:"Ming A","Noto Serif TC","Songti TC","PMingLiU",serif}
+h1,h2,h3,.front-title,.panel-h h2,.op-paper h2{font-family:"ThenKhung","Noto Serif TC","Songti TC",serif;font-weight:400}
+
+/* 原型的黃銅框按鈕 */
+.ornate{font:inherit;color:#fff4dd;cursor:pointer;border:8px solid transparent;border-image:url("../assets/art/ui/ui_plate.png") 25 fill stretch;background:none;padding:.27em .9em;letter-spacing:.08em}
+.ornate:is(:hover,:focus-visible){filter:brightness(1.13)}
+.ornate:focus-visible{outline:2px solid #ffe5a7;outline-offset:3px}
+.ornate:disabled{filter:grayscale(.6) brightness(.8);opacity:.6;cursor:default}
+.ornate.ghost{filter:saturate(.5) brightness(.9)}
+
+/* ---------- 主選單（置中） ---------- */
+body.at-menu .bar{display:none}
+.front{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden;background:#291916;z-index:5}
+.front-bg{position:absolute;inset:0}
+.front-bg img{width:100%;height:100%;object-fit:cover;filter:blur(5px) brightness(.72) saturate(.9);transform:scale(1.04)}
+.front-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,#39271c45,#332019c9)}
+.front-in{position:relative;display:grid;justify-items:center;gap:clamp(10px,2.4vh,26px);padding:16px}
+.front-title{text-align:center;color:#ffe9bf;text-shadow:0 2px 0 #5b2e20,0 4px 13px #2e140e}
+.front-title .case{display:flex;align-items:center;justify-content:center;gap:.8em;letter-spacing:.3em;font-size:clamp(13px,1.6vw,19px);color:#f3d3a0}
+.front-title .case i{display:block;width:clamp(30px,5vw,70px);height:1px;background:#e7bd84}
+.front-title h1{margin:.05em 0;font-size:clamp(44px,7.2vw,96px);letter-spacing:.12em;padding-left:.12em;line-height:1.2}
+.front-title .issue{font:italic 400 clamp(12px,1.3vw,17px) Georgia,serif;letter-spacing:.35em;color:#f0d3a8}
+.front-menu{display:grid;gap:clamp(6px,1vh,10px);width:clamp(230px,26vw,335px)}
+.front-menu button{min-height:44px;font-size:clamp(16px,1.6vw,21px);line-height:1.22}
+.front-menu .ornate.main{color:#fff}
+.front-menu .sub{font:inherit;cursor:pointer;color:#f6e4c4;background:#654438;border:1px solid #b68c5e;border-radius:9px;box-shadow:inset 0 0 0 2px #4a2f25,0 .18em 0 #392118;padding:.35em .7em;letter-spacing:.12em}
+.front-menu .sub:is(:hover,:focus-visible){background:#8f4a3e;outline:2px solid #ffe5a7;outline-offset:2px}
+
+/* ---------- 紙張對話框（設定、製作團隊、覆寫確認、委託信） ---------- */
+.op-modal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:16px;background:#2e1b1a66;backdrop-filter:blur(8px);animation:op-in calc(.22s * var(--motion)) ease-out both}
+.op-modal.out{animation:op-out calc(.2s * var(--motion)) ease-in both}
+@keyframes op-in{from{opacity:0}}
+@keyframes op-out{to{opacity:0}}
+.op-paper{position:relative;width:min(92vw,490px);max-height:88vh;overflow:auto;padding:clamp(19px,4vh,35px) clamp(20px,5vw,42px);color:var(--op-ink);border:2px solid #6d3a26;outline:1px solid #e8b278;outline-offset:-8px;
+  background:linear-gradient(#fff3d777,#fff3d777),url("../assets/art/ui/ui_paper_news.webp");background-size:auto,440px;box-shadow:0 18px 50px #1a0d0a99}
+.op-paper h2{margin:.22em 0 .42em;font-size:clamp(24px,4.5vw,36px);letter-spacing:.13em;color:#4c2a1e}
+.op-paper .paper-kicker{font-size:.72rem;letter-spacing:.16em;color:#86513b;border-bottom:1px solid #b27e557f;padding-bottom:.7em;padding-right:2em}
+.op-paper p{font-size:clamp(14px,2.7vmin,16px);line-height:1.7;margin:.6em 0}
+.op-paper .fic{font-size:13px;color:#8a6a58}
+.op-x{position:absolute;right:12px;top:12px;width:40px;height:40px;border:1px solid #6d3a26;background:#fbf0da;color:#6d3a26;font-size:22px;line-height:1;cursor:pointer}
+.op-x:focus-visible{outline:2px solid #8b422f;outline-offset:2px}
+.op-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:1em}
+.op-check{display:flex;gap:.6em;align-items:center;font-size:16px;min-height:44px;cursor:pointer}
+.op-check input{width:20px;height:20px}
+.letter-paper .sign{text-align:right}
+.paper-footer{margin-top:.65em;border-top:1px solid #b07e55;display:flex;justify-content:space-between;align-items:center;padding-top:.65em}
+.paper-footer img{width:32px;height:32px}
+.letter-paper .ornate{font-size:17px}
+
+/* ---------- 四格漫畫 ---------- */
+.prologue{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#221613;transition:opacity calc(.35s * var(--motion))}
+.prologue.out{opacity:0}
+.comic-art{position:relative;width:min(100vw,137.73dvh);aspect-ratio:1701/1235}
+.comic-panel{position:absolute;inset:0;visibility:hidden;background-position:center;background-size:100% 100%}
+.comic-panel:nth-child(2){--comic-offset:-9%}
+.comic-art:not([data-n="0"]) .comic-panel:nth-child(1),
+.comic-art:is([data-n="2"],[data-n="3"],[data-n="4"]) .comic-panel:nth-child(2),
+.comic-art:is([data-n="3"],[data-n="4"]) .comic-panel:nth-child(3),
+.comic-art[data-n="4"] .comic-panel:nth-child(4){visibility:visible;animation:comic-slide calc(.42s * var(--motion)) ease-out both}
+@keyframes comic-slide{from{opacity:0;transform:translateY(var(--comic-offset,9%))}to{opacity:1;transform:none}}
+.comic-advance{position:absolute;inset:0;background:none;color:#f6ddb1;border:0;cursor:pointer;font:inherit}
+.comic-advance span,.comic-continue{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;font-size:18px}
+.comic-advance span{padding:.4em .9em;background:#422b24eb;border:1px solid #c19462;border-radius:8px;white-space:nowrap}
+.comic-advance:focus-visible span{outline:2px solid #ffe5a7;outline-offset:3px}
+.comic-continue{min-height:44px}
+.comic-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- 書桌近景：同一個事務所，鏡頭推近到委託信，按「開始遊戲」後拉遠 ---------- */
+.room .box{transition:transform calc(1.45s * var(--motion)) cubic-bezier(.22,.67,.26,1)}
+.room.cam{overflow:hidden}
+.room.cam .box{transform-origin:52.5% 63.5%}
+.room.cam-desk .box{transform:scale(2.1)}
+.room.cam-desk .hot,.room.cam-desk .tag,.room.cam-desk .hot-help,.room.cam-desk .today-obj{visibility:hidden}
+.room.cam-desk .room-dock{visibility:hidden}
+.desk-env{position:absolute;left:47%;top:59.5%;width:11%;height:8.5%;background:none;border:0;padding:0;cursor:pointer;z-index:6;border-radius:6px}
+.desk-env::before{content:"";position:absolute;inset:-6% -4%;border-radius:8px;box-shadow:0 0 0 1px #ffd99a,0 0 1.2em .3em #ffd99a99;animation:env-glow calc(2.4s * var(--motion)) ease-in-out infinite;pointer-events:none}
+@keyframes env-glow{50%{opacity:.35}}
+.desk-env .tip{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-30%);white-space:nowrap;padding:.3em .9em;font-size:9px;color:#633b2d;background:transparent url("../assets/art/ui/ui_tag.png") center/100% 100% no-repeat}
+.desk-env:focus-visible{outline:2px dashed #ffe1a0;outline-offset:3px}
+.desk-env:disabled::before{animation:none;opacity:0}
+.env-flight{position:fixed;z-index:55;pointer-events:none;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.desk-env::before{animation:none}}
+
+/* ---------- 劇情對話：發話角色的立繪與名牌一律靠左，其他角色淡出；內層信紙框；下一句只顯示右向三角形 ---------- */
+.vn{background:#faedcf url("../assets/art/ui/ui_dialog.png") center/100% 100% no-repeat !important;border:0 !important;box-shadow:0 10px 30px #1a0d0a80 !important;color:var(--op-ink)}
+.vn .who{left:6% !important;right:auto !important;background:transparent url("../assets/art/ui/ui_nameplate.png") center/100% 100% no-repeat !important;border:0 !important;outline:0 !important;box-shadow:none !important;color:#fff0cc !important;padding:.66em 1.4em !important;z-index:2}
+.vn .who small{color:#f1cc91 !important;margin-left:7px}
+.vn .tx{color:var(--op-ink)}
+.vn .nx{display:grid !important;place-items:center;position:absolute;right:18px;bottom:12px;width:44px;height:40px;padding:0;border:0;border-radius:5px;background:transparent;font-size:0 !important;cursor:pointer}
+.vn .nx img{width:21px;height:21px}
+.vn .nx:is(:hover,:focus-visible){background:#e8c89a}
+.vn .por{left:2% !important;right:auto !important}
+.vn .por img{transition:opacity calc(.22s * var(--motion)) ease-out;mask-image:linear-gradient(to bottom,#000 0 65%,transparent 99%);-webkit-mask-image:linear-gradient(to bottom,#000 0 65%,transparent 99%)}
+.vn .por img.fade{opacity:0}
+.bar .to-menu{background:none;border:0;padding:0;color:inherit;cursor:pointer;text-align:left}
+.bar .to-menu:hover{color:var(--wine)}

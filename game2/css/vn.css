@@ -1,0 +1,38 @@
+/* 黃昏事務所 2.0｜劇情對話框：舊版 proto.css → taisho.css → opening.css → cast.css → desktop.css 疊加後的計算結果（2026-12-05 以瀏覽器量測對照）。
+   對話圖層、模糊層、立繪位置直接引用 ../css/talk.css。 */
+.vn{position:fixed;z-index:1300;left:50%;right:auto;transform:translateX(-50%);bottom:40px;width:min(calc(100% - 32px),850px);box-sizing:border-box;padding:26px 28px 14px;
+  background:none;border:0;border-image:url("../../assets/art/ui/ui_dialog.png") 44 fill / 22px stretch;box-shadow:0 10px 30px #1a0d0a80;color:#4c3028;font:400 22px/1.65 var(--kai);cursor:pointer;text-align:left}
+.vn[hidden]{display:none}
+.vn:focus{outline:none}
+.vn .who{position:absolute;top:0;left:6%;transform:translateY(-50%);z-index:2;padding:.66em 1.4em;background:transparent url("../../assets/art/ui/ui_nameplate.png") center/100% 100% no-repeat;color:#fff0cc;font:400 17px/1.4 var(--serif);letter-spacing:.14em;white-space:nowrap}
+.vn .who[hidden]{display:none}
+.vn .who small{color:#f1cc91;font:400 12px var(--sans);letter-spacing:.04em;margin-left:7px}
+.vn .tx{display:block;margin:.35em 0 .3em;padding-bottom:12px;color:#3f261e}
+.vn .tx b{color:#8b2e22;font-weight:400}
+.vn .nx{position:absolute;right:22px;bottom:9px;width:auto;height:auto;min-height:0;min-width:0;margin:0;padding:2px 4px;border:0;border-radius:0;background:none;box-shadow:none;
+  font:400 13px/1.4 var(--kai);letter-spacing:.12em;color:#8b6a52;cursor:pointer}
+.vn .nx:is(:hover,:focus-visible){background:none;color:#5b3a2a;text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){
+  .vn{left:8px;right:8px;width:auto;transform:none;bottom:8px;padding:22px 16px 10px;font-size:16.5px;line-height:1.7}
+  .vn .who{font-size:15px}
+  .vn .nx{right:16px;bottom:7px;font-size:12px}
+}
+
+/* 2026-12-07 對話框修正（盤點確認根因後一次處理，素材不變）：
+   1. 陰影：box-shadow 沿矩形外框畫，圓角外露出矩形明暗差 → 改 filter:drop-shadow 跟隨圖片透明輪廓；opening.css 的 !important 陰影一併關閉。
+   2. 九宮格：ui_dialog.png 1600×400，外框到 20px、圓角約 31px、紙面為單色 #fff1d2，橫線 2px 每 38px（y=95～362）。
+      切片 44 會把最下面一條橫線切進固定區 → 改 34（含完整圓角、不含橫線），邊寬 17px（0.5 倍）。
+   3. 橫線：圖上橫線間距固定、隨框拉伸，無法對齊文字 → ::before 以紙色蓋住內側（距外緣 11px，即框線內），
+      依文字行高 --lh 畫橫線，從第一行文字頂端起算。
+   4. 名牌：ui_nameplate.png 360×80，左右斜角約 28px → 左右各切 40px 九宮格，高度不切，斜角不再隨名字長度變形。 */
+.vn{--lh:1.65em;background:none !important;border-image:url("../../assets/art/ui/ui_dialog.png") 34 fill / 17px stretch !important;
+  box-shadow:none !important;filter:drop-shadow(0 8px 14px #1a0d0a70)}
+.vn::before{content:"";position:absolute;inset:11px;z-index:0;border-radius:5px;pointer-events:none;
+  background:#fff1d2 linear-gradient(transparent calc(var(--lh) - 1px),#ca995b8c 0) 0 calc(26px - 11px + .35em) / 100% var(--lh) repeat-y}
+.vn .tx{position:relative;z-index:1}
+.vn .nx{z-index:1}
+.vn .who{background:none !important;border-image:url("../../assets/art/ui/ui_nameplate.png") 0 40 fill / 0 1.36em stretch !important}
+@media (max-width:760px){
+  .vn{--lh:1.7em}
+  .vn::before{background-position:0 calc(22px - 11px + .35em)}
+}

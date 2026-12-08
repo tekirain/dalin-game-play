@@ -1,0 +1,196 @@
+/* 黃昏事務所 2.0｜場景樣式：逐行取自舊版 css/（只讀不改），只把素材路徑改成 ../../assets/；房間物件名牌 .tag 改寫成 .tag[data-for]，避免和 2.0 的「暫代／測試」小標籤衝突。
+   來源檔與行號見各段標題；2.0 自己的補充在 css/day4.css。 */
+
+/* ===== taisho.css 色票與字型變數（只取變數） ===== */
+:root{--paper:#f2e4c6;--news:#efdcb9;--card:#f8ebcf;--ink:#4c3028;--ink2:#7a5544;--wine:#783c39;--wine2:#2c1917;--stamp:#b8392f;--green:#416963;--brass:#dfab64;--brass2:#e8c88a;
+ --tea:#6d3a26;--rose:#ad454c;--gold:#e1a75d;--btn:#9c4337;--btn-h:#a84d3d;
+ --serif:'ThenKhung','Noto Serif TC',serif;--kai:'Hina Mincho','Noto Serif TC',serif;--sans:'Hina Mincho','Noto Serif TC',serif;
+ --paper-bg:repeating-linear-gradient(0deg,#ffffff00 0 4px,#9c694211 5px,#ffffff00 6px),radial-gradient(ellipse at 55% 45%,#fff0d4,#f2e4c6 66%,#dfb98a)}
+
+/* ===== proto.css 熱點與名牌基礎 ===== */
+.hot{position:absolute;background:none;border:0;padding:0}
+.hot:hover,.hot:focus-visible{outline:2px solid var(--brass2);outline-offset:4px}
+.tag[data-for]{position:absolute;transform:translate(-50%,0);white-space:nowrap;background:var(--paper);border:1px solid var(--ink);outline:1px solid var(--brass);outline-offset:2px;padding:3px 10px;font:700 13px var(--serif);letter-spacing:.12em;pointer-events:none}
+.tag[data-for] small{font:400 11px var(--sans);color:var(--wine);margin-left:6px;letter-spacing:.04em}
+
+/* ===== taisho.css 事務所舞台、桌上物件、熱點、名牌 ===== */
+.vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 49% 54%,transparent 42%,#2c19176b 100%);pointer-events:none}
+.room{background:#2c1917}
+.box{overflow:hidden;background:#442820}
+.box .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.desk-item{position:absolute;display:block;height:auto;pointer-events:none;filter:drop-shadow(0 .23em .15em #412216a9)}
+.desk-item.denv{left:48%;top:61.6%;width:9.3%;transform:rotate(8deg) scaleY(.68)}
+.desk-item.jrn{left:59%;top:61.2%;width:11.4%;transform:rotate(-5deg) scaleY(.56);transform-origin:top}
+.hot{border-radius:10px;z-index:2}
+.hot:hover,.hot:focus-visible{outline:0;box-shadow:inset 0 0 0 1px #ffdd9c99,inset 0 0 1.4em #fbbc5940,0 0 1em #f6cb8a66}
+.tag[data-for]{z-index:3;background:#442820;color:#ffe9bd;border:1px solid #cd9859;outline:0;box-shadow:0 2px 0 #281613;padding:3px 11px;font:400 clamp(11px,1.05vw,15px) var(--serif);letter-spacing:.1em}
+.tag[data-for] small{color:#f1cc91;font:400 clamp(10px,.85vw,12px) var(--sans)}
+.tag[data-for] i{background:var(--stamp);color:#fff;border-radius:2px}
+.box .vignette{z-index:1}.box .gframe{z-index:1}
+
+/* ===== ux.css 事務所互動層級、桌上物件、今日物件、懸停／按下回饋、互動提示 ===== */
+/* 物件名稱：滑鼠移入、鍵盤聚焦或打開互動提示時才出現（不常駐） */
+.room .tag[data-for]{opacity:0;transition:opacity .18s;visibility:hidden}
+.room .tag[data-for].show,.room.reveal .tag[data-for]{opacity:1;visibility:visible}
+.room .tag[data-for] small,.room .tag[data-for] i{display:none}
+/* 熱點本身不畫框；回饋放在物件上 */
+.room .hot:hover,.room .hot:focus-visible{box-shadow:none;background:none}
+.room .hot:focus-visible{outline:2px dashed #ffe1a0cc;outline-offset:2px}
+.room.reveal .hot{box-shadow:inset 0 0 0 2px #ffdd9ccc,0 0 1.2em #f6cb8a88;border-radius:6px}
+/* 受光一致：檯燈在左上，所有桌上物件的影子往右下 */
+.desk-item{filter:drop-shadow(.16em .2em .1em #3a1c10a0) sepia(.08);transition:transform .2s ease,filter .2s ease}
+.desk-item.jrn-mark{left:59%;top:61.2%;width:11.4%;transform:rotate(-5deg) scaleY(.56);transform-origin:top;filter:drop-shadow(.08em .1em .06em #3a1c1080)}
+/* 道具箱：桌下的皮提包，在書桌的陰影裡 */
+.desk-item.tbag{left:33%;top:76.6%;width:10%;filter:brightness(.8) saturate(.9) drop-shadow(.1em .1em .1em #2a140b90)}
+/* 資料目錄：書桌左抽屜上的黃銅卡夾；移入時抽屜拉出、露出索引卡 */
+.desk-item.drawer-label{left:33.3%;top:70.4%;width:3.4%;filter:drop-shadow(.05em .08em .04em #3a1c10a0)}
+.desk-item.drawer-open{left:30.4%;top:68.2%;width:9.2%;opacity:0;transform:translateY(-6px)}
+/* 每日新物件：桌上的實際物件，壓成和桌面一樣的透視 */
+.room .today-obj{z-index:3;border-radius:4px;background:none;border:0;padding:0}
+.room .today-obj img{position:absolute;left:0;top:0;width:100%;pointer-events:none;transform-origin:50% 0;filter:drop-shadow(.16em .2em .1em #3a1c10a0) sepia(.06);transition:transform .2s ease,filter .2s ease}
+.room .today-obj.k-card{left:37.2%;top:60.6%;width:7%;height:6%}.room .today-obj.k-card img{transform:rotate(-8deg) scaleY(.52)}
+.room .today-obj.k-envelope,.room .today-obj.k-files{left:36%;top:59.4%;width:9.4%;height:7.6%}
+.room .today-obj.k-envelope img{transform:rotate(-6deg) scaleY(.5)}.room .today-obj.k-files img{transform:rotate(5deg) scaleY(.5)}
+.room .today-obj.k-note{left:38%;top:61%;width:5.6%;height:5.6%}.room .today-obj.k-note img{transform:rotate(9deg) scaleY(.55)}
+.room .today-obj.k-list{left:71%;top:22%;width:4.6%;height:15%}.room .today-obj.k-list img{transform:rotate(2deg)}
+/* 未讀：沒看之前一直有很淡的暖色光暈（不閃）；第一次出現時再柔和亮一次 */
+.room .today-obj.unread img{filter:drop-shadow(.16em .2em .1em #3a1c10a0) drop-shadow(0 0 .35em #ffe3a0aa)}
+.room .today-obj.fresh img{animation:objglow 1.8s ease-in-out 2}
+/* 提示光：只亮兩下就停 */
+.room .cue,.room .today-obj.cue img{animation:objglow 1.5s ease-in-out 3}
+@keyframes objglow{50%{filter:drop-shadow(0 0 .7em #ffd77a) drop-shadow(0 0 .25em #fff1c4) brightness(1.12)}}
+/* 讀完：收進日誌（飛向日誌、淡出） */
+.room .today-obj.stash img{transition:transform .6s ease-in,opacity .6s ease-in;transform:translate(260%,10%) rotate(-5deg) scaleY(.4) scale(.6);opacity:0}
+/* 主要入口：日誌（書籤繩、鋼筆）、門（門縫暖光、門上玻璃微亮）平常就看得出來，不閃 */
+.door-light .door-glass{opacity:.1;transition:opacity .25s}
+.door-light .door-spill{opacity:0;transition:opacity .3s}
+.room[data-hover=door] .door-spill,.room.reveal .door-spill{opacity:.9}
+.room[data-hover=door] .door-glass{opacity:.28}
+.room[data-press=door] .door-glass{opacity:.35}
+/* 滑鼠移入：物件局部動態 */
+.room[data-hover=plan] .desk-item.jrn,.room[data-hover=plan] .desk-item.jrn-mark{transform:translateY(-4px) rotate(-6deg) scaleY(.58)}
+.room[data-hover=plan] .desk-item.jrn{filter:drop-shadow(.3em .4em .2em #3a1c10a0) brightness(1.06)}
+.room[data-hover=letter] .desk-item.denv{transform:translateY(-4px) rotate(5deg) scaleY(.7);filter:drop-shadow(.3em .4em .2em #3a1c10a0) brightness(1.05)}
+.room[data-hover=catalog] .desk-item.drawer-open,.room.reveal .desk-item.drawer-open{opacity:1;transform:none}
+.room[data-hover=items] .desk-item.tbag{transform:translateY(-3px);filter:brightness(.92) drop-shadow(.1em .3em .15em #2a140b90)}
+.room[data-hover=today] .today-obj img{transform:translateY(-4px) rotate(-6deg) scaleY(.54)}
+.room[data-hover=today] .today-obj.k-list img{transform:rotate(-2deg) translateY(-2px)}
+.room[data-hover=board] .bcard{animation:sway 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}
+.room[data-hover=chest] .box::after{opacity:1}
+.room .box::after{content:"";position:absolute;left:2%;top:58%;width:22%;height:32%;pointer-events:none;background:radial-gradient(ellipse at 40% 35%,#ffe7b066,#0000 60%);opacity:0;transition:opacity .25s;z-index:2}
+@keyframes sway{50%{transform:rotate(1.6deg)}}
+/* 按下：物件本身被按下去 */
+.room[data-press=plan] .desk-item.jrn,.room[data-press=plan] .desk-item.jrn-mark{transform:rotate(-5deg) scaleY(.5) scale(.97)}
+.room[data-press=letter] .desk-item.denv{transform:rotate(8deg) scaleY(.62) scale(.96)}
+.room[data-press=items] .desk-item.tbag{transform:translateY(2px) scale(.97)}
+.room[data-press=today] .today-obj img{transform:rotate(-6deg) scaleY(.46) scale(.96)}
+.room[data-press=catalog] .desk-item.drawer-open{opacity:1;transform:translateY(3px)}
+/* 互動提示（桌機）：右下角，清楚但不搶畫面 */
+.hot-help{position:absolute;right:2.4%;bottom:3.4%;z-index:4;min-height:36px;padding:6px 16px;border:1px solid #f0c674aa;border-radius:18px;background:#2c1917d9;color:#ffe9bf;font:400 14px var(--sans);letter-spacing:.08em;cursor:pointer;box-shadow:0 4px 10px #0005}
+.hot-help:hover,.hot-help:focus-visible,.hot-help[aria-pressed="true"]{border-color:#ffe1a0;background:#4a2a20f0}
+.hot-help span{color:#f0c674}
+
+/* ===== ux.css 手機直向：房間下方的操作卡 ===== */
+/* 操作區：桌機不需要（直接點房間）；手機直向時放在房間下方 */
+.room-dock{display:none}
+@media (max-width:760px){
+  .room .tag[data-for],.room.reveal .tag[data-for]{display:none}
+  .hot-help{display:none}
+  .room{justify-content:center;min-height:calc(100dvh - 92px);background:radial-gradient(ellipse at 50% 30%,#4a2a20,#2c1917 70%)}
+  .room-dock{display:flex;flex-direction:column;gap:14px;width:100%;padding:18px 14px 24px;background:linear-gradient(#3a221c,#2c1917);border-top:2px solid #8a5a3a}
+  .dock-main{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
+  .room-dock .dk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;padding:10px 6px;border:1px solid #c99a5e88;border-radius:10px;background:#f3e3c2;color:#4a2a20;font:700 15px/1.3 var(--serif);box-shadow:0 3px 0 #a7815e,0 6px 12px #0004;cursor:pointer}
+  .room-dock .dk img,.room-dock .dk svg{width:54px;height:40px;object-fit:contain}
+  .room-dock .dk:active{transform:translateY(2px);box-shadow:0 1px 0 #a7815e}
+  .room-dock .dk.today{background:#fff3d4;border-color:#e0a84a}
+  .room-dock .dk.cue{animation:dockglow 1.5s ease-in-out 3}
+  @keyframes dockglow{50%{box-shadow:0 3px 0 #a7815e,0 0 0 4px #f0c674,0 0 18px #f0c674}}
+  .dock-help{min-height:52px;border:2px solid #f0c674;border-radius:26px;background:#4a2a20;color:#ffe9bf;font:700 16px var(--sans);letter-spacing:.06em;cursor:pointer}
+  .dock-help span{color:#f0c674}
+  .dock-help[aria-pressed="true"]{background:#f0c674;color:#2c1917}.dock-help[aria-pressed="true"] span{color:#2c1917}
+  .dock-more{display:none;flex-wrap:wrap;gap:8px}
+  .room.reveal .dock-more{display:flex}
+  .dock-more button{min-height:48px;padding:8px 16px;border:1px solid #c99a5e;border-radius:24px;background:#f3e3c2;color:#4a2a20;font:400 16px var(--serif);cursor:pointer}
+}
+
+/* ===== archive.css 場景舞台、熱點、提示光、鏡頭推近、黃銅銘牌 ===== */
+.arc-stage{position:relative;width:100%;max-width:calc((100vh - 190px) * 16 / 9);margin:0 auto;aspect-ratio:16/9;overflow:hidden;border:2px solid var(--tea);background:var(--wine2)}
+.arc-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.arc-hot{position:absolute;border:0;padding:0;background:none;cursor:pointer;transition:filter .2s,box-shadow .2s;border-radius:4px}
+.arc-hot::after{content:attr(data-tip);position:absolute;left:50%;bottom:100%;transform:translate(-50%,-4px);white-space:nowrap;font:600 12px var(--kai);background:var(--wine2);color:var(--paper);padding:3px 8px;border-radius:3px;opacity:0;pointer-events:none;transition:opacity .2s}
+.arc-hot:hover,.arc-hot:focus-visible{box-shadow:0 0 0 2px #ffe3a6,0 0 18px 6px #ffd89a99;outline:none}
+.arc-hot:hover::after,.arc-hot:focus-visible::after{opacity:1}
+.arc-hot:disabled{cursor:default;box-shadow:none}.arc-hot:disabled::after{display:none}
+.glow{animation:arcglow 1.4s ease-in-out infinite}
+@keyframes arcglow{50%{box-shadow:0 0 0 3px #ffe3a6,0 0 26px 10px #ffd89acc}}
+.arc-bg{transition:transform .55s cubic-bezier(.3,.7,.3,1),filter .55s}
+.arc-stage.zoom .arc-hot{visibility:hidden}
+.brass-plate{position:absolute;left:50%;top:6%;transform:translateX(-50%);padding:2px 10px;font:700 clamp(8px,1.05vw,14px) var(--serif);letter-spacing:.25em;color:#3b2416;white-space:nowrap;background:linear-gradient(160deg,#f6dca0 0%,#c99a52 45%,#e9c27c 55%,#a07434 100%);border:1px solid #6b4a22;border-radius:2px;box-shadow:0 1px 0 #fff6 inset,1px 2px 2px #0006;overflow:hidden}
+.brass-plate::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#fff8 50%,transparent);transform:skewX(-20deg)}
+.arc-cab:hover .brass-plate::after,.arc-cab:focus-visible .brass-plate::after,.arc-cab.first-glow .brass-plate::after{animation:sheen .9s ease-out}
+@keyframes sheen{to{left:130%}}
+
+/* ===== maproom.css 地圖室物件位置與鏡頭推近 ===== */
+.mr-cab{left:3.8%;top:46.5%;width:32.5%;height:41.5%;border-radius:6px}
+.mr-cab .brass-plate{top:-4%}
+.mr-desk{left:45%;top:65.5%;width:43%;height:13%}
+.mr-desk .mr-pile{position:absolute;left:8%;bottom:14%;display:flex;gap:5px}
+.mr-desk .mr-pile i{width:clamp(18px,2.6vw,36px);aspect-ratio:4/3;background:linear-gradient(160deg,#e3c48e,#c9a066);border:1px solid #8a6232;box-shadow:1px 2px 0 #0004;transform:rotate(-5deg)}
+.mr-desk .mr-pile i.on{outline:2px solid var(--gold)}
+.mr-desk .mr-pile i.drop{animation:dropin .4s cubic-bezier(.3,.7,.4,1.3)}
+.mr-log{left:83.3%;top:22.3%;width:10.4%;height:25.4%}
+.mr-log-paper{position:absolute;inset:9% 10% 7%;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:10%;background:repeating-linear-gradient(#fbf2dc 0 13px,#e3cfa6 13px 14px);box-shadow:1px 2px 0 #0004}
+.mr-log-paper::before{content:'';position:absolute;top:-6%;left:35%;width:30%;height:8%;background:linear-gradient(#f3d79a,#a87634);border-radius:2px}
+.mr-log-paper b{font:700 clamp(8px,1.05vw,15px) var(--serif);color:var(--tea);letter-spacing:.15em}
+.mr-log-paper i{font:600 clamp(8px,.95vw,13px) var(--kai);font-style:normal;color:var(--rose)}
+.mr-rub{left:56.5%;top:70%;width:4.6%;aspect-ratio:1;height:auto;background:#f3e6c8;border:1px solid #a6824e;transform:rotate(7deg);box-shadow:2px 3px 0 #0004;color:#5a3a1a;padding:2px}
+.mr-rub .glyph{width:100%;height:100%;opacity:.75}
+.mr-stage.zoom-cabinet .arc-bg{transform:scale(2.1);transform-origin:14% 70%;filter:brightness(.78)}
+.mr-stage.zoom-desk .arc-bg{transform:scale(1.9);transform-origin:70% 74%;filter:brightness(.85)}
+.mr-stage.zoom-note .arc-bg{transform:scale(2.2);transform-origin:100% 30%;filter:brightness(.8)}
+.mr-stage.zoom-cardz .arc-bg{transform:scale(2.4);transform-origin:58% 74%;filter:brightness(.75)}
+
+/* ===== hud.css 電腦版：房間型畫面滿版 ===== */
+@media (min-width:761px){
+  /* 事務所：房間圖像背景 cover 一樣蓋滿視窗（等比例、不拉伸、不補邊、不加外框）；熱區跟著 16:9 舞台一起縮放 */
+  .room{position:fixed;inset:0;overflow:hidden;display:block;background:#2c1917}
+  .room .box{position:absolute;width:max(100vw,177.78vh);height:auto;aspect-ratio:16/9;max-width:none;
+    left:calc((100vw - max(100vw,177.78vh)) / 2);top:calc((100vh - max(100vh,56.25vw)) / 2)}
+  .room .gframe{display:none}
+  .room .hot-help{position:fixed;right:20px;bottom:18px;z-index:5}
+}
+
+/* ===== hud.css 左上地點名稱、右上設置、左下提示銘牌（2.0 由 game.js 顯示，不靠 #view:has） ===== */
+.hud-title{position:fixed;left:22px;top:16px;z-index:900;display:none;align-items:baseline;gap:14px;pointer-events:none;line-height:28px;color:#fff1d6;
+  text-shadow:0 1px 2px #2a1410e6,0 0 10px #2a1410b3;white-space:nowrap}
+.hud-title b{font:600 17px var(--serif);letter-spacing:.2em}
+.hud-title span{font:400 15px var(--serif);letter-spacing:.1em}
+.hud-title i{font:400 18px var(--serif);font-style:normal;color:#ffd98f;margin:0 3px;font-variant-numeric:lining-nums}
+.hud-set{position:fixed;right:20px;top:14px;z-index:1500;height:40px;min-width:84px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;
+  border:8px solid transparent;border-image:url("../../assets/art/ui/ui_plate.png") 25 fill stretch;background:none;color:#fff4dd;
+  font:400 16px/1 var(--serif);letter-spacing:.24em;text-indent:.24em;filter:drop-shadow(0 3px 8px #1a0d0a66);cursor:pointer;box-sizing:border-box}
+.hud-set:hover{filter:drop-shadow(0 3px 8px #1a0d0a66) brightness(1.08)}
+.hud-set:active,.hud-set[aria-expanded="true"]{transform:translateY(1px);filter:drop-shadow(0 2px 5px #1a0d0a66) brightness(.92)}
+.hud-set:focus-visible{outline:2px dashed #ffe1a0;outline-offset:3px}
+.hud-hint{position:fixed;left:20px;bottom:18px;z-index:1200;height:44px;min-width:92px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:8px solid transparent;border-image:url("../../assets/art/ui/ui_plate.png") 25 fill stretch;background:none;color:#fff4dd;box-sizing:border-box;
+  font:400 16px/1 var(--serif);letter-spacing:.3em;filter:drop-shadow(0 3px 8px #1a0d0a66);cursor:pointer;text-decoration:none;min-height:0}
+.hud-hint:hover{filter:drop-shadow(0 3px 8px #1a0d0a66) brightness(1.08);background:none}
+.hud-hint:focus-visible{outline:2px dashed #ffe1a0;outline-offset:3px}
+.hud-hint .dots{display:inline-flex;gap:4px;letter-spacing:0}
+.hud-hint .dots i{width:6px;height:6px;border-radius:50%;border:1px solid #ffd98f99;box-sizing:border-box}
+.hud-hint .dots i.on{background:#ffd98f;border-color:#ffd98f}
+@media (max-width:760px){
+  .hud-title{left:12px;top:10px;line-height:24px;gap:10px}
+  .hud-title b{font-size:15px}.hud-title span{font-size:13px}.hud-title i{font-size:16px}
+}
+
+/* ===== proto.css／taisho.css 通知條 ===== */
+.toast{position:fixed;z-index:1400;left:50%;top:60px;transform:translate(-50%,-20px);background:var(--ink);color:var(--paper);outline:1px solid var(--brass);outline-offset:-4px;padding:8px 18px;font:500 14px var(--sans);opacity:0;pointer-events:none;transition:.25s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast{background:#442820;color:#ffe9bd;outline:0;border:1px solid #cd9859;box-shadow:0 2px 0 #281613;font:400 15px var(--serif);letter-spacing:.08em}
+
+/* PR-06A 拆除整地紀錄・桌上版（插畫本身已有角度，不再壓扁） */
+.room .today-obj.k-files img,.room[data-hover=today] .today-obj.k-files img,.room[data-press=today] .today-obj.k-files img{left:14%;top:-58%;width:72%;transform:rotate(-3deg)}
+.room[data-hover=today] .today-obj.k-files img{transform:translateY(-4px) rotate(-5deg)}
+.room[data-press=today] .today-obj.k-files img{transform:rotate(-3deg) scale(.96)}

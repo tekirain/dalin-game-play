@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns:c2pa="http://c2pa.org/manifest">
+<!-- 地圖室（插畫，不代表特定建築）。牆上與桌上的圖都是裝飾，沒有畫任何真實地圖。 -->
+<defs>
+  <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98576"/><stop offset="1" stop-color="#b56f62"/></linearGradient>
+  <pattern id="damask" width="60" height="70" patternUnits="userSpaceOnUse">
+    <path d="M30 8c8 8 8 18 0 26c-8-8-8-18 0-26zM30 42c6 6 6 14 0 20c-6-6-6-14 0-20z" fill="#e6a99a" opacity=".22"/>
+    <circle cx="0" cy="35" r="3" fill="#f0c0ae" opacity=".25"/><circle cx="60" cy="35" r="3" fill="#f0c0ae" opacity=".25"/>
+  </pattern>
+  <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5634"/><stop offset="1" stop-color="#5c361f"/></linearGradient>
+  <linearGradient id="woodL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a86d42"/><stop offset="1" stop-color="#7a4a2c"/></linearGradient>
+  <linearGradient id="top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b47a4c"/><stop offset="1" stop-color="#8f5a36"/></linearGradient>
+  <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d79a"/><stop offset=".5" stop-color="#d9a95c"/><stop offset="1" stop-color="#a87634"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7b8"/><stop offset="1" stop-color="#f3b77c"/></linearGradient>
+  <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8c9a6"/><stop offset="1" stop-color="#d9ac86"/></linearGradient>
+  <pattern id="tile" width="80" height="40" patternUnits="userSpaceOnUse">
+    <path d="M0 20L40 0L80 20L40 40Z" fill="#e7c19c"/><path d="M40 8l8 12l-8 12l-8-12z" fill="#c9837a" opacity=".55"/><circle cx="0" cy="20" r="5" fill="#8fa892" opacity=".6"/><circle cx="80" cy="20" r="5" fill="#8fa892" opacity=".6"/>
+  </pattern>
+  <radialGradient id="lampglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2c8" stop-opacity=".75"/><stop offset="1" stop-color="#fff2c8" stop-opacity="0"/></radialGradient>
+  <radialGradient id="sun" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#fff3d2" stop-opacity=".55"/><stop offset="1" stop-color="#fff3d2" stop-opacity="0"/></radialGradient>
+  <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" fill="none" stroke="#b99a6a" stroke-width="1" opacity=".55"/></pattern>
+  <linearGradient id="green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9b78"/><stop offset="1" stop-color="#3f6a4c"/></linearGradient>
+  <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+
+<!-- 牆面 -->
+<rect width="1600" height="900" fill="url(#wall)"/>
+<rect width="1600" height="560" fill="url(#damask)"/>
+<rect y="0" width="1600" height="34" fill="#6d3a26"/><rect y="34" width="1600" height="10" fill="#d9a95c"/><rect y="44" width="1600" height="6" fill="#5c361f"/>
+<!-- 護牆板 -->
+<rect y="560" width="1600" height="170" fill="url(#wood)"/>
+<rect y="556" width="1600" height="10" fill="#d9a95c"/>
+<g fill="none" stroke="#3b2416" stroke-width="3" opacity=".6">
+  <rect x="30" y="585" width="170" height="120" rx="4"/><rect x="230" y="585" width="170" height="120" rx="4"/><rect x="430" y="585" width="170" height="120" rx="4"/><rect x="630" y="585" width="170" height="120" rx="4"/><rect x="830" y="585" width="170" height="120" rx="4"/><rect x="1030" y="585" width="170" height="120" rx="4"/><rect x="1230" y="585" width="170" height="120" rx="4"/><rect x="1430" y="585" width="150" height="120" rx="4"/>
+</g>
+<!-- 地板 -->
+<rect y="728" width="1600" height="172" fill="url(#floor)"/>
+<rect y="728" width="1600" height="172" fill="url(#tile)" opacity=".8"/>
+<rect y="724" width="1600" height="8" fill="#3b2416"/>
+
+<!-- 中央拱窗（彩繪玻璃） -->
+<g>
+  <rect x="640" y="120" width="320" height="400" fill="#5c361f"/>
+  <path d="M650 300V250a150 150 0 0 1 300 0v50z" fill="#5c361f"/>
+  <path d="M662 296V252a138 138 0 0 1 276 0v44z" fill="url(#glass)"/>
+  <g stroke="#6d3a26" stroke-width="5" fill="none">
+    <path d="M800 296V114M662 252h276M700 160l100 136l100-136M738 125l62 171l62-171"/>
+  </g>
+  <g opacity=".9">
+    <path d="M800 296a40 40 0 0 1-40-40h80a40 40 0 0 1-40 40z" fill="#c9837a"/>
+    <circle cx="742" cy="210" r="14" fill="#8fb39a"/><circle cx="858" cy="210" r="14" fill="#8fb39a"/><circle cx="800" cy="170" r="16" fill="#e9b5a6"/>
+  </g>
+  <rect x="662" y="300" width="276" height="210" fill="#f8d9a8"/>
+  <path d="M662 400q140-40 276 10V510H662z" fill="#e7b98a"/>
+  <path d="M662 450q70-30 150 0t126 10V510H662z" fill="#c99a72" opacity=".7"/>
+  <g fill="#7e9a74" opacity=".7"><circle cx="700" cy="380" r="26"/><circle cx="730" cy="370" r="20"/><circle cx="905" cy="390" r="24"/></g>
+  <g stroke="#6d3a26" stroke-width="7"><path d="M800 300V510M662 405h276"/></g>
+  <rect x="650" y="296" width="300" height="10" fill="#8a5634"/>
+  <rect x="630" y="508" width="340" height="18" fill="#a86d42"/><rect x="630" y="524" width="340" height="6" fill="#5c361f"/>
+</g>
+
+
+<!-- 左牆：裝飾畫框（羅盤玫瑰，非地圖） -->
+<g>
+  <rect x="200" y="150" width="200" height="170" fill="#5c361f"/><rect x="212" y="162" width="176" height="146" fill="#f3e1bf"/>
+  <rect x="212" y="162" width="176" height="146" fill="url(#grid)" opacity=".5"/>
+  <g transform="translate(300 235)">
+    <circle r="52" fill="none" stroke="#8a5634" stroke-width="2"/><circle r="40" fill="none" stroke="#8a5634" stroke-width="1"/>
+    <path d="M0-60L10 0L0 60L-10 0Z" fill="#ad454c"/><path d="M-60 0L0-10L60 0L0 10Z" fill="#6d3a26"/>
+    <path d="M-34-34L5-5L34 34L-5 5Z" fill="#d9a95c" opacity=".8"/><path d="M34-34L5 5L-34 34L-5-5Z" fill="#d9a95c" opacity=".8"/>
+    <circle r="5" fill="#f3e1bf" stroke="#6d3a26" stroke-width="2"/>
+  </g>
+</g>
+<!-- 右牆：查閱紀錄夾板的位置由網頁按鈕畫；這裡畫掛鉤與木板 -->
+<g>
+  <rect x="1330" y="200" width="170" height="230" rx="6" fill="#7a4a2c"/>
+  <rect x="1342" y="212" width="146" height="206" rx="3" fill="#a86d42"/>
+  <circle cx="1415" cy="188" r="7" fill="url(#brass)"/>
+</g>
+<!-- 右牆：捲軸架 -->
+<g>
+  <rect x="1120" y="190" width="150" height="16" rx="4" fill="#5c361f"/>
+  <g>
+    <rect x="1132" y="206" width="16" height="190" fill="#f1e2c2"/><rect x="1162" y="206" width="16" height="160" fill="#ead2a8"/><rect x="1192" y="206" width="16" height="205" fill="#f6ead0"/><rect x="1222" y="206" width="16" height="175" fill="#ecd9b4"/><rect x="1250" y="206" width="12" height="140" fill="#f1e2c2"/>
+    <g fill="#ad454c"><rect x="1130" y="300" width="20" height="5"/><rect x="1160" y="280" width="20" height="5"/><rect x="1190" y="320" width="20" height="5"/><rect x="1220" y="295" width="20" height="5"/></g>
+  </g>
+</g>
+
+<!-- 左：地圖收納櫃（平放式圖櫃） -->
+<g>
+  <ellipse cx="320" cy="790" rx="280" ry="22" fill="#2c1917" opacity=".35"/>
+  <rect x="60" y="420" width="520" height="34" rx="4" fill="url(#top)"/>
+  <rect x="60" y="450" width="520" height="8" fill="#5c361f"/>
+  <rect x="74" y="458" width="492" height="318" fill="url(#wood)"/>
+  <g>
+    <rect x="86" y="470" width="468" height="52" rx="3" fill="url(#woodL)"/><rect x="86" y="532" width="468" height="52" rx="3" fill="url(#woodL)"/><rect x="86" y="594" width="468" height="52" rx="3" fill="url(#woodL)"/><rect x="86" y="656" width="468" height="52" rx="3" fill="url(#woodL)"/><rect x="86" y="718" width="468" height="52" rx="3" fill="url(#woodL)"/>
+  </g>
+  <g fill="url(#brass)">
+    <rect x="290" y="484" width="60" height="20" rx="2"/><rect x="290" y="546" width="60" height="20" rx="2"/><rect x="290" y="608" width="60" height="20" rx="2"/><rect x="290" y="670" width="60" height="20" rx="2"/><rect x="290" y="732" width="60" height="20" rx="2"/>
+    <path d="M140 508q30 10 60 0v6q-30 10-60 0z"/><path d="M440 508q30 10 60 0v6q-30 10-60 0z"/>
+    <path d="M140 570q30 10 60 0v6q-30 10-60 0z"/><path d="M440 570q30 10 60 0v6q-30 10-60 0z"/>
+    <path d="M140 632q30 10 60 0v6q-30 10-60 0z"/><path d="M440 632q30 10 60 0v6q-30 10-60 0z"/>
+    <path d="M140 694q30 10 60 0v6q-30 10-60 0z"/><path d="M440 694q30 10 60 0v6q-30 10-60 0z"/>
+    <path d="M140 756q30 10 60 0v6q-30 10-60 0z"/><path d="M440 756q30 10 60 0v6q-30 10-60 0z"/>
+  </g>
+  <g fill="#f6ead0" opacity=".85"><rect x="298" y="489" width="44" height="10"/><rect x="298" y="551" width="44" height="10"/><rect x="298" y="613" width="44" height="10"/><rect x="298" y="675" width="44" height="10"/><rect x="298" y="737" width="44" height="10"/></g>
+  <rect x="70" y="776" width="20" height="16" fill="#3b2416"/><rect x="550" y="776" width="20" height="16" fill="#3b2416"/>
+  <!-- 櫃上：捲起來的圖筒與花瓶 -->
+  <g>
+    <rect x="110" y="392" width="200" height="26" rx="13" fill="#f1e2c2" transform="rotate(-4 210 405)"/>
+    <ellipse cx="112" cy="412" rx="8" ry="13" fill="#d9c39a" transform="rotate(-4 210 405)"/>
+    <rect x="130" y="370" width="170" height="24" rx="12" fill="#ead2a8" transform="rotate(3 215 382)"/>
+    <ellipse cx="300" cy="386" rx="8" ry="12" fill="#c9ad72" transform="rotate(3 215 382)"/>
+    <rect x="200" y="368" width="8" height="26" fill="#ad454c" transform="rotate(3 215 382)"/>
+  </g>
+  <g>
+    <path d="M470 418q-22-6-18-36q4-24 18-28q14 4 18 28q4 30-18 36z" fill="#9cc0b2" stroke="#5c7f72" stroke-width="2"/>
+    <circle cx="470" cy="388" r="5" fill="#f6ead0"/>
+    <path d="M470 354q-4-30 6-52" stroke="#3f6a4c" stroke-width="3" fill="none"/><path d="M470 354q10-24 30-34" stroke="#3f6a4c" stroke-width="3" fill="none"/>
+    <ellipse cx="458" cy="330" rx="12" ry="6" fill="#4d7a5a" transform="rotate(-30 458 330)"/><ellipse cx="492" cy="330" rx="12" ry="6" fill="#4d7a5a" transform="rotate(25 492 330)"/>
+    <g transform="translate(476 300)"><circle r="16" fill="#c0323a"/><circle r="9" fill="#e0505a"/><circle r="4" fill="#f3d79a"/></g>
+    <g transform="translate(502 318)"><circle r="12" fill="#c0323a"/><circle r="6" fill="#e0505a"/><circle r="3" fill="#f3d79a"/></g>
+  </g>
+</g>
+
+<!-- 右：調查桌 -->
+<g>
+  <ellipse cx="1120" cy="840" rx="430" ry="26" fill="#2c1917" opacity=".35"/>
+  <path d="M700 600H1540L1570 690H670Z" fill="url(#top)"/>
+  <path d="M670 690H1570V712H670Z" fill="#6d3a26"/>
+  <path d="M690 712H1550V740H690Z" fill="#5c361f"/>
+  <g fill="#5c361f"><rect x="710" y="740" width="26" height="100"/><rect x="1504" y="740" width="26" height="100"/><rect x="1040" y="740" width="22" height="70" opacity=".8"/></g>
+  <g fill="url(#brass)"><circle cx="723" cy="842" r="9"/><circle cx="1517" cy="842" r="9"/><circle cx="1120" cy="726" r="7"/></g>
+  <!-- 桌上的大圖紙（空白方格，調查時把圖放在這裡） -->
+  <path d="M830 615H1330L1350 680H806Z" fill="#f6ead0" stroke="#c9ad72" stroke-width="3"/>
+  <path d="M830 615H1330L1350 680H806Z" fill="url(#grid)" opacity=".7"/>
+  <!-- 圓形透視鏡（第二階段使用，這裡只是擺設） -->
+  <g transform="translate(1410 640)">
+    <ellipse rx="52" ry="22" fill="#d8ecef" opacity=".55" stroke="url(#brass)" stroke-width="8"/>
+    <path d="M44 6l40 26" stroke="#5c361f" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <!-- 尺與鉛筆 -->
+  <rect x="740" y="660" width="150" height="10" fill="#e9cda0" transform="rotate(-8 815 665)"/>
+  <rect x="1240" y="606" width="110" height="6" fill="#d9a95c" transform="rotate(4 1295 609)"/>
+  <!-- 綠色檯燈 -->
+  <g>
+    <ellipse cx="760" cy="612" rx="40" ry="10" fill="url(#brass)"/>
+    <rect x="755" y="520" width="10" height="92" fill="url(#brass)"/>
+    <path d="M700 520q60-56 120 0z" fill="url(#green)"/><path d="M700 520h120" stroke="#2c4a36" stroke-width="5"/>
+    <ellipse cx="760" cy="560" rx="150" ry="90" fill="url(#lampglow)"/>
+  </g>
+  <!-- 桌邊的椅子 -->
+  <g>
+    <path d="M1200 720q60-80 120 0v120h-14v-90h-92v90h-14z" fill="#6d3a26"/>
+    <rect x="1196" y="745" width="128" height="14" rx="4" fill="#4e7a5e"/>
+  </g>
+</g>
+<rect width="1600" height="900" fill="#2c1917" opacity=".06"/>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3NzBjODMzOS00ZTRkLTRkZjctYWQxMS01M2MxNmVkNjdlOTgAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEq/e9peKCBGWF3zRib0yX4AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDozMTgzNTM5Ny1mOTA4LTQwMDYtYWNhZi00NmNiODRjZjUxMWZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo2zlwSa2+JcKSuhQfOQfP2AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggThDMAdOXZt9HZQzaKcW+gKpqW9jVM96qF9UQXr+rvR2kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaDN8LkPsW0Gvt11uzfSZ5DoAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINJOenyMiSjPSdyA6O9h5E1dKZVu8N8ljoX/sPdUmiTIZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GS+AZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjc3MGM4MzM5LTRlNGQtNGRmNy1hZDExLTUzYzE2ZWQ2N2U5OC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjIxMTNiOGFjLTZjY2YtNGRjMC1iNTcxLWZlNzQ3YTgyOWQ1MnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBOEMwB05dm30dlDNopxb6Aqmpb2NUz3qoX1RBev6u9HaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgguYOwn7US6d4FcqGUtIgY92Zgestj+E5gWWnFgxTLPvKiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggBIZXJw89VlE4NK+Nk64M296s856TLYzhmj4ZVxkk87V0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQBrCcqPfLRnLhkxYZ8hMC5wObfAdsbU4H7xFHFj2i+hMyUeMhSuhdUcVaW6CMvMP/xvxqBX9q08omsK9dYReBGI=</c2pa:manifest></metadata></svg>

@@ -1,0 +1,23 @@
+/* 黃昏事務所 2.0｜每日章節轉場（.chap）：深暖褐底、細金線、奶油色明體；只用 CSS 漸層與動畫 */
+.chap{position:fixed;inset:0;z-index:1900;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}
+.chap-bg{position:absolute;inset:0;opacity:0;transition:opacity .6s ease;
+  background:radial-gradient(ellipse at 50% 46%,#4a2a1ef2 0%,#2a160ef7 55%,#170b07 100%)}
+.chap-bg::after{content:"";position:absolute;inset:18px;border:1px solid #e1a75d55;outline:1px solid #e1a75d26;outline-offset:6px;pointer-events:none}
+.chap.in .chap-bg{opacity:1}
+.chap.out .chap-bg{opacity:0;transition:opacity .9s ease .25s}
+.chap-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;opacity:0;transform:translateY(18px);
+  transition:opacity .9s ease,transform .9s ease;color:#fbefd3;text-align:center;text-shadow:0 2px 10px #0009}
+.chap.show .chap-card{opacity:1;transform:none}
+.chap.out .chap-card{opacity:0;transform:translateY(-34px);transition:opacity .8s ease,transform 1s ease}
+.chap-rule{display:block;width:min(46vw,340px);height:9px;
+  background:linear-gradient(90deg,transparent,#e1a75d 20%,#f3d29a 50%,#e1a75d 80%,transparent) center/100% 1px no-repeat,
+    radial-gradient(circle,#f3d29a 0 3px,transparent 3.5px) center/9px 9px no-repeat}
+.chap-day{font:400 clamp(56px,9vw,104px)/1.1 var(--serif);letter-spacing:.32em;padding-left:.32em;color:#fbefd3}
+.chap-title{font:400 clamp(20px,2.6vw,30px)/1.4 var(--kai);letter-spacing:.24em;padding-left:.24em;color:#f1dcbc}
+.chap-skip{position:absolute;bottom:22px;left:0;right:0;margin:0;text-align:center;font:400 13px var(--kai);color:#e1a75d99;opacity:0;transition:opacity .6s ease .8s}
+.chap.show .chap-skip{opacity:1}
+.chap.out .chap-skip{opacity:0;transition-delay:0s}
+/* 減少動畫：不淡入淡出、不位移，直接顯示後消失 */
+html[data-motion="reduce"] .chap-bg,html[data-motion="reduce"] .chap-card,html[data-motion="reduce"] .chap-skip{transition:none!important;transform:none!important}
+html[data-motion="reduce"] .chap-card,html[data-motion="reduce"] .chap-skip{opacity:1}
+html[data-motion="reduce"] .chap-bg{opacity:1}

@@ -1,0 +1,39 @@
+/* 第二、三日（R3）：配準台、路線工作台的案件圖。外框、推理板沿用 day4.css；這裡只補案件圖與手繪圖。 */
+.k-maps{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:100%;min-height:0}
+.k-maps.one{grid-template-columns:1fr}
+.kmap{margin:0;display:flex;flex-direction:column;min-height:0;background:#fbf3e2;border:1px solid #b68c5e;border-radius:4px;overflow:hidden}
+.kmap figcaption{padding:4px 8px;font:400 12.5px/1.4 var(--sans,'Noto Sans TC',sans-serif);color:#5a3a2e;background:#efe0c0;border-bottom:1px solid #c8a379}
+.kmap svg{flex:1 1 auto;width:100%;height:100%;min-height:240px;touch-action:manipulation}
+.kmap.sketch svg{background:radial-gradient(ellipse at 50% 45%,#fbf0d6,#ecd7ad 70%,#d9b98a);filter:sepia(.15)}
+.kmap .kt{font:600 15px 'Noto Sans TC',sans-serif;fill:#3b2416;paint-order:stroke;stroke:#fbf3e2;stroke-width:4px}
+.kmap .kt.b{fill:#7a2f26}.kmap .kt.g{fill:#3f7d4e}.kmap .kt.red{fill:#ad454c}
+.kmap .kl{cursor:pointer}.kmap .kl.paired circle:first-child{fill:#bfe0c4;stroke:#3f7d4e}.kmap .kl.pick circle:first-child{fill:#e1a75d;stroke:#9c4337}
+.kmap .kl.ck{cursor:default}
+.kmap .hit{cursor:pointer}
+.kmap .sk-t{font:500 6.2px 'Hina Mincho','Noto Serif TC',serif;fill:#4a2a1e}.kmap .sk-t.faint{fill:#8a7a66}.kmap .sk-t.red{fill:#ad454c;font-weight:700}
+.kmap .sk-x{font:700 8px sans-serif;fill:#ad454c}
+.kmap .kmark{cursor:pointer}.kmap .kmark.sel circle{stroke:#e1a75d}
+.kmap .kseg{cursor:pointer}
+.k-tabs{display:flex;gap:6px;margin-bottom:8px}
+.k-tabs button{flex:1 1 0;min-height:40px;border:1px solid #b68c5e;border-radius:4px;background:#fbf0da;color:#4c3028;font:400 15px var(--serif,serif);cursor:pointer}
+.k-tabs button.on{background:#6d3a26;color:#fbefd3;border-color:#6d3a26}
+.k-work .board{display:flex;flex-direction:column;min-height:0}
+.k-work .k-maps{flex:1 1 auto}
+.k-pairs{margin:6px 0;padding-left:20px;font-size:14px}.k-pairs li{margin:3px 0}.k-pairs button{min-height:28px;padding:0 8px;margin-left:4px}
+.ktbl{width:100%;border-collapse:collapse;margin:8px 0;font:400 13.5px 'Noto Sans TC',sans-serif}.ktbl th,.ktbl td{padding:3px 6px;border-bottom:1px solid #d6bf98;text-align:left}
+.k-work .msg{margin:8px 0;padding:6px 10px;border-left:4px solid #b07a2a;background:#f6ead0;font-size:13.5px}
+.k-work .rng{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}.k-work .rng input{flex:1 1 auto}.k-work .rng span{min-width:52px;text-align:right}
+.k-today svg{width:100%;height:100%}
+.d4-office .k-today{left:38.2%;top:57%;width:8.8%;height:9%}
+.k-sk-view{max-width:640px;margin:0 auto}.k-sk-view .kmap svg{min-height:300px}
+@media (max-width:760px){
+  .k-maps{grid-template-columns:1fr;grid-auto-rows:minmax(260px,1fr)}
+  .kmap svg{min-height:260px}
+}
+.k-sk-view .kmap svg{height:min(50vh,420px);min-height:0}
+.k-card{max-width:520px;margin:10px auto;padding:14px 18px;background:#fbf0da;border:1px solid #b68c5e;border-left:6px solid #9c4337;font:400 16px/1.8 var(--serif,serif);color:#3b2416}.k-card p{margin:4px 0}
+/* PR-04 手繪圖紙張（R3）：紙張在 SVG 裡，線稿疊在上面 */
+.kmap.sketch svg{background:#e9d6ae}
+.k-reg{margin-top:10px;padding:8px 10px;border:1px dashed #b68c5e;border-radius:4px;background:#fbf3e2}
+.k-reg label{display:block;font:400 13px var(--sans,'Noto Sans TC',sans-serif);color:#5a3a2e}
+.k-reg input[type=range]{width:100%;accent-color:#9c4337}

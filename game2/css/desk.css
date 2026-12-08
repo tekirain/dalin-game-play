@@ -1,0 +1,116 @@
+/* GIS 調查台（正式共用元件；由 R2.6a 原型 prototypes/gisdesk/desk.css 改為疊在遊戲上的全螢幕層，樣式以 .gd 為範圍）｜Art Style V1.3：外框、按鈕、面板用暖棕／奶油；地圖區不加裝飾與濾鏡。
+   桌機預設：面板收合成分頁條，地圖約占畫面 84%；面板展開時地圖仍約 63%。手機：地圖優先，工具列在下、面板為底部抽屜。 */
+.gd{--ink:#4c3028;--ink2:#7a5544;--tea:#6d3a26;--gold:#e1a75d;--btn:#9c4337;--cream:#fbf0da;--bar:#3a2018;
+  --serif:'ThenKhung','Noto Serif TC',serif;--kai:'Hina Mincho','Noto Serif TC',serif;--sans:'Noto Sans TC',system-ui,sans-serif;
+  --paper-bg:repeating-linear-gradient(0deg,#ffffff00 0 4px,#9c694211 5px,#ffffff00 6px),radial-gradient(ellipse at 55% 45%,#fff0d4,#f2e4c6 66%,#dfb98a)}
+.gd{position:fixed;inset:0;z-index:1650;background:#2a1712;color:var(--ink);font:400 14px/1.6 var(--kai);display:grid;grid-template-columns:60px minmax(0,1fr) auto;grid-template-rows:48px minmax(0,1fr) 24px;grid-template-areas:"top top top" "tools map side" "foot foot foot"}
+/* 頂列 */
+.gd-top{grid-area:top;display:flex;align-items:center;gap:10px;padding:0 12px;background:var(--bar);color:#fbefd3;border-bottom:1px solid #e1a75d66;min-width:0}
+.gd-entry-art{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 1px 2px #0008)}
+.gd-entry{display:flex;flex-direction:column;line-height:1.1}
+.gd-entry b{font:400 18px var(--serif);letter-spacing:.14em}
+.gd-entry span{font-size:11px;color:var(--gold)}
+.gd-goal{flex:1 1 auto;min-width:0;margin:0;font-size:14.5px;color:#fbefd3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gd-track{flex:none;padding:2px 10px;border-radius:3px;background:#416963;color:#fff;font:400 12.5px var(--sans)}
+.gd-track.practice{background:var(--btn)}
+/* 工具列：復古線條圖示＋文字 */
+.gd-tools{grid-area:tools;display:flex;flex-direction:column;gap:6px;padding:8px 5px;background:var(--bar);border-right:1px solid #e1a75d44}
+.gd-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:50px;min-height:52px;padding:4px 0;border:1px solid #8a6040;border-radius:6px;background:#4a2a1e;color:#f3d29a;font:400 11.5px var(--kai);cursor:pointer}
+.gd-tools button:hover{background:#5a3424}
+.gd-tools button.on{background:var(--cream);color:var(--tea);border-color:var(--gold);box-shadow:0 0 0 2px #e1a75d66}
+.gd-tools [data-tool=back]{margin-top:auto}
+/* 地圖 */
+.gd-map-wrap{grid-area:map;position:relative;min-height:0;min-width:0}
+.gd-maps{position:absolute;inset:0;display:flex}
+.gd-map{flex:1 1 0;min-width:0;height:100%}
+.gd-maps.side .gd-map+.gd-map{border-left:3px solid var(--bar)}
+.gd-map.practice{background:#efe3c8 repeating-linear-gradient(45deg,#0000 0 18px,#c8a3791f 18px 19px)!important}
+.gd.pinning .gd-map{cursor:crosshair}
+.leaflet-control-attribution{font:400 10.5px var(--sans)!important;background:#fbf3e2cc!important}
+.gd-pinmk{color:#9c4337}.gd-pinmk svg{width:30px;height:30px;fill:#fbefd3;filter:drop-shadow(0 1px 2px #000a)}
+.gd-pinmk.obs{color:#8a6a2f}.gd-pinmk.practice{color:#7a7a7a}
+/* 捲簾（v5.1 結構，V1.3 配色） */
+.swipe-divider{position:absolute;top:0;bottom:0;width:0;z-index:700;pointer-events:none}
+.swipe-divider::before{content:"";position:absolute;top:0;bottom:0;left:-1.5px;width:3px;background:#fbefd3;box-shadow:0 0 4px #000a}
+.swipe-handle{position:absolute;top:50%;left:-22px;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:var(--tea);color:#fbefd3;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:12px;pointer-events:auto;cursor:ew-resize;touch-action:none}
+.swipe-label{position:absolute;top:10px;z-index:710;max-width:42%;padding:2px 10px 4px;background:#fbf3e2e6;border:1px solid var(--tea);font:400 12px/1.35 var(--sans);color:var(--ink);pointer-events:none}
+.swipe-label b{display:block;font:400 20px/1.15 var(--serif);color:var(--btn)}
+.swipe-label.left{left:52px}.swipe-label.right{right:10px;text-align:right}
+/* 右側面板：任務／圖層／筆記，可收合 */
+.gd-side{grid-area:side;display:flex;flex-direction:column;width:40px;min-height:0;background:var(--paper-bg);border-left:2px solid var(--tea);transition:width .22s}
+.gd.panel-open .gd-side{width:320px}
+.gd-tabs{display:flex;flex-direction:column;gap:4px;padding:6px 4px}
+.gd.panel-open .gd-tabs{flex-direction:row;padding:6px 8px;border-bottom:1px solid #a976575e}
+.gd-tabs button{min-height:0;padding:8px 0;border:1px solid #b68c5e;border-radius:4px;background:#fbf0da;color:var(--ink);font:400 13.5px var(--serif);cursor:pointer;writing-mode:vertical-rl;letter-spacing:.2em}
+.gd.panel-open .gd-tabs button{writing-mode:horizontal-tb;flex:1 1 0;padding:4px 0;letter-spacing:.1em}
+.gd-tabs button.on{background:var(--tea);color:#fbefd3;border-color:var(--tea)}
+.gd-tabs .gd-fold{display:none}
+.gd.panel-open .gd-tabs .gd-fold{display:block;flex:0 0 32px}
+.gd-pane{flex:1 1 auto;overflow-y:auto;padding:8px 14px 14px;font-size:13.5px}
+.gd-pane label{display:block;margin:6px 0}
+.gd-pane select{display:block;width:100%;min-height:34px;margin-top:2px;font:400 13px var(--sans)}
+.gd-pane .gd-chk{display:flex;gap:6px;align-items:flex-start}
+.gd-pane h4{margin:12px 0 4px;font:400 14.5px var(--serif);color:#6d382e;letter-spacing:.08em}
+.gd-pane details{margin:4px 0;padding:4px 8px;background:#fbf3e2;border:1px solid #c8a37966;border-radius:4px}
+.gd-pane summary{cursor:pointer}
+.gd-pane details p{margin:4px 0 2px;font:400 12px/1.55 var(--sans);color:var(--ink2)}
+.gd-tasks{margin:0;padding-left:20px}
+.gd-tasks li{margin:6px 0;color:var(--ink2)}
+.gd-tasks li.cur{color:var(--ink);font-weight:700}
+.gd-tasks li.done{color:#4d6a2f}
+.gd-tasks li.done::marker{content:"✓ "}
+.gd-changes{font-weight:400}.gd-changes label{display:flex;gap:6px;margin:2px 0}
+.gd-photo{display:flex;gap:8px;align-items:center;width:100%;margin:6px 0 2px;padding:4px;border:1px solid #b68c5e;border-radius:4px;background:#fbf0da;text-align:left;cursor:pointer;font:400 12.5px var(--kai);color:var(--ink)}
+.gd-photo img{width:74px;height:49px;object-fit:cover;border:2px solid #fff}
+.gd-photo small{display:block;color:var(--ink2);font:400 11px var(--sans)}
+.gd-notes{margin:0;padding:0;list-style:none}
+.gd-notes li{margin:6px 0}
+.gd-notes small{display:block;color:var(--ink2);font:400 11.5px/1.5 var(--sans)}
+.gd-legend{margin:0;padding:0;list-style:none}
+.gd-empty{color:var(--ink2)}
+.gd-demo{padding:6px 8px;background:#f6e0d6;border-left:4px solid var(--btn)}
+.gd-btn,.gd-alert-row button{min-height:40px;padding:0 16px;border:1px solid #b68c5e;border-radius:6px;background:var(--cream);color:var(--ink);font:400 14.5px var(--serif);cursor:pointer;box-shadow:0 2px 0 #a7815e}
+.gd-alert-row button.primary,.gd-btn.primary{background:var(--btn);color:#fff5e3;border-color:#7a2f26}
+.lg-pt{display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:50%;background:#f3d29a;border:2px solid #7a2f26}
+.lg-ln{display:inline-block;width:18px;height:0;margin-right:4px;border-top:3px solid #3b2416;vertical-align:middle}
+.gd .tag{display:inline-block;margin-right:4px;padding:0 5px;border-radius:3px;font:400 11px var(--sans);color:#fff;font-style:normal}
+.gd .tag.real{background:#416963}.gd .tag.obs{background:#8a6a2f}.gd .tag.practice,.gd .tag.demo{background:var(--btn)}.gd .tag.pending{background:#888}
+/* 圖資讀不到：遊戲紙張對話卡 */
+.gd-alert{position:absolute;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px;background:#2a160e66}
+.gd-alert[hidden]{display:none}
+.gd-alert-in{width:min(460px,100%);padding:18px 22px 16px;background:var(--paper-bg);border:2px solid var(--tea);outline:1px solid #e8b278;outline-offset:2px;box-shadow:0 14px 40px #1a0d0aa6}
+.gd-alert h3{margin:0 0 6px;font:400 20px var(--serif);color:#6d382e;letter-spacing:.08em}
+.gd-alert p{margin:4px 0}
+.gd-alert-row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+/* 頁尾 */
+.gd-foot{grid-area:foot;display:flex;justify-content:space-between;gap:10px;padding:3px 12px;background:var(--bar);color:#f1dcbc;font:400 12px var(--sans);white-space:nowrap;overflow:hidden}
+/* 進場：時空透視鏡鏡框放大後淡出 */
+.gd-intro{position:fixed;inset:0;z-index:1500;display:flex;align-items:center;justify-content:center;background:#2a1712;pointer-events:none}
+.gd-intro img{width:min(60vw,520px);opacity:0}
+.gd-intro.play{animation:gdIn 1.3s ease forwards}
+.gd-intro.play img{animation:gdLens 1.3s ease forwards}
+@keyframes gdLens{0%{opacity:0;transform:scale(.6)}35%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(4)}}
+@keyframes gdIn{0%,45%{background:#2a1712}100%{background:#2a171200}}
+@media (max-width:760px){
+  .gd{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto 22px;grid-template-areas:"top" "map" "tools" "foot"}
+  .gd-top{flex-wrap:wrap;gap:4px 8px;padding:6px 10px}.gd-entry-art{width:28px;height:28px}.gd-entry b{font-size:16px}
+  .gd-goal{order:5;flex-basis:100%;white-space:normal;font-size:13px}
+  .gd-tools{flex-direction:row;justify-content:space-around;padding:5px 3px;border-right:0;border-top:1px solid #e1a75d44}
+  .gd-tools button{width:auto;flex:1 1 0;min-height:46px}.gd-tools [data-tool=back]{margin-top:0}
+  .gd-side{position:fixed;left:0;right:0;bottom:76px;z-index:1100;width:auto!important;max-height:52vh;transform:translateY(calc(100% + 100px));transition:transform .25s;border-left:0;border-top:2px solid var(--tea);box-shadow:0 -8px 24px #0007}
+  .gd.panel-open .gd-side{transform:none}
+  .gd-tabs{flex-direction:row!important}.gd-tabs button{writing-mode:horizontal-tb!important;flex:1 1 0;padding:6px 0!important}
+  .gd-tabs .gd-fold{display:block!important;flex:0 0 36px!important}
+  .gd-maps.side{flex-direction:column}.gd-maps.side .gd-map+.gd-map{border-left:0;border-top:3px solid var(--bar)}
+  .swipe-label{max-width:40%;font-size:10px}.swipe-label b{font-size:15px}
+}
+html[data-motion=reduce] .gd-side{transition:none}
+.gd-tools button.locked{opacity:.45;filter:grayscale(1)}
+.gd-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.gd-row .gd-btn{min-height:36px;padding:0 10px;font-size:13.5px}.gd-btn:disabled{opacity:.5}
+.gd-src{margin:12px 0 0;font:400 11.5px/1.5 var(--sans);color:var(--ink2)}
+.gd .small{font:400 12px var(--sans);color:var(--ink2)}
+.gd-changes .gd-btn{margin-top:6px}
+/* 圖層：調查台（1650）開著時，小蘭／人物對話要在調查台之上，否則地圖會攔截點擊、對話無法推進（R3 R-ERR1／R-ERR2 根因）。
+   talk.css 以 !important 把 #vn 固定在 1300，做法同 field.css 的物件檢視。物件檢視（1700）開著時仍由 field.css 的規則處理。 */
+body:has(.gd) .talk-layer{z-index:1680}
+body:has(.gd) #vn{z-index:1690 !important}

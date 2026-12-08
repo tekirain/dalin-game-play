@@ -1,0 +1,39 @@
+/* PR-15 共用文件卡（js/doccard.js）：版型圖只當紙張，文字疊在空白欄位；字級用 cqw 跟著卡片寬度縮放 */
+.doc{position:relative;container-type:inline-size;width:100%;aspect-ratio:1086/1448;color:#3a2218;font-family:var(--kai,'Noto Serif TC',serif);user-select:text}
+.doc-bg{position:absolute;inset:0;width:100%;height:100%;display:block;filter:drop-shadow(0 6px 12px #2a140b55);pointer-events:none}
+.doc .df{position:absolute;box-sizing:border-box;display:flex;align-items:flex-end;overflow:hidden;font-size:3.3cqw;line-height:1.25;white-space:nowrap;text-overflow:ellipsis}
+.doc .df-y,.doc .df-m,.doc .df-d{justify-content:center}
+/* 公文：說明對齊 57px 橫線（行高＝57/1086） */
+.doc-gov .df-subject{font-size:3.7cqw}
+.doc-gov .df-body{align-items:flex-start;white-space:normal;font-size:3.4cqw;line-height:5.25cqw;overflow:auto;scrollbar-width:thin}
+/* 地籍通知：表格儲存格置中；說明對齊 51px 橫線 */
+.doc-land .df-title{justify-content:center;align-items:center;font:400 4.6cqw/1.2 var(--serif,'Noto Serif TC',serif);letter-spacing:.12em;color:#4d3a28}
+.doc-land .df-lot,.doc-land .df-use,.doc-land .df-area,.doc-land .df-loc{align-items:center;padding-left:2.4cqw;font-size:3.4cqw}
+.doc-land .df-body{align-items:flex-start;white-space:normal;font-size:3.2cqw;line-height:4.7cqw;overflow:auto;scrollbar-width:thin}
+.doc-land .df-a,.doc-land .df-b,.doc-land .df-c{align-items:center;font-size:3cqw}
+/* 剪報：報頭框、日期列、標題框、照片框、右欄（行距 33px）、下方三欄 */
+.doc-news .df-mast{justify-content:center;align-items:center;font:400 4.6cqw/1.1 var(--serif,'Noto Serif TC',serif);letter-spacing:.2em;color:#4a2d22}
+.doc-news .df-date{justify-content:center;align-items:center;font-size:2.5cqw;letter-spacing:.05em}
+.doc-news .df-head{justify-content:center;align-items:center;text-align:center;white-space:normal;padding:0 3cqw;font:700 5cqw/1.25 var(--serif,'Noto Serif TC',serif);color:#2e1a12}
+.doc-news .df-photo,.doc-news .df-box{justify-content:center;align-items:center;text-align:center;white-space:normal;padding:2cqw;font-size:2.6cqw;color:#6b5040}
+.doc-news .df.faint{color:#7d6656;font-style:normal}
+.doc-news .df-body,.doc-news .df-body2{align-items:flex-start;white-space:normal;font-size:2.55cqw;line-height:3.05cqw;padding-top:.4cqw;overflow:auto;scrollbar-width:thin}
+.doc-news .df-body2{column-count:3;column-gap:4cqw}
+.doc-stamp{position:absolute;right:7%;top:44%;padding:.6cqw 2cqw;border:.5cqw solid #b3584acc;border-radius:1cqw;color:#b3584a;font:700 3.6cqw/1.2 var(--sans,'Noto Sans TC',sans-serif);letter-spacing:.15em;transform:rotate(-8deg);background:#fbf3e266;pointer-events:none}
+.doc-news .doc-stamp{top:auto;bottom:22%;right:9%}
+.doc-gov .doc-stamp{top:72%;right:10%}
+.doc-land .doc-stamp{top:68%;right:12%}
+.doc-zoom{position:absolute;right:2%;bottom:1.2%;padding:4px 10px;border:1px solid #6d3a26;border-radius:3px;background:#fbf0dae6;color:#5a2f20;font:400 13px/1.3 var(--sans,'Noto Sans TC',sans-serif);cursor:zoom-in}
+.doc-zoom:hover,.doc-zoom:focus-visible{background:#f1d9a8}
+/* 物件檢視裡的文件卡：高度受視窗限制，保持 3:4 */
+.ov-docwrap{width:min(100%,calc((100vh - 140px) * .75),500px);transform:rotate(-.8deg)}
+html[data-motion="reduce"] .ov-docwrap{transform:none}
+@media (max-width:760px){.ov-docwrap{width:min(100%,calc((100vh - 330px) * .75),360px);min-width:240px;margin:0 auto;transform:none}}
+/* 放大閱讀層（在物件檢視 1700、對話 1760 之上） */
+.doc-read{position:fixed;inset:0;z-index:1780;overflow:auto;padding:56px 2vw 3vh;box-sizing:border-box;opacity:0;transition:opacity calc(.2s * var(--motion,1));overscroll-behavior:contain}
+.doc-read.on{opacity:1}
+.doc-read-veil{position:fixed;inset:0;background:#1d0f0acc}
+/* 以寬度為準放大（桌機最寬 820px、手機至少 560px），超出畫面就捲動／平移閱讀 */
+.doc-read .doc{width:max(min(96vw,820px),560px);margin:0 auto;cursor:zoom-out}
+.doc-read-x{position:fixed;right:12px;top:10px;z-index:2;width:44px;height:44px;border:1px solid #e1a75d;border-radius:50%;background:#3a2018;color:#fbefd3;font:400 26px/1 sans-serif;cursor:pointer}
+.ov-read{margin:0 0 8px;padding:8px 10px;background:#fbf3e2;border-left:3px solid #b3584a;font-size:15px;line-height:1.7}

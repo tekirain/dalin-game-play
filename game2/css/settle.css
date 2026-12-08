@@ -1,0 +1,91 @@
+/* 黃昏事務所 2.0｜每日結算演出（js/settle.js，五日共用）
+   回到事務所（room.jpg）→ 背景變暗 → 線索紙張由下方浮出 → 印記 → 工具卡 → 晚報與信件。
+   只用 transform／opacity／transition；「減少場景動畫」時（--motion:0）所有過場都變成立即顯示。 */
+.st-wrap{position:fixed;inset:0;overflow:hidden;background:#2c1917}
+.st-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.95) brightness(.92)}
+.st-dim{position:absolute;inset:0;background:#140906;opacity:0;transition:opacity calc(.6s * var(--motion,1)) ease;pointer-events:none}
+.st-dim.on{opacity:.68}
+.st-stage{position:absolute;inset:0;overflow-y:auto}
+.st-ctl{position:fixed;right:16px;top:14px;z-index:1310}
+.st-skip,.st-go{min-height:44px;padding:0 18px;font:400 15px var(--serif);letter-spacing:.12em;color:#ffe9bd;background:#442820e6;border:1px solid #cd9859;box-shadow:0 2px 0 #281613;cursor:pointer}
+.st-skip:hover,.st-go:hover{background:#5a3428}
+body.talking .st-ctl{z-index:1400}
+.st-go{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;font-size:17px;padding:0 30px}
+.st-kick{margin:0;font:400 14px var(--sans);letter-spacing:.3em;color:#f0c674;text-align:center}
+
+/* 2. 獲得重要線索：偵探手持紙張（art/settle/clue_hand.webp，1600×1118，透明底）。
+   前紙四角（圖片百分比）：左上 33.3,21.6／右上 74.8,14.4／右下 78.1,87.6／左下 38.3,92.9；傾斜約 -6.9°。
+   文字框以紙面中心計算、同角度旋轉，只用紙面上方，避開右下拇指與手掌（x>68%、y>58% 一帶）。
+   圖片與文字在同一個容器內，一起移動；字級用 cqw，跟著圖片縮放。 */
+.clue{position:absolute;inset:0}
+.clue-art{position:absolute;left:50%;bottom:0;width:min(1120px,94vw,calc((100vh - 40px) * 1.431));aspect-ratio:1600/1118;transform:translate(-50%,72%);opacity:0;container-type:inline-size;
+  transition:transform calc(1s * var(--motion,1)) cubic-bezier(.2,.8,.25,1),opacity calc(.5s * var(--motion,1)) ease}
+.clue.up .clue-art{transform:translate(-50%,6%);opacity:1}
+.clue-art img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.clue-txt{position:absolute;left:36.7%;top:21.6%;width:36.25%;height:34%;transform:rotate(-6.9deg);transform-origin:50% 50%;overflow:hidden;
+  font:400 1.62cqw/1.55 var(--kai);color:#3a2418;opacity:0;transition:opacity calc(.8s * var(--motion,1)) ease calc(.7s * var(--motion,1))}
+.clue.up .clue-txt,.clue.up .clue-sign{opacity:1}
+.clue-txt .clue-h{display:block;font:400 2cqw/1.3 var(--serif);letter-spacing:.12em;color:#6d2a22;border-bottom:1px solid #b27e5599;padding-bottom:.35em;margin-bottom:.45em}
+.clue-txt p{margin:.3em 0}
+.clue-txt b{color:#8c2f26}
+.clue.unsolved .clue-h{color:#5d4a7a}
+.clue-sign{position:absolute;left:38.8%;top:64.9%;width:25%;height:13.4%;transform:rotate(-6.9deg);overflow:hidden;font:400 1.45cqw/1.5 var(--kai);color:#6d4a36;font-style:italic;opacity:0;transition:opacity calc(.8s * var(--motion,1)) ease calc(1.1s * var(--motion,1))}
+
+/* 3. 印記 */
+.st-seal{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.8);opacity:0;text-align:center;color:#ffe9bd;transition:transform calc(.6s * var(--motion,1)) cubic-bezier(.3,1.4,.5,1),opacity calc(.4s * var(--motion,1))}
+.st-seal.on{transform:translate(-50%,-50%) scale(1);opacity:1}
+.st-seal img{width:min(240px,50vw);filter:drop-shadow(0 0 24px #ffd78a99)}
+.st-seal h2{margin:6px 0;font:400 34px var(--serif);letter-spacing:.3em;color:#ffe3a6}
+.st-seal .small{color:#f3dfbd}
+
+/* 4. 學會新的工具（沿用工具收藏卡元件） */
+.st-tool{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);opacity:0;width:min(860px,94vw);display:grid;grid-template-columns:auto 1fr;gap:10px 28px;align-items:center;transition:transform calc(.6s * var(--motion,1)) ease,opacity calc(.5s * var(--motion,1))}
+.st-tool.on{transform:translate(-50%,-50%);opacity:1}
+.st-tool .st-kick{grid-column:1/-1;font-size:18px}
+.st-tinfo{background:var(--paper-bg);border:2px solid #775244;outline:1px solid #e8b278;outline-offset:2px;padding:16px 20px;color:#4c3028}
+.st-tinfo h2{margin:0 0 6px;font:400 28px var(--serif);letter-spacing:.14em;color:#4c2a1e}
+.st-tinfo .term{margin:0 0 8px}.st-tinfo .term small{color:var(--rose)}
+.st-tinfo p{line-height:1.65}
+.st-card .slot{display:flex;flex-direction:column;align-items:center;gap:8px}
+.st-card .slot>button{min-height:40px;padding:0 16px;font:400 14px var(--serif);background:#fbf0da;border:1px solid #b68c5e;cursor:pointer}
+
+/* 5–7. 晚報、信件、下一日（最後停留的頁面） */
+.st-sum{min-height:100%;box-sizing:border-box;padding:70px 16px 28px;display:flex;flex-direction:column;align-items:center;gap:14px;background:#2c1917a8}
+.st-sum .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.st-sum button{min-height:44px;padding:0 18px;font:400 16px var(--serif);letter-spacing:.08em;border:1px solid #b68c5e;background:#fbf0da;color:#4a2a20;cursor:pointer}
+.st-sum button.primary{background:var(--btn);border-color:#6d2a22;color:#fff4dd}
+.st-sum button.ghost{background:#fbf0dacc}
+.st-sum .news{width:100%;box-sizing:border-box}
+.st-sum .tmpnote{color:#f3dfbd}.st-sum .news .tmpnote{color:var(--ink2)}
+
+@media (max-width:760px){
+  /* 手機：放大插圖，讓紙面置中（紙面中心在圖片 56% 處），手掌可超出右緣 */
+  .clue-art{width:min(165vw,calc((100vh - 120px) * 1.431 * 1.15));left:calc(50vw - .561 * min(165vw,calc((100vh - 120px) * 1.431 * 1.15)));transform:translate(0,72%)}
+  .clue.up .clue-art{transform:translate(0,8%)}
+  .st-tool{grid-template-columns:1fr;top:46%;max-height:calc(100% - 120px);overflow-y:auto}
+  .st-tinfo h2{font-size:22px}
+  .st-seal h2{font-size:26px}
+  .st-sum{padding-top:64px}
+}
+
+/* R2.2 工具揭曉：只展示道具插畫（完整收藏卡留在工具圖鑑） */
+.st-art{width:min(300px,34vw);aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle,#ffe3a640 0,transparent 68%)}
+.st-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 20px #0009)}
+.st-tinfo .term{display:flex;flex-direction:column;gap:2px}
+.st-tinfo .term small{font:400 13px var(--sans);letter-spacing:.2em}
+.st-tinfo .term b{font:400 19px var(--serif);color:#7a2f24;letter-spacing:.06em}
+@media (max-width:760px){.st-art{width:min(200px,52vw);justify-self:center}}
+
+/* 正式印記美術（SE-01～03）：印章落下＋淡淡的朱泥印痕；減少動畫時 --motion=0 直接顯示 */
+.st-stamp{position:relative;display:inline-block}
+.st-seal .st-stamp img{transform:translateY(-36px) rotate(-10deg);transition:transform calc(.5s * var(--motion,1)) cubic-bezier(.5,0,.6,1.5) calc(.15s * var(--motion,1))}
+.st-seal.on .st-stamp img{transform:none}
+.st-ink{position:absolute;left:50%;bottom:4%;width:58%;height:16px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(#b8392f88,#b8392f00 70%);opacity:0;transition:opacity calc(.3s * var(--motion,1)) calc(.6s * var(--motion,1))}
+.st-seal.on .st-ink{opacity:1}
+
+/* V0.3.3 晚報「今日真實發現」：真實地方調查，與案件成果分開 */
+.real-find{margin-top:10px;padding:8px 10px;border-top:2px double #8a6a4a;background:#f7ecd4}
+.real-find h4{margin:0 0 4px;font:400 16px var(--serif);color:#2f5d57;letter-spacing:.08em}.real-find h4 small{font:400 11.5px var(--sans);color:var(--ink2);letter-spacing:0}
+.real-find ul{margin:0;padding:0;list-style:none}.real-find li{margin:4px 0;font-size:14px}.real-find li small{display:block;font:400 12px/1.5 var(--sans);color:var(--ink2)}
+.real-find .rk{display:inline-block;margin-right:6px;padding:0 6px;border-radius:3px;font:400 11.5px var(--sans);color:#fff;background:#888}
+.real-find .rk.real{background:#416963}.real-find .rk.obs{background:#8a6a2f}.real-find .rk.practice{background:#9c4337}

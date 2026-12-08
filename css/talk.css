@@ -1,0 +1,42 @@
+/* 角色對話模式（2026-11-30 全遊戲統一）
+   圖層：遊戲場景 → .talk-veil 模糊層 → .talk-layer .por 立繪 → #vn 對話框。
+   模糊用 backdrop-filter 放在獨立圖層上：場景本身不加 filter／opacity，所以裡面的固定定位元件、Leaflet 地圖都不會重排或重建。 */
+.talk-layer{position:fixed;inset:0;z-index:1290;cursor:default}   /* 背景只擋住場景操作，不推進對話（推進只靠對話框、繼續箭頭、Enter／空白鍵） */
+.talk-layer[hidden]{display:none}
+.talk-layer.out{pointer-events:none}   /* 退場中不再攔截點擊 */
+.talk-veil{position:absolute;inset:0;background:#2a160e1a;-webkit-backdrop-filter:blur(3.5px) saturate(.92);backdrop-filter:blur(3.5px) saturate(.92);animation:veil-in calc(.2s * var(--motion,1)) ease-out both}
+body.talk-keep .talk-veil{-webkit-backdrop-filter:none;backdrop-filter:none;background:#2a160e0d}
+.talk-layer.out .talk-veil{opacity:0;transition:opacity .18s ease-in}
+@keyframes veil-in{from{opacity:0}}
+#vn,body.has-panel #vn{z-index:1300 !important}
+/* 對話框裡的舊立繪位置不再使用 */
+#vn .por{display:none !important}
+#vn{cursor:pointer}
+
+/* 聚焦模式（A01 結論）：模糊層在筆記本位置挖空（clip-path 由 ui.js 依位置計算），立繪縮到旁邊；放不下就不出場 */
+.talk-layer.no-por .por{display:none}
+.talk-layer.focus .por{bottom:clamp(70px,13vh,140px)}
+
+/* 立繪：桌機半身以上，站在對話框後方；偵探在左，其他角色在右 */
+.talk-layer .por{position:absolute;bottom:clamp(70px,13vh,140px);height:min(68vh,660px);aspect-ratio:2/3;pointer-events:none}
+.talk-layer .por[hidden]{display:none}
+.talk-layer[data-side=right] .por{right:max(3vw,calc(50% - 640px))}
+.talk-layer[data-side=left] .por{left:max(3vw,calc(50% - 640px))}
+.talk-layer .por img{position:absolute;bottom:0;left:50%;height:100%;width:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 12px 22px #1f110e73);animation:por-slide-r calc(.22s * var(--motion,1)) ease-out both}
+.talk-layer[data-side=left] .por img{animation-name:por-slide-l}
+@keyframes por-slide-r{from{opacity:0;transform:translateX(calc(-50% + 26px))}}
+@keyframes por-slide-l{from{opacity:0;transform:translateX(calc(-50% - 26px))}}
+.talk-layer.out .por{opacity:0;transition:opacity .18s ease-in}
+
+/* 手機：立繪縮小但完整（不是只露頭頂），站在對話框上方 */
+@media (max-width:760px){
+  .talk-layer .por{height:min(46vh,400px);bottom:96px}
+  .talk-layer[data-side=right] .por{right:0}
+  .talk-layer[data-side=left] .por{left:0}
+}
+@media (max-height:500px){   /* 手機橫向 */
+  .talk-layer .por{height:72vh;bottom:40px}
+}
+@media (prefers-reduced-motion:reduce){
+  .talk-layer .por img,.talk-veil{animation:none !important}
+}
