@@ -13,6 +13,7 @@
   /** R2.1：學習文案跟著「實際顯示的成果」走（例如第四日用透視鏡做的是影像判讀，不是地理配準），不拿暫代關卡的內容充當玩家學過的東西 */
   function lesson(S, t) {
     const k = evKey(S, t), L = t.lessons && t.lessons[k];
+    if (!L && t.partial && t.partial.when(S)) { const P = t.partial; return { ev: k, focus: P.focus, learn: P.learn, tip: P.tip, review: P.review || t.use.replace(/。$/, '') }; }
     return { ev: k, focus: L ? L.focus : '', learn: L ? L.learn : t.learn, tip: L ? L.tip : t.tip, review: L ? L.review : t.use.replace(/。$/, '') };
   }
   function result(S, t) {

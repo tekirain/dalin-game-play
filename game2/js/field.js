@@ -13,7 +13,7 @@
   const view = o => root.G2View.open(o);
   const PH = 'art/photos/', PROP = 'art/props/';
   const REAL = '<span class="tag">現況照片</span>';
-  const PRAC = '<span class="tag tmp">練習資料・虛構</span>';
+  const PRAC = '<span class="fic">練習資料・虛構</span>';
 
   // ---------------- D04-S01 黃阿姨訪談 ----------------
   const QH = [
@@ -27,35 +27,50 @@
     { id: 'roof', q: '那一排排房子，後來呢？', open: p => p.seen.roof, a: [['huang', '有的拆得早，有的拆得晚，沒有哪一天是一次拆完的。有一陣子，空地和房子是混在一起的。'],
       ['alan', '那就算同一年，有的地方還有房子、有的已經空了。', 'Thinking']] },
   ];
-  const HUANG = {
-    bg: PH + 'IMG_3116.webp', ar: 1600 / 1067, alt: '黑瓦平房與門前圓環花圃的現況照片',
-    src: `${REAL} 大林糖廠園區內的日式平房（用途待確認），攝於 2026-11-29 17:12（相機時間，未校驗）。只作場景氣氛；黃阿姨與對話為虛構。`,
-    goal: '聽黃阿姨說說「全都消失」：指的是<b>哪個年代</b>、<b>哪一片範圍</b>？看看四周，也許能幫她想起來。',
-    intro: [['narr', '（傍晚，黃阿姨家附近。門口擺著兩張小板凳。）'], ['huang', '哎呀，你們真的來啦！坐坐坐，茶剛泡好。想問什麼就問，我慢慢想。'],
-      ['alan', '我們想多聽一點以前的事！偵探，也看看四周，說不定能幫阿姨想起來。', 'Curious']],
-    spots: [
+  /* R3.1 4D：抵達外景（IMG_3116 現況照片）→ 黃阿姨門口迎接 → 進門（SC-10 虛構室內插畫）→ 訪談 → 收工整理。
+     p.inside（選填）記在屋裡；舊進度已問過問題的視同在屋裡。證詞、關鍵發現、收藏不變。 */
+  const inHouse = p => !!(p.inside || (!p.out && Object.keys(p.asked).length));
+  const H_OUT = [
       { id: 'garden', label: '圓環花圃', x: 17.5, y: 82, w: 50, h: 16, lines: [['narr', '（門前的圓環花圃，修剪得整整齊齊。）'], ['huang', '我們以前住的地方，門口也有一圈花圃。小孩子就繞著它跑，大人在旁邊喊吃飯。'], ['alan', '那時候大家都在哪裡玩呢？', 'Curious']] },
       { id: 'porch', label: '屋簷下的走廊', x: 50, y: 68, w: 49, h: 14, lines: [['narr', '（屋簷下長長的走廊。）'], ['huang', '大人上工、下工，都沿著這樣的屋簷、巷子走。我上學，每天也是走同樣那幾條路。'], ['me', '每天走的路……阿姨記得的地方，可能就在那幾條路兩旁。', 'Thinking']] },
       { id: 'roof', label: '黑瓦屋頂', x: 2.5, y: 52.5, w: 72, h: 11.5, lines: [['narr', '（一整片黑瓦屋頂。）'], ['huang', '以前這種黑瓦房子，一排接一排，從巷口看過去都是屋頂。'], ['alan', '那一排排房子，後來都怎麼了？', 'Curious']] },
       { id: 'trees', label: '屋後的大樹', x: 68, y: 24, w: 31, h: 27, lines: [['narr', '（屋後的大樹長得比屋頂還高。）'], ['huang', '樹都長這麼大了……我小時候，它們可沒這麼高。'], ['me', '樹長高要好多年。記憶裡的畫面，和現在隔著很長的時間。', 'Thinking']] },
-    ],
+  ];
+  const HUANG = {
+    bg: p => inHouse(p) ? 'art/scenes/SC-10.webp' : PH + 'IMG_3116.webp', ar: p => inHouse(p) ? 1672 / 941 : 1600 / 1067,
+    alt: p => inHouse(p) ? '黃阿姨家的客廳：圓桌上擺著茶壺和茶杯（虛構情境插畫）' : '黑瓦平房與門前圓環花圃的現況照片',
+    src: p => inHouse(p) ? '<span class="tag tmp">虛構情境插畫</span> 黃阿姨家的客廳是虛構場景，不代表任何真實住宅的內部。'
+      : `${REAL} 大林糖廠園區內的日式平房（用途待確認），攝於 2026-11-29 17:12（相機紀錄時間，未經核對）。抵達前的外景，只作場景氣氛；黃阿姨與對話為虛構。`,
+    goal: '聽黃阿姨說說「全都消失」：指的是<b>哪個年代</b>、<b>哪一片範圍</b>？看看四周，也許能幫她想起來。',
+    intro: [['narr', '（傍晚，黃阿姨家門口。黑瓦平房前有一圈圓環花圃。）'], ['huang', '哎呀，你們真的來啦！'],
+      ['huang', '先在門口看看也好，以前的事，看著看著就想起來了。看完進來坐。'], ['alan', '我們想多聽一點以前的事！偵探，先看看四周，說不定能幫阿姨想起來。', 'Curious']],
+    enter: [['narr', '（走進屋裡。客廳的圓桌上，茶壺和兩只茶杯已經擺好了。）'], ['huang', '坐坐坐，茶剛泡好。想問什麼就問，我慢慢想。']],
+    spots: p => inHouse(p) ? [] : H_OUT,
     key: p => !!(p.asked.when && p.asked.where),
     panel: (C, p) => {
+      if (!inHouse(p)) return `<h3>黃阿姨家門口</h3><p class="fx-hint">${Object.keys(p.seen).length ? '門口看過了，可以進屋和阿姨聊；也可以再多看幾處。' : '先看看門口四周（點照片上的地方），看完再進屋。'}</p>
+        <div class="row"><button type="button" class="primary" id="fx-enter">進屋裡坐</button></div>`;
       const qs = QH.filter(q => !q.open || q.open(p));
       const rec = C.s.d4 && C.s.d4.record;
-      return `<h3>問黃阿姨</h3><div class="fx-q">${qs.map(q => `<button type="button" data-q="${q.id}" class="${p.asked[q.id] ? 'done' : ''}">${esc(q.q)}${p.asked[q.id] ? ' ✓' : ''}</button>`).join('')}</div>
-        ${QH.length > qs.length ? `<p class="fx-hint">看看四周，可能會想到別的問題（還有 ${QH.length - qs.length} 個）。</p>` : ''}
-        ${rec ? `<h3>出示證據</h3><div class="fx-q"><button type="button" data-show="record" class="${p.shown.record ? 'done' : ''}">出示《拆除整地紀錄》${p.shown.record ? ' ✓' : ''}</button></div>` : ''}
+      return `<div class="row"><button type="button" class="ghost" id="fx-out">回門口看看</button></div><h3>問黃阿姨</h3><div class="fx-q">${qs.map(q => `<button type="button" data-q="${q.id}" class="${p.asked[q.id] ? 'done' : ''}">${esc(q.q)}${p.asked[q.id] ? ' ✓' : ''}</button>`).join('')}</div>
+        ${QH.length > qs.length ? `<p class="fx-hint">回門口看看四周，可能會想到別的問題（還有 ${QH.length - qs.length} 個）。</p>` : ''}
+        ${root.G2Scene.showHtml(root.G2Scene.showItems(C.s, rec ? [{ k: 'record', name: '拆除整地紀錄' }] : []), p.shown)}
         <h3>筆記</h3><dl class="fx-note"><dt>年代</dt><dd>${p.asked.when ? '不是停產那一年；房子是之後一間一間拆的，她搬回來時才發現（確切年份她說不上來）' : '……'}</dd>
         <dt>範圍</dt><dd>${p.asked.where ? '她每天走的那幾條路兩旁；更遠的地方她不清楚' : '……'}</dd></dl>`;
     },
     bind: (C, p, el) => {
+      const en = el.querySelector('#fx-enter'); if (en) en.onclick = C.guard(async () => { const first = !p.entered; p.inside = true; p.out = false; p.entered = true; C.save(); sfx('drawerClose'); C.draw(); if (first) await say(HUANG.enter); });
+      const ou = el.querySelector('#fx-out'); if (ou) ou.onclick = C.guard(async () => { p.inside = false; p.out = true; C.save(); sfx('paper'); C.draw(); });
       el.querySelectorAll('[data-q]').forEach(b => b.onclick = C.guard(async () => { const q = QH.find(x => x.id === b.dataset.q); p.asked[q.id] = true; C.save(); sfx('card'); await say([['me', q.q, 'Thinking']].concat(q.a)); C.draw(); }));
-      el.querySelectorAll('[data-show]').forEach(b => b.onclick = C.guard(async () => { p.shown.record = true; C.save(); sfx('paper');
-        await say([['me', '阿姨，您帶來的這本紀錄上寫著：「原建物用地超過三分之二整理為空地」。', 'Thinking'], ['huang', '幾分之幾，這我可說不上來。我只記得我看得到的那幾間。'],
-          ['me', '記憶告訴我們「有變」；紀錄和地圖，才說得出「變了多少、在哪裡」。', 'Thinking']]); C.draw(); }));
+      // R3.1 UX05：可出示紀錄或已取得的證據；不相關的給自然回應（G2Scene.showLines）
+      const items = root.G2Scene.showItems(C.s, C.s.d4 && C.s.d4.record ? [{ k: 'record', name: '拆除整地紀錄' }] : []);
+      el.querySelectorAll('[data-show]').forEach(b => b.onclick = C.guard(async () => { const k = b.dataset.show; p.shown[k] = true; C.save(); sfx('paper');
+        await say(k === 'record' ? [['me', '阿姨，您帶來的這本紀錄上寫著：「原建物用地超過三分之二整理為空地」。', 'Thinking'], ['huang', '幾分之幾，這我可說不上來。我只記得我看得到的那幾間。'],
+          ['me', '記憶告訴我們「有變」；紀錄和地圖，才說得出「變了多少、在哪裡」。', 'Thinking']]
+          : root.G2Scene.showLines(items, k, {}, () => [['huang', '這些圖和數字，我看不太懂……我能說的，就是我自己看到、走過的地方。']])); C.draw(); }));
     },
-    hint: p => !Object.keys(p.seen).length && !Object.keys(p.asked).length ? { spot: 'garden', lv: ['阿姨家附近，有好多東西可以聊。', '花圃、走廊、屋頂……看看四周，會讓阿姨想起以前的事。', '點照片上的花圃，再從右邊的問題裡挑一個問。'] }
+    hint: p => !inHouse(p) && !Object.keys(p.seen).length ? { spot: 'garden', lv: ['阿姨家門口，有好多東西可以聊。', '花圃、走廊、屋頂……看看四周，會讓阿姨想起以前的事。', '點照片上的花圃；看完按右邊的「進屋裡坐」。'] }
+      : !inHouse(p) && !p.asked.when ? { lv: ['阿姨在屋裡等著呢。', '門口看過了，可以進屋和阿姨聊。', '按右邊的「進屋裡坐」，再從問題裡挑一個問。'] }
       : !p.asked.when ? { lv: ['阿姨說「全都消失」……那是什麼時候的事？', '問問年代：是一不做糖就沒了，還是後來？', '點問題「您說『全都消失』，是什麼時候的事？」'] }
       : !p.asked.where ? { lv: ['年代問到了。那「那一片」又有多大呢？', '範圍要問清楚：是整個廠區，還是她看得到的地方？', '點問題「您說的『那一片』，大概有多大？」'] }
       : { lv: ['年代和範圍都記下來了！可以收工了。', '想多聽也可以，再問問其他問題，或出示紀錄給阿姨看。', '按右下的「收工」，收下阿姨的小卡。'] },
@@ -86,9 +101,9 @@
     d.card.type === 'news' ? { mast: '剪　報', photo: '（照片未收錄）', box: '虛構練習資料' } : {}, d.card));
   const RECS = {
     bg: '../assets/img/library.jpg', ar: 1672 / 941, alt: '文史資料室（插畫）', practice: true,
-    src: `${PRAC} 資料室插畫為原版場景；文件全部是虛構的練習資料（史料來源與授權確認前不放真實內容）。`,
+    src: `${PRAC} 資料室插畫為原版場景；文件全部是虛構的練習資料（真實史料要先確認來源，才會放進來）。`,
     goal: '翻翻資料室裡的紀錄，各找出一份說<b>停產</b>、<b>建物</b>、<b>土地用途</b>的文件，分清楚這三件事。',
-    intro: [['narr', '（文史資料室。桌上攤著剪報冊，書架上排著裝訂好的公文。）'], ['alan', '這是「停閉紀錄」的練習資料。真正的史料還在確認授權，今天先用練習資料。', 'Normal'],
+    intro: [['narr', '（文史資料室。桌上攤著剪報冊，書架上排著裝訂好的公文。）'], ['alan', '這是「停閉紀錄」的練習資料。真正的史料還在確認來源，今天先用練習資料。', 'Normal'],
       ['me', '練習也好。重點是把停產、建物、土地用途三件事分清楚。', 'Thinking']],
     spots: [
       { id: 'book', label: '桌上的剪報冊', x: 33, y: 60, w: 31, h: 18, lines: [['narr', '（攤開的剪報冊，貼著好幾篇舊報導。）']] },
@@ -116,7 +131,7 @@
   function openDoc(C, p, d) {
     p.read[d.id] = true; C.save();
     return view({ kind: 'paper', kicker: `${PRAC}`, title: d.t, doc: docCard(d),
-      html: `<p class="ov-read">${esc(d.body)}</p><p>這份文件說的是哪一件事？</p>`, note: '分錯不扣分，可以重新歸類。',
+      html: `<p>讀讀看這份文件，判斷它說的是哪一件事：<b>停產</b>、<b>建物</b>，還是<b>土地用途</b>？</p><p class="small">字太小時，按文件右下角的「放大閱讀」。</p>`, note: '分錯不扣分，可以重新歸類。',
       actions: CATS.map((c, i) => ({ id: 'c' + i, label: c, primary: true, fn: async () => {
         if (d.cat !== c) { await say([d.cat ? ['alan', `嗯……這份寫的好像是「${CATHINT[d.cat]}」耶。再讀一次？`, 'Thinking'] : ['alan', '這份說的不是停產、建物，也不是土地用途。先放一邊吧。', 'Thinking']], { kind: 'guide' }); if (!d.cat) { p.aside[d.id] = true; C.save(); return; } return false; }   // 分錯：視窗留著，可直接重選
         Object.keys(p.put).forEach(k => { if (p.put[k] === c) delete p.put[k]; }); p.put[d.id] = c; C.save(); sfx('pencil'); } }))
@@ -176,7 +191,7 @@
   // ---------------- D02-S01 照片比對（現況照片；GDD C03 歷史照片授權未確認 → 以現況照片卡暫代） ----------------
   const PC = { chimney: { t: '高聳的煙囪', ok: true, why: '又高又獨特，遠遠就看得到，位置多年不容易改變。' }, board: { t: '路邊看板', ok: false, why: '看板的內容和位置常常更換，過幾年可能就不在了。' },
     trees: { t: '圍牆邊的樹', ok: false, why: '到處都有樹，而且會長大、會被修剪，很難指出是哪裡。' } };
-  const PHOTO_SRC = '大林糖廠周邊現況，使用者自攝 2026-11-29（相機時間，未校驗；授權待確認）。只作觀察練習，不是案件證據，也不以照片推論歷史用途';
+  const PHOTO_SRC = '大林糖廠周邊現況，2026-11-29 現地拍攝（相機紀錄時間，未經核對）。只作觀察練習，不是案件證據，也不以照片推論歷史用途';
   const PHOTOS = [['IMG_3113', '藍色水塔', '園區裡的藍色水塔，塔身有部分看不清的字。'], ['IMG_3081', '白色列柱的建物', '白色列柱的建物，門口掛著「福利社」的牌子。'], ['IMG_3066', '長條形的倉庫', '一整排長條形的倉庫，前面種著一排棕櫚樹。']];
   const PHOTOCMP = {
     bg: PH + 'IMG_3048.webp', ar: 1600 / 1067, alt: '寫著「台糖生技園區」的煙囪與路邊看板的現況照片',
@@ -226,7 +241,7 @@
   ];
   const LIN = {
     bg: PH + 'IMG_3097.webp', ar: 1600 / 1067, alt: '鐵軌上靜態展示的黑色蒸汽機車，後方接著一節藍色客車的現況照片',
-    src: `${REAL} 大林糖廠一帶靜態展示的蒸汽機車，攝於 2026-11-29 17:03（相機時間，未校驗；精確位置待確認；使用者自攝，授權待確認）。車輛型號、年代、用途<b>尚未查證</b>；林伯與對話為虛構。`,
+    src: `${REAL} 大林糖廠一帶靜態展示的蒸汽機車，攝於 2026-11-29 17:03（相機紀錄時間，未經核對；精確位置未確認）。車輛型號、年代、用途<b>尚未查證</b>；林伯與對話為虛構。`,
     goal: '和林伯一起看看這台火車，再追問：他記得的那條路，是<b>什麼時候</b>的樣子？',
     intro: [['narr', '（林伯帶你們走到一台黑色的蒸汽機車前。它停在一小段鐵軌上，後面接著一節藍色的客車。）'], ['lin', '這台車一直擺在這裡。我每次經過都會多看兩眼。'],
       ['alan', '林伯，我們想再多問一點那條路的事！偵探，也看看這台車上有什麼線索。', 'Curious']],
@@ -244,15 +259,20 @@
       return `<h3>問林伯</h3><div class="fx-q">${qs.map(q => `<button type="button" data-q="${q.id}" class="${p.asked[q.id] ? 'done' : ''}">${esc(q.q)}${p.asked[q.id] ? ' ✓' : ''}</button>`).join('')}</div>
         ${QL.length > qs.length ? `<p class="fx-hint">看看這台車，可能會想到別的問題（還有 ${QL.length - qs.length} 個）。</p>` : ''}
         <h3>車輛觀察</h3><dl class="fx-note">${ob.map(([k, t, v]) => `<dt>${t}</dt><dd>${p.seen[k] ? v : '……'}</dd>`).join('')}</dl>
-        <h3>口述紀錄 <span class="tag tmp">虛構人物</span></h3><dl class="fx-note"><dt>那條路</dt><dd>${p.asked.when ? '他出外工作幾年後回來，路就走不通了（年份記不清）' : '……'}</dd>
-        <dt>這種火車</dt><dd>${p.asked.train ? '「好像有看過」，不確定是不是這台、什麼時候' : '……'}</dd></dl>`;
+        <h3>口述紀錄 <span class="fic">虛構人物</span></h3><dl class="fx-note"><dt>那條路</dt><dd>${p.asked.when ? '他出外工作幾年後回來，路就走不通了（年份記不清）' : '……'}</dd>
+        <dt>這種火車</dt><dd>${p.asked.train ? '「好像有看過」，不確定是不是這台、什麼時候' : '……'}</dd></dl>
+        ${root.G2Scene.showHtml(root.G2Scene.showItems(C.s, []), p.shown)}`;
     },
-    bind: (C, p, el) => el.querySelectorAll('[data-q]').forEach(b => b.onclick = C.guard(async () => { const q = QL.find(x => x.id === b.dataset.q); p.asked[q.id] = true; C.save(); sfx('card'); await say([['me', q.q, 'Thinking']].concat(q.a)); C.draw(); })),
+    bind: (C, p, el) => { el.querySelectorAll('[data-q]').forEach(b => b.onclick = C.guard(async () => { const q = QL.find(x => x.id === b.dataset.q); p.asked[q.id] = true; C.save(); sfx('card'); await say([['me', q.q, 'Thinking']].concat(q.a)); C.draw(); }));
+      // R3.1 UX05：出示已取得的證據；林伯沒有專屬證詞，給自然回應（必要證詞只靠提問取得）
+      const items = root.G2Scene.showItems(C.s, []);
+      el.querySelectorAll('[data-show]').forEach(b => b.onclick = C.guard(async () => { const k = b.dataset.show; p.shown[k] = true; C.save(); sfx('paper');
+        await say(root.G2Scene.showLines(items, k, {}, () => [['lin', '這張圖啊……我老了，看不太懂。我記得的，就是自己走過的那條路。']])); C.draw(); })); },
     onSpot: (C, p, sp) => { const Z = { num: { x: 21, y: 52, s: 3 }, plate: { x: 58, y: 48, s: 3.2 }, wheel: { x: 40, y: 76, s: 1.8 }, coach: { x: 85, y: 42, s: 1.6 } }[sp.id];
       return view({ kind: 'photo', img: PH + 'IMG_3097.webp', alt: sp.label, zoom: Z, kicker: REAL, title: sp.label,
         html: { num: '<p>紅底的號碼牌：<b>357</b>。</p><p>號碼可以拿來查資料，但這台車的型號、年代、用途，現在都還不知道。</p>', plate: '<p>一塊紅色的銘牌，上面有字和圖案。</p><p>照片解析度不夠，字看不清楚，先記為「待查證」。</p>',
           wheel: '<p>車輪停在一小段鐵軌上。</p><p>這段鐵軌是不是原本的路線？照片看不出來。鐵道的位置，要回地圖室的調查台，在舊地圖上找。</p>', coach: '<p>藍色車身、白色窗框的客車。</p><p>它和機車原本是不是一起用的，照片看不出來。</p>' }[sp.id],
-        note: '現況照片（使用者自攝，授權待確認）；車輛歷史未查證。' }); },
+        note: '現況照片（2026 年現地拍攝）；車輛歷史未查證。' }); },
     hint: p => !p.asked.when ? { spot: Object.keys(p.seen).length ? null : 'num', lv: ['林伯說路「後來封起來了」……那是什麼時候？', '問問時間：他記得的路，是哪個年代的樣子？也可以先看看這台車。', '點右邊的問題「您說那條路『後來封起來了』，大概是什麼時候？」'] }
       : { lv: ['問到了！可以收工了。', '想多看，可以點車上的號碼牌、銘牌、車輪，再多問幾句。', '按右下的「收工」。'] },
     outro: () => [['lin', '老人家的記憶，就給你們參考啦。這張卡給你們，上面是我記得的事。'], ['narr', '（林伯遞來一張口述故事卡。）'],
@@ -276,7 +296,7 @@
     { id: 'idxGov', tab: '公文', t: '登錄卡：公文影本', rows: [['年代', '各年不一'], ['存放', '工作桌資料夾']] },
     { id: 'idxNone', tab: '未登錄', t: '（空白卡）', rows: [['說明', '手描的草圖、沒有年份的資料，都還沒登錄。']] },
   ];
-  const idxCard = c => `<div class="fx-idx"><b>${esc(c.t)}</b><dl>${c.rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><span class="tag tmp">練習資料・虛構</span></div>`;
+  const idxCard = c => `<div class="fx-idx"><b>${esc(c.t)}</b><dl>${c.rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><span class="fic">練習資料・虛構</span></div>`;
   async function drawerView(C, p) {
     const pick = id => { const c = IDX.find(x => x.id === id); p.read[id] = true; C.save(); sfx('card'); return idxCard(c); };
     await view({ kind: 'prop', img: SC + 'SC-11B.webp', alt: '索引櫃抽屜內部：一排索引卡與分類標籤（插畫）', kicker: PRAC, title: '索引櫃・抽屜裡',
@@ -289,10 +309,10 @@
   }
   const STUDIO = {
     bg: SC + 'SC-11.webp', ar: 1672 / 941, alt: '地方文史工作室：書櫃、索引櫃、展示板與工作桌（插畫）', practice: true,
-    src: `${PRAC} 工作室是虛構插畫（SC-11）；展示板上畫的照片與地圖是插畫的一部分，<b>不是史料</b>。交通圖、索引卡、剪報全部是練習資料（真實圖卡須確認來源與授權）。`,
-    goal: '信寫於 1966 年。找出<b>年代與來源都清楚</b>、可以用來對照 1966 年條件的交通圖。',
+    src: `${PRAC} 工作室是虛構插畫；展示板上畫的照片與地圖是插畫的一部分，<b>不是史料</b>。交通圖、索引卡、剪報全部是練習資料（真實圖卡要先確認來源）。`,
+    goal: '信中描述的是 1966 年。找出<b>年代與來源都清楚</b>、可以用來對照 1966 年條件的交通圖。',
     intro: [['narr', '（地方文史工作室。書櫃、索引櫃、展示板，桌上堆著剪報和資料夾。）'], ['chen', '交通圖都在這裡了。我們的資料都有登錄卡，找東西先查索引櫃喔。'],
-      ['alan', '今天的交通圖是練習資料，真的圖卡還在確認來源和授權。', 'Normal'], ['me', '看圖之前，先看「哪一年」「誰畫的」。', 'Thinking']],
+      ['alan', '今天的交通圖是練習資料，真的圖卡還在確認來源。', 'Normal'], ['me', '看圖之前，先看「哪一年」「誰畫的」。', 'Thinking']],
     spots: p => [
       { id: 'shelf', label: '左邊的文史書櫃', x: 0.5, y: 14, w: 22.5, h: 53, lines: [['narr', '（鄉土誌、老街散步、地方人物……書櫃裡都是地方文史書。）']] },
       { id: 'cabinet', label: p.shown.drawer ? '打開的索引櫃抽屜' : '索引櫃', x: 23.6, y: 45.2, w: 16, h: 23.5, lines: null },
@@ -331,12 +351,12 @@
         note: '四周畫的照片是場景插畫，不是史料。', actions: [{ id: 'back', label: '退後' }] });
       if (sp.id === 'desk') { const d = { type: 'news', label: '剪報：交通圖重新繪製（練習資料・虛構）', mast: '剪　報', dateText: '1985 年○月○日', head: '地方交通圖重新繪製', photo: '（照片未收錄）', box: '虛構練習資料', stamp: '練習資料',
           body: '本地交通圖於本年重新繪製出版，路線依現況更新，附製圖單位與圖例。' };
-        return view({ kind: 'paper', kicker: PRAC, title: '工作桌上的剪報', doc: root.G2Doc.html(d), html: `<p class="ov-read">${esc(d.body)}</p><p>這是 1985 年重新繪製的交通圖（交通圖乙）的消息。</p>`, actions: [{ id: 'back', label: '放回桌上' }] }); }
+        return view({ kind: 'paper', kicker: PRAC, title: '工作桌上的剪報', doc: root.G2Doc.html(d), html: '<p>這是 1985 年重新繪製的交通圖（交通圖乙）的消息。和展示板上的交通圖甲，是不同年代的版本。</p>', actions: [{ id: 'back', label: '放回桌上' }] }); }
     },
     hint: p => !p.shown.drawer && !p.read.idxMap ? { spot: 'cabinet', lv: ['工作室的資料都有登錄卡。', '先查索引櫃：打開抽屜翻翻索引卡。', '點中央偏左的索引櫃，再點一次打開的抽屜。'] }
       : !p.read.idxMap ? { spot: 'cabinet', lv: ['抽屜開著，翻翻索引卡吧。', '找「交通圖」的登錄卡，看它是哪一年、存放在哪裡。', '點打開的抽屜，選「交通圖」分類。'] }
       : !p.seen.board ? { spot: 'board', lv: ['登錄卡說交通圖在展示板。', '去展示板看看中央那張地圖。', '點中央的展示板。'] }
-      : !STUDIO.key(p) ? { lv: ['每張圖都看看年代和來源。', '信寫於 1966 年；沒有年份或來源的圖，不能當依據。', '點右邊「交通圖甲」，選「可以」。'] }
+      : !STUDIO.key(p) ? { lv: ['每張圖都看看年代和來源。', '信中描述的是 1966 年；沒有年份或來源的圖，不能當依據。', '點右邊「交通圖甲」，選「可以」。'] }
       : { lv: ['找到可用的圖了！', '有年份、有來源的圖，才能當推理的依據。', '按右下的「收工」。'] },
     outro: () => [['me', '圖的年代和來源，跟圖上的路一樣重要。', 'Thinking'], ['chen', '這張練習用的鐵道圖卡送你們。真正的圖卡，等來源確認了再補給你們。'], ['narr', '（你收下一張鐵道圖卡（練習版）。）']],
   };
@@ -345,7 +365,166 @@
     p.shown.drawer = false; C.save(); sfx('drawer'); C.draw();
   }
 
-  const SCENES = { 'D04-S01': HUANG, 'D04-S02': RECS, 'D03-S02': STATION, 'D02-S01': PHOTOCMP, 'D03-S01': LIN, 'D03-S03': STUDIO };
+  // ---------------- 第一日外勤（R3.1 階段 3 收尾；報告 28 第 3 節、報告 29：陳小姐擔任文史人員）----------------
+  // 場景沿用 SC-04 資料室（library.jpg）。史料只引用報告 13 已查證的台糖頁面原句；索引卡是遊戲內練習資料（C02 需來源與授權 → 練習版）。
+  const LIB = '../assets/img/library.jpg', LIB_AR = 1672 / 941;
+  const LIB_SRC = '場景：資料室插畫。';
+  // D01-S01 名稱關鍵字：玩家從對話與現況照片「收集」名稱，再自己拿去索引查；查過 3 個不同名稱才算收集到「一組可搜尋的關鍵字」
+  const KW = {
+    大林糖廠: { from: 'why', hit: '文獻一〈虎尾糖廠大林工場〉（「前身為大林糖廠」）；文獻二〈歷史沿革〉1972 年條。' },
+    虎尾糖廠大林工場: { from: 'why', hit: '文獻一〈虎尾糖廠大林工場〉（民國103年起的名稱）。' },
+    大林工場: { from: 'plate', hit: '文獻一（頁面標題）。現況門柱牌也寫這個名字。' },
+    大日本製糖: { from: 'old', hit: '文獻一（「原隸屬大日本製糖株式會社」）。那個年代的原始資料，這裡沒有整理（待查）。' },
+  };
+  const QC = [
+    { id: 'why', q: '同一座工場，為什麼有好幾個名字？', a: [['chen', '台糖的網頁上寫，它「前身為大林糖廠」，民國103年因為組織整併，「改為虎尾糖廠大林工場」。'],
+      ['chen', '名字跟著單位調整在變。查資料的時候，每個名字都要試試看。'], ['alan', '那我把「大林糖廠」和「虎尾糖廠大林工場」都記下來！', 'Curious']] },
+    { id: 'search', q: '查資料時，要用哪一個名字找？', a: [['chen', '看你要找哪個年代。不同年代的資料，用的是當時的名字。'], ['chen', '所以不要只用一個名字搜尋。把收集到的名字，一個一個拿去索引查查看。'],
+      ['me', '名字是鑰匙。少一把，就有一扇門打不開。', 'Thinking']] },
+    { id: 'old', q: '更早以前，它屬於誰？', open: p => p.asked.search, a: [['chen', '同一頁上寫，它「原隸屬大日本製糖株式會社」。'], ['chen', '那個年代的原始資料，我們這裡沒有整理。確切的名稱和年份，要另外查證，我先不亂說。'],
+      ['alan', '那「大日本製糖」也記進去，標「待查」。', 'Thinking']] },
+    { id: 'plate', q: '照片上的門柱牌，寫的是哪個名字？', open: p => p.seen.photo, a: [['chen', '那是現在的門柱牌，寫的是「虎尾糖廠 大林工場」。'], ['chen', '現在的人多半叫它「大林工場」。這也是一個可以搜尋的名字。']] },
+  ];
+  const kwGot = p => Object.keys(KW).filter(k => p.asked[KW[k].from]);
+  const kwRun = p => Object.keys(KW).filter(k => p.read['kw_' + k]);
+  const TALK = {
+    bg: LIB, ar: LIB_AR, alt: '資料室：兩排書架、閱讀桌與彩繪玻璃窗（插畫）',
+    src: `${LIB_SRC} 陳小姐的話只轉述台糖官方頁面已查證的原句；索引卡是<b>遊戲內的練習資料</b>。`,
+    goal: '問問陳小姐：工場的名字有哪些？收集<b>可以拿來搜尋的名稱</b>，再自己到索引查查看。',
+    intro: [['narr', '（下午的資料室。陳小姐把一疊索引卡放在閱讀桌上。）'], ['chen', '要查舊工場，名字是第一把鑰匙。想問什麼就問吧。'],
+      ['alan', '偵探，桌上還有一張照片和一盒索引卡。', 'Curious']],
+    spots: [
+      { id: 'photo', label: '桌上的現況照片', x: 64.5, y: 64, w: 15, h: 12, lines: null },
+      { id: 'cards', label: '一盒索引卡', x: 33, y: 60, w: 31, h: 18, lines: [['narr', '（索引卡依名稱排好，每張寫著資料放在哪裡。）'], ['chen', '名字輸入對了，才找得到卡片喔。']] },
+      { id: 'shelf', label: '左邊的書架', x: 2, y: 12, w: 25, h: 46, lines: [['narr', '（台糖沿革、地方誌……一整排。）'], ['me', '資料很多。先弄清楚要找的名字，比一本一本翻快。', 'Thinking']] },
+    ],
+    key: p => kwRun(p).length >= 3,
+    panel: (C, p) => {
+      const qs = QC.filter(q => !q.open || q.open(p)), got = kwGot(p), run = kwRun(p);
+      return `<h3>問陳小姐 <span class="tag">文史人員（名牌）</span></h3><div class="fx-q">${qs.map(q => `<button type="button" data-q="${q.id}" class="${p.asked[q.id] ? 'done' : ''}">${esc(q.q)}${p.asked[q.id] ? ' ✓' : ''}</button>`).join('')}</div>
+        ${QC.length > qs.length ? `<p class="fx-hint">看看桌上的東西、多問幾句，會想到別的問題（還有 ${QC.length - qs.length} 個）。</p>` : ''}
+        <h3>名稱關鍵字卡</h3>${got.length ? `<div class="fx-q">${got.map(k => `<button type="button" data-kw="${k}" class="${p.read['kw_' + k] ? 'done' : ''}">查「${k}」${p.read['kw_' + k] ? ' ✓' : ''}</button>`).join('')}</div>` : '<p class="fx-hint">還沒有收集到名稱。</p>'}
+        <dl class="fx-note">${run.map(k => `<dt>${k}</dt><dd>${esc(KW[k].hit)}</dd>`).join('') || '<dt>查詢結果</dt><dd>……</dd>'}</dl>
+        <p class="fx-hint">已查 ${run.length}／3 個不同名稱。</p>`;
+    },
+    bind: (C, p, el) => {
+      el.querySelectorAll('[data-q]').forEach(b => b.onclick = C.guard(async () => { const q = QC.find(x => x.id === b.dataset.q); p.asked[q.id] = true; C.save(); sfx('card'); await say([['me', q.q, 'Thinking']].concat(q.a)); C.draw(); }));
+      el.querySelectorAll('[data-kw]').forEach(b => b.onclick = C.guard(async () => { const k = b.dataset.kw, first = !p.read['kw_' + k]; p.read['kw_' + k] = true; C.save(); sfx('card');
+        if (first && kwRun(p).length === 3) await say([['alan', '三個名字，查到的資料都不一樣！', 'Surprised'], ['me', '同一個地方，不同年代用不同的名字。關鍵字要整組帶著走。', 'Smile']]);
+        C.draw(); }));
+    },
+    onSpot: (C, p, sp) => sp.id === 'photo' ? view({ kind: 'photo', img: PH + 'IMG_3112.webp', alt: '寫著「虎尾糖廠 大林工場」的門柱牌（現況照片）', kicker: REAL, title: '門柱牌',
+      html: '<p>門柱上的金屬牌寫著「虎尾糖廠　大林工場」。</p><p>這是<b>現在</b>的名稱。</p>', note: '現況照片（2026 年現地拍攝；拍攝位置未確認）。只作觀察，不是案件證據。' }) : null,
+    hint: p => !p.asked.why ? { spot: 'cards', lv: ['名字是查資料的第一把鑰匙。', '問問陳小姐：這座工場為什麼有好幾個名字？', '點右邊的問題「同一座工場，為什麼有好幾個名字？」'] }
+      : !p.seen.photo ? { spot: 'photo', lv: ['桌上還有一張照片。', '照片上的門柱牌，也寫著一個名字。', '點閱讀桌右邊的現況照片，再問陳小姐門柱牌上的名字。'] }
+      : kwGot(p).length < 3 ? { lv: ['還可以多收集幾個名字。', '問陳小姐「查資料時要用哪個名字找」，再追問更早以前的事；也問問門柱牌。', '把右邊還沒問的問題都問一遍。'] }
+      : kwRun(p).length < 3 ? { lv: ['名字收集好了，拿去查查看！', '在「名稱關鍵字卡」裡，一個一個名字按「查」。', '按三個不同的「查」按鈕。'] }
+      : { lv: ['三個名字都查過了！可以收工了。', '想多看，可以再查第四個名字。', '按右下的「收工」。'] },
+    outro: () => [['chen', '這張索引卡給你們，上面是今天查過的名字。'], ['narr', '（你收下一張名稱索引卡（練習版）。）'], ['me', '找地方之前，先找它的名字。', 'Thinking']],
+  };
+
+  // D01-S02 舊書架：逐格翻找 → 在交通類書裡找到車票（PR-11 虛構紀念物）→ 翻面讀印製資訊（看出它是復刻品）
+  const CELLS = [
+    { id: 'l1', label: '左書架・上層', x: 2.5, y: 19, w: 24, h: 17, cat: '地方誌', say: '厚厚的地方誌，翻了幾頁，沒有夾東西。' },
+    { id: 'l2', label: '左書架・下層', x: 2.5, y: 38, w: 24, h: 20, cat: '產業與糖業', say: '糖業相關的書。書頁很乾淨，什麼都沒夾。' },
+    { id: 'r1', label: '右書架・上層', x: 74, y: 19, w: 24, h: 17, cat: '文學與雜誌', say: '一排舊雜誌。有幾本缺了封面。' },
+    { id: 'r2', label: '右書架・下層', x: 74, y: 38, w: 24, h: 20, cat: '交通與鐵道', ticket: true, say: '交通與鐵道的書。其中一本特別鼓，好像夾著什麼。' },
+  ];
+  // 票面文字只放在 PR-11A／B 的空白處（不壓到扇形、山茶花、火車與雲）；日期未定 → 不寫日期（2026-12-09 試玩修正）
+  const TFRONT = '<div class="fx-ticket tk-front"><b class="tk-route">大林 → 嘉義</b><span class="tk-class">三等</span></div>';
+  const TBACK = '<div class="fx-ticket tk-back"><b class="tk-title">紀念復刻票</b><span class="tk-sub">非原件・僅供紀念</span></div>';
+  const SHELF = {
+    bg: LIB, ar: LIB_AR, alt: '資料室：兩排書架、閱讀桌與彩繪玻璃窗（插畫）',
+    src: `${LIB_SRC} 書中夾的車票是<b>虛構的紀念物</b>（收藏 C01），不是案件證據，也不是史料。`,
+    goal: '書架裡好像夾著舊東西。一格一格找找看，找到了要看清楚它<b>是哪個年代的</b>。',
+    intro: [['narr', '（資料室的兩排舊書架。陳小姐說，常有人把東西夾在書裡忘了拿。）'], ['chen', '慢慢翻，看完放回原位就好。'], ['alan', '找寶藏！', 'Surprised']],
+    spots: CELLS.map(c => ({ id: c.id, label: c.label, x: c.x, y: c.y, w: c.w, h: c.h, lines: null })),
+    key: p => !!(p.seen.ticket && p.read.back),
+    panel: (C, p) => `<h3>書架分類</h3><dl class="fx-note">${CELLS.map(c => `<dt>${c.label}</dt><dd>${p.seen[c.id] ? c.cat + (c.ticket && p.seen.ticket ? '（找到車票）' : '') : '……'}</dd>`).join('')}</dl>
+      <h3>找到的東西</h3>${p.seen.ticket ? `<div class="fx-q"><button type="button" data-tk="1" class="${p.read.back ? 'done' : ''}">舊式車票${p.read.back ? ' ✓' : ''}</button></div>
+      <dl class="fx-note"><dt>票面</dt><dd>舊路線的車票，沒有看到日期</dd><dt>背面</dt><dd>${p.read.back ? '復刻的紀念品，不是當年的原件' : '還沒翻面'}</dd></dl>` : '<p class="fx-hint">還沒找到。</p>'}`,
+    bind: (C, p, el) => { el.querySelectorAll('[data-tk]').forEach(b => b.onclick = C.guard(() => ticketView(C, p))); },
+    onSpot: async (C, p, sp) => { const c = CELLS.find(x => x.id === sp.id);
+      if (!c.ticket || p.seen.ticket) return say([['narr', `（${c.cat}：${c.say}）`]]);
+      await say([['narr', `（${c.cat}：${c.say}）`], ['alan', '書裡夾著一張車票！', 'Surprised']]); p.seen.ticket = true; C.save(); return ticketView(C, p); },
+    hint: p => !p.seen.ticket ? { spot: Object.keys(p.seen).length ? 'r2' : 'l1', lv: ['常有人把東西夾在書裡。', '要找車票，哪一類書最可能夾著它？看看書架分類。', '點右書架的下層（交通與鐵道）。'] }
+      : !p.read.back ? { lv: ['找到車票了！看清楚它是哪個年代的。', '票面的日期褪色了。翻到背面看看。', '點右邊的「舊式車票」，按「翻面」。'] }
+      : { lv: ['看清楚了！可以收工了。', '票面寫的路線，不等於這張紙印製的年代。', '按右下的「收工」。'] },
+    outro: () => [['me', '票面印的是舊路線，背面卻寫「紀念復刻」。東西上寫的年代，不一定是它被做出來的年代。', 'Thinking'], ['chen', '喜歡的話就收著吧，當作紀念。'], ['narr', '（你收下一張舊式車票（復刻紀念票）。）']],
+  };
+  async function ticketView(C, p) {
+    await view({ kind: 'prop', img: PROP + 'PR-11A.webp', alt: '舊式車票正面（插畫）', label: TFRONT, backImg: PROP + 'PR-11B.webp', backAlt: '舊式車票背面（插畫）', backLabel: TBACK,
+      kicker: '虛構紀念物', title: '舊式車票',
+      html: '<p>看起來是一張很舊的車票，可是票上找不到日期。</p><p>翻到背面看看。</p>', back: '<p>原來不是當年的車票，是後來做的紀念品。</p><p class="small">票面印的路線，不等於這張紙做出來的年代。</p>',
+      note: '車票為虛構紀念物（收藏 C01），不作案件證據。', onFlip: () => { p.read.back = true; C.save(); } });
+    C.draw();
+  }
+
+  // ---------------- R3.1 4E：第二日深度調查・調查桌暗格（D02-S02）----------------
+  // 七步：調查桌面 → 打開抽屜 → 移開文具 → 發現並掀開活動底板 → 取得殘圖碎片 → 讀正面、翻背面 → 收工收進黃昏手帖（收藏 C04）。
+  // 熱點依原圖位置；p.st 記到哪一步（選填欄位），中途離開或重新整理都從同一步繼續。殘圖背面符號暫不判定，不加任何第五日條件。
+  const DESK_ART = ['SC-06A', 'SC-06B', 'SC-06C', 'SC-06D', 'SC-06E'];
+  const DESK_ALT = ['地圖室的調查桌，抽屜關著（虛構情境插畫）', '拉開的抽屜裡塞滿書、羅盤、放大鏡、信封和文具（虛構情境插畫）', '抽屜清空後，底部是一塊帶布拉環的木板（虛構情境插畫）',
+    '底板掀起，下面的暗格裡有一張撕下來的殘圖（虛構情境插畫）', '殘圖取走後的暗格（虛構情境插畫）'];
+  const deskSt = p => p.st || 0;
+  const PILE = { books: [14, 40, 18, 22], papers: [33, 40, 24, 22], tools: [57, 40, 30, 22] };   // 三堆文具在 SC-06B 上的範圍（%，同熱點）
+  const MOVE = { books: '左邊的書和羅盤', papers: '中間的紙張和放大鏡', tools: '右邊的墨水瓶、信封和圓規' };
+  const fragView = (C, p) => { p.read.front = true; C.save();
+    return view({ kind: 'prop', img: PROP + 'PR-05A.webp', alt: '殘圖碎片正面：山、水與虛線小路（虛構道具插畫）', backImg: PROP + 'PR-05B.webp', backAlt: '殘圖碎片背面：像羅盤的星形符號與箭頭（虛構道具插畫）',
+      kicker: '虛構道具', title: '殘圖碎片', html: '<p>正面畫著山、水和虛線的小路，邊角有花紋框，像是從一張大圖上撕下來的。</p><p>翻到背面看看。</p>',
+      back: '<p>背面有一個像羅盤的星形符號，上方畫著箭頭，兩邊是雲紋。</p><p>它指的是什麼，現在還看不出來。</p>',
+      note: '殘圖碎片會收在手帖的收藏裡。背面的符號是什麼意思，現在還不知道。', actions: [{ id: 'ok', label: '看好了' }], onFlip: () => { p.read.back = true; C.save(); } }).then(() => C.draw()); };
+  async function deskStep(C, p, st, lines) { p.st = st; C.save(); C.anim = 'fade'; C.draw(); C.anim = null; if (lines) await say(lines); }
+  const DESK = {
+    bg: p => SC + DESK_ART[Math.min(4, deskSt(p))] + '.webp', ar: p => deskSt(p) >= 2 ? 1671 / 941 : 1672 / 941, alt: p => DESK_ALT[Math.min(4, deskSt(p))],
+    src: '<span class="tag tmp">虛構情境插畫</span> 調查桌與暗格是虛構場景；殘圖碎片是虛構道具，不是案件證據。',
+    // AN-33：已移開的那堆文具——原處轉暗、褪色（表示已經移到桌上，不再可點）；剛移開的那堆另外播「拿起、淡出」。沒有空抽屜的局部圖，所以不假裝畫出空位
+    layer: (C, p) => deskSt(p) !== 1 ? '' : Object.keys(MOVE).filter(k => p.put[k]).map(k => { const r = PILE[k], st = `left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`;
+      const crop = `background-image:url(${SC}SC-06B.webp);background-size:${(100 / r[2] * 100).toFixed(2)}% ${(100 / r[3] * 100).toFixed(2)}%;background-position:${(r[0] / (100 - r[2]) * 100).toFixed(3)}% ${(r[1] / (100 - r[3]) * 100).toFixed(3)}%`;
+      return `<i class="fx-empty" aria-hidden="true" style="${st};${crop}"></i>${C.anim === 'lift:' + k ? `<i class="fx-liftout" aria-hidden="true" style="${st};${crop}"></i>` : ''}`; }).join(''),
+    goal: '地圖室的調查桌，好像藏著什麼。<b>慢慢查看</b>，不急；中途離開也會記得查到哪裡。',
+    intro: [['narr', '（地圖室。調查桌上鋪著一張舊地圖桌墊，檯燈還亮著。）'], ['alan', '偵探，這張桌子的抽屜……好像比別的桌子深一點？', 'Curious'], ['me', '慢慢看。先從桌面看起。', 'Thinking']],
+    spots: p => { const st = deskSt(p);
+      if (st === 0) return [{ id: 'top', label: '桌面的地圖桌墊', x: 19, y: 16, w: 62, h: 22, lines: [['narr', '（桌墊上的地圖邊角磨得發亮；抽屜把手附近的漆也磨掉了。）'], ['me', '這個抽屜常被打開。', 'Thinking']] }]
+        .concat(p.seen.top ? [{ id: 'drawer', label: '調查桌的抽屜', x: 12, y: 41, w: 76, h: 10, lines: null }] : []);
+      if (st === 1) return Object.keys(MOVE).filter(k => !p.put[k]).map(k => ({ id: k, label: MOVE[k], lines: null, x: { books: 14, papers: 33, tools: 57 }[k], y: 40, w: { books: 18, papers: 24, tools: 30 }[k], h: 22 }));
+      if (st === 2) return [{ id: 'board', label: '抽屜底的木板', x: 15, y: 50, w: 70, h: 23, lines: [['narr', '（木板四周有一圈細縫，四角釘子是鬆的。中間縫著一個布拉環。）']] },
+        { id: 'ring', label: '布拉環', x: 43, y: 55, w: 14, h: 12, lines: null }];
+      if (st === 3) return [{ id: 'frag', label: '暗格裡的殘圖', x: 35, y: 57, w: 26, h: 19, lines: null }];
+      return []; },
+    onSpot: async (C, p, sp) => {
+      if (sp.id === 'drawer') { sfx('drawer'); return deskStep(C, p, 1, [['narr', '（拉開抽屜。裡面塞滿了書、羅盤、放大鏡、信封和文具。）'], ['alan', '好滿！底下看不到了。', 'Surprised']]); }
+      if (MOVE[sp.id]) { p.put[sp.id] = true; C.save(); sfx('paper');
+        const left = Object.keys(MOVE).filter(k => !p.put[k]);
+        C.anim = 'lift:' + sp.id; C.draw(); C.anim = null; await new Promise(r => setTimeout(r, root.G2Front && root.G2Front.reduced && root.G2Front.reduced() ? 0 : 520));   // AN-33：那一堆被拿起、淡出（播完才出對白），原處變成抽屜裡的暗影
+        if (left.length) { return say([['narr', `（把${MOVE[sp.id]}移到桌上。）`]]); }
+        await say([['narr', `（把${MOVE[sp.id]}移到桌上。抽屜清空了。）`], ['me', '抽屜底的木板……邊緣有一圈縫。靠近一點看。', 'Thinking']]);
+        return deskStep(C, p, 2); }
+      if (sp.id === 'ring') { if (!p.seen.board) { p.seen.board = true; C.save(); }
+        sfx('drawerClose'); return deskStep(C, p, 3, [['narr', '（拉起布拉環，木板「喀」一聲掀了起來。下面是一個淺淺的暗格。）'], ['alan', '有東西！最上面是一張撕下來的紙。', 'Surprised']]); }
+      if (sp.id === 'frag') { sfx('card'); p.put.frag = true; p.st = 4; C.save(); await fragView(C, p);
+        if (!p.read.back) await say([['alan', '背面好像也畫了東西。', 'Curious']], { kind: 'guide' }); return; }
+    },
+    key: p => !!(p.put.frag && p.read.back),
+    panel: (C, p) => { const st = deskSt(p), step = ['調查桌面', '打開抽屜', '移開文具', '掀開活動底板', '取得殘圖碎片', '讀殘圖正面與背面', '收進黃昏手帖'];
+      const doneN = !p.seen.top ? 0 : st === 0 ? 1 : st === 1 ? 2 : st === 2 ? 3 : st === 3 ? 4 : !p.read.back ? 5 : 6;
+      return `<h3>查到哪裡了</h3><ol class="fx-steps">${step.slice(0, doneN + 1).map((t, i) => `<li class="${i < doneN ? 'done' : 'now'}">${i < doneN ? '✓ ' : ''}${t}</li>`).join('')}${doneN < step.length - 1 ? '<li class="more" aria-hidden="true">……</li>' : ''}</ol>
+        ${st === 1 ? `<p class="fx-hint">還要移開：${Object.keys(MOVE).filter(k => !p.put[k]).map(k => MOVE[k]).join('、') || '（都移開了）'}</p>` : ''}
+        ${p.put.frag ? `<div class="row"><button type="button" class="ghost" id="fx-frag">再看殘圖${p.read.back ? '' : '（還沒看背面）'}</button></div>` : ''}
+        <p class="fx-hint">沒有時間限制，也不會扣分；隨時可以離開，下次從這一步繼續。</p>`; },
+    bind: (C, p, el) => { const b = el.querySelector('#fx-frag'); if (b) b.onclick = C.guard(() => fragView(C, p)); },
+    hint: p => { const st = deskSt(p);
+      if (st === 0 && !p.seen.top) return { spot: 'top', lv: ['先從桌面看起。', '桌墊和抽屜把手，有沒有常被碰的痕跡？', '點桌面上的地圖桌墊。'] };
+      if (st === 0) return { spot: 'drawer', lv: ['抽屜常被打開……', '拉開抽屜看看。', '點桌子正面的抽屜。'] };
+      if (st === 1) return { spot: Object.keys(MOVE).find(k => !p.put[k]), lv: ['東西太多，看不到抽屜底。', '把抽屜裡的東西一樣一樣移到桌上。', '點抽屜裡還沒移開的東西（左、中、右三堆）。'] };
+      if (st === 2) return { spot: 'ring', lv: ['抽屜底的木板好像不太一樣。', '木板中間有個可以拉的東西。', '點木板中間的布拉環。'] };
+      if (st === 3) return { spot: 'frag', lv: ['暗格裡有東西。', '最上面那張撕下來的紙，拿起來看看。', '點暗格中間的殘圖。'] };
+      if (!p.read.back) return { lv: ['殘圖兩面都看過了嗎？', '翻到背面看看。', '按右邊的「再看殘圖」，再按「翻面」。'] };
+      return { lv: ['殘圖兩面都看過了。', '把它收進黃昏手帖吧。', '按右下的「收工」。'] }; },
+    outro: () => [['me', '撕下來的一角……另一半在哪裡，還不知道。先收好。', 'Thinking'], ['narr', '（你把殘圖碎片夾進黃昏手帖。）']],
+  };
+
+  const SCENES = { 'D02-S02': DESK, 'D01-S01': TALK, 'D01-S02': SHELF, 'D04-S01': HUANG, 'D04-S02': RECS, 'D03-S02': STATION, 'D02-S01': PHOTOCMP, 'D03-S01': LIN, 'D03-S03': STUDIO };
   let A = null;   // 進行中的外勤
   const hl = {};  // 提示層級（依卡關原因）
   const blank = () => ({ seen: {}, asked: {}, shown: {}, put: {}, aside: {}, read: {}, intro: false });
@@ -362,18 +541,19 @@
         draw: () => draw() };
       A = { id, S, p, C, lay }; C.lay = lay;
       const spots = () => typeof S.spots === 'function' ? S.spots(p) : S.spots;
+      const V = k => typeof S[k] === 'function' ? S[k](p) : S[k];   // R3.1 4D：場景可依進度換背景（黃阿姨：門口外景 → 屋內）
       const keyOk = () => S.key(p);
       function draw() {
         const done = keyOk();
-        lay.innerHTML = `<div class="fx-main"><div class="fx-stage"><div class="fx-pic" style="--ar:${S.ar}"><img class="fx-bg" src="${S.bg}" alt="${esc(S.alt)}" draggable="false">${S.layer ? S.layer(C, p) : ''}
-            ${spots().map(sp => `<button type="button" class="fx-spot ${p.seen[sp.id] ? 'seen' : ''}" data-spot="${sp.id}" style="left:${sp.x}%;top:${sp.y}%;width:${sp.w}%;height:${sp.h}%" aria-label="${esc(sp.label)}"><span>${esc(sp.label)}</span></button>`).join('')}</div></div>
-            <p class="fx-src">${S.src}</p></div>
-          <aside class="fx-side"><div class="fx-head"><small>外勤${o.free ? '・自由補查' : ''}</small><b>${esc(f.name)}</b><span>${esc(f.place)}</span>${S.practice ? PRAC : ''}</div>
+        lay.innerHTML = `<div class="fx-main"><div class="fx-stage"><div class="fx-pic" style="--ar:${V('ar')}"> <img class="fx-bg ${C.anim === 'fade' ? 'fade' : ''}" src="${V('bg')}" alt="${esc(V('alt'))}" draggable="false">${S.layer ? S.layer(C, p) : ''}
+            ${spots().map(sp => `<button type="button" class="fx-spot ${p.seen[sp.id] ? 'seen' : ''}" data-spot="${sp.id}" style="left:${sp.x}%;top:${sp.y}%;width:${sp.w}%;height:${sp.h}%" aria-label="${esc(sp.label)}"><span>${esc(sp.label)}</span></button>`).join('')}</div></div></div>
+          <aside class="fx-side"><div class="fx-head"><small>${f.kind || '外勤'}${o.free ? '・自由補查' : ''}</small><b>${esc(f.name)}</b><span>${esc(f.place)}</span><details class="fx-about"><summary>關於這裡</summary><p class="fx-src">${V('src')}</p>${S.practice ? PRAC : ''}</details></div>
             <p class="fx-goal">${S.goal}</p><div class="fx-panel" id="fx-panel">${S.panel(C, p)}</div>
-            <div class="fx-dock"><h3>現場可以看的地方</h3><div class="fx-chips">${spots().map(sp => `<button type="button" data-spot="${sp.id}" class="${p.seen[sp.id] ? 'done' : ''}">${esc(sp.label)}</button>`).join('')}</div></div>
+            <div class="fx-dock" ${spots().length ? '' : 'hidden'}><h3>現場可以看的地方</h3><div class="fx-chips">${spots().map(sp => `<button type="button" data-spot="${sp.id}" class="${p.seen[sp.id] ? 'done' : ''}">${esc(sp.label)}</button>`).join('')}</div></div>
             <div class="fx-foot"><p class="fx-status ${done ? 'ok' : ''}" role="status">${done ? (o.rec.done ? '已完成（重看不再發收藏）' : '✓ 關鍵發現已找到，可以收工') : '找到關鍵發現後，才能收工並取得收藏'}</p>
               <label class="fx-show"><input type="checkbox" id="fx-show" ${lay.classList.contains('show') ? 'checked' : ''}> 顯示可調查的地方</label>
               <div class="fx-btns"><button type="button" class="ghost" id="fx-leave">離開</button><button type="button" class="primary" id="fx-done" ${done ? '' : 'disabled'}>收工</button></div></div></aside>`;
+        if (root.G2Scene && root.G2Scene.objFx) root.G2Scene.objFx(lay.querySelector('.fx-pic'));
         lay.querySelectorAll('[data-spot]').forEach(b => b.onclick = C.guard(() => spot(spots().find(x => x.id === b.dataset.spot))));
         S.bind(C, p, lay);
         lay.querySelector('#fx-show').onchange = e => lay.classList.toggle('show', e.target.checked);

@@ -1,4 +1,4 @@
-/* 複製自 prototypes/gis/gislib.js（2026-12-05，內容未修改；已由 prototypes/gis/tests 驗證）。 */
+/* 複製自 prototypes/gis/gislib.js（2026-12-05；原有函式內容未修改，已由 prototypes/gis/tests 驗證）。2026-12-11 新增 directedHausdorff、segmentsOff（第三日鐵道逐段判定，製作人核准）。 */
 /* GIS 技術原型｜平面幾何函式庫（自寫，無外部依賴）。
    座標一律是「虛構案件平面公尺座標」，不是經緯度，也不是 EPSG:3826。
    一般 <script> 載入（file:// 可用），掛在 window.GIS；Node 測試用 vm 載入。 */
@@ -24,6 +24,26 @@
     const sample = l => { const out = []; for (let i = 0; i < l.length - 1; i++) { const n = Math.max(1, Math.ceil(dist(l[i], l[i + 1]) / step)); for (let k = 0; k < n; k++) out.push([l[i][0] + (l[i + 1][0] - l[i][0]) * k / n, l[i][1] + (l[i + 1][1] - l[i][1]) * k / n]); } out.push(l[l.length - 1]); return out; };
     const d = (x, y) => Math.max(...sample(x).map(p => distPointLine(p, y)));
     return Math.max(d(a, b), d(b, a));
+  }
+  /** R3.1（2026-12-11 製作人核准）單向 Hausdorff 距離 h(a→b)＝ max_{p∈a} min_{q∈b} |p−q|：a 上每一點到 b 的最近距離取最大。
+      a 的每一段沿弧長做分支定界：點到折線的距離對弧長是 1-Lipschitz，所以區間 [s0,s1] 內的最大值不超過 (f0+f1+(s1−s0))/2；
+      上界不超過目前最大值＋eps 的區間就不再細分。回傳實際取到的最大值，真值在 [回傳值, 回傳值＋eps]。不是只比端點。 */
+  function directedHausdorff(a, b, eps = 1e-3) {
+    if (!a || a.length < 2 || !b || b.length < 2) throw new GISError('LINE', '線圖徵至少要 2 個頂點');
+    let best = 0;
+    for (let i = 0; i < a.length - 1; i++) {
+      const A = a[i], B = a[i + 1], L = dist(A, B), at = s => L ? [A[0] + (B[0] - A[0]) * s / L, A[1] + (B[1] - A[1]) * s / L] : A, f = s => distPointLine(at(s), b);
+      const f0 = f(0), f1 = f(L); best = Math.max(best, f0, f1);
+      const st = [[0, L, f0, f1]];
+      while (st.length) { const [s0, s1, g0, g1] = st.pop(); if ((g0 + g1 + (s1 - s0)) / 2 <= best + eps) continue;
+        const m = (s0 + s1) / 2, gm = f(m); if (gm > best) best = gm; st.push([s0, m, g0, gm], [m, s1, gm, g1]); }
+    }
+    return best;
+  }
+  /** 折線逐段和參考線比：每段的單向 Hausdorff（段→參考）大於 tol 才算「對不上」。all＝true 時回傳全部段 */
+  function segmentsOff(line, ref, tol, all = false) {
+    const r = line.slice(1).map((p, i) => { const d = directedHausdorff([line[i], p], ref); return { i, d, off: d > tol }; });
+    return all ? r : r.filter(x => x.off);
   }
 
   // ---------- 仿射配準（最小平方法） ----------
@@ -200,7 +220,7 @@
   }
 
   class GISError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
-  root.GIS = { EPS, dist, distPointSeg, distPointLine, lineLength, hausdorff, fitAffine, applyAffine, checkpoints, describeAffine,
+  root.GIS = { EPS, dist, distPointSeg, distPointLine, lineLength, hausdorff, directedHausdorff, segmentsOff, fitAffine, applyAffine, checkpoints, describeAffine,
     bufferSelect, shortestPath, buildGraph, edgeActive, signedArea, area, ccw, validatePolygon, triangulate, clipConvex, intersectPieces, piecesArea, intersectionArea,
     overlay, conversionTest, GISError };
 })(typeof window !== 'undefined' ? window : globalThis);

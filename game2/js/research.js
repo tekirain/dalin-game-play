@@ -7,6 +7,8 @@
 (function (root) {
   'use strict';
   const TASKS = {
+    'R-D1-01': { day: 1, name: '屬性查詢：糖廠點位的設立年與文獻' },
+    'R-D1-02': { day: 1, name: '座標轉換：兩張座標卡（WGS84↔TWD97）' },
     'R-D2-01': { day: 2, name: '今昔比對：1921 堡圖與現代影像' },
     'R-D2-02': { day: 2, name: '照片定位：照片裡的大林車站' },
     'R-D3-01': { day: 3, name: '1921 堡圖上的鐵道（練習數化）' },
@@ -50,9 +52,9 @@
       const r = get(s, id); put(s, id, { mode: r && r.mode === 'practice' ? 'practice' : 'pending', status: 'pending', verify: r ? r.verify : 'observe', judge: null });
     });
   }
-  /** 標籤：真實圖資・相符／觀察・待考證／練習／待補 */
+  /** 標籤：真實圖資・相符／觀察・待考證／練習／尚未調查（N9：不假裝已完成；選做，可之後補做） */
   function label(r) {
-    if (!r || r.status !== 'done') return { k: 'pending', t: '待補' };
+    if (!r || r.status !== 'done') return { k: 'pending', t: '尚未調查' };
     if (r.mode === 'practice' || r.verify === 'practice') return { k: 'practice', t: '練習' };
     if (r.judge === 'ok' && r.verify === 'confirmed') return { k: 'real', t: '真實圖資・相符' };
     return { k: 'obs', t: '觀察・待考證' };

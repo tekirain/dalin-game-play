@@ -23,6 +23,9 @@
   }
   /** 給目前狀態的提示；回傳 say() 的 Promise。opt：{ rules, store, say, save, toolbarCue, done } */
   function ask(opt) {
+    // R3.1 必要工具保底：規則有 give（工具 ID）且三級都給過了，第四次問 → 小蘭直接把工具交給玩家（opt.give），不會卡關
+    const r0 = opt.rules.find(x => x.when());
+    if (r0 && r0.give && opt.give && (opt.store[r0.key] || 0) >= 3) return opt.give(r0.give);
     const h = pick(opt.rules, opt.store);
     if (!h) return opt.say([['alan', opt.done || '目前沒有卡住的地方！可以翻翻筆記本回顧一下。', 'Normal']]);
     opt.save && opt.save();
@@ -31,5 +34,10 @@
   }
   /** 目前的卡關原因與級數（給畫面與測試讀） */
   function current(rules, store) { const r = rules.find(x => x.when()); return r ? { key: r.key, level: store[r.key] || 0 } : null; }
-  window.G2Hints = { ask, pick, current, flash };
+  /** R3.1 UX02：目標面板的「下一步」＝目前卡關原因的第二級（地點或方法），隨進度自動更新；不含第三級的具體操作，也不寫答案 */
+  function next(rules) { const r = rules.find(x => x.when()); return r ? (r.lv[1] || r.lv[0]) : null; }
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  /** 目標面板的「下一步」HTML（已結案或沒有規則時為空） */
+  function nextHtml(rules) { const t = next(rules); return t ? `<span class="goal-next"><b>下一步</b>${esc(t)}</span>` : ''; }
+  window.G2Hints = { ask, pick, current, flash, next, nextHtml };
 })();

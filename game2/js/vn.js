@@ -8,12 +8,13 @@
   const CAST = {
     alan: { name: '小蘭', role: '助手', art: { Normal: 'Alan_Normal', Curious: 'Alan_Curious', Thinking: 'Alan_Thinking', Surprised: 'Alan_Surprised' } },
     me: { name: '偵探', role: '你', art: { Normal: 'Detective_Normal', Curious: 'Detective_Curious', Thinking: 'Detective_Thinking', Surprised: 'Detective_Surprised', Smile: 'Detective_Smile' } },
-    huang: { name: '黃阿姨', role: '虛構角色' },
-    lin: { name: '林伯', role: '虛構角色' },
-    chen: { name: '陳小姐', role: '虛構角色' },
+    huang: { name: '黃阿姨', role: '虛構角色', art: { Normal: 'art/characters/Huang.webp' } },   // R3.1 4D：NPC 立繪（各一張，表情不分）
+    lin: { name: '林伯', role: '虛構角色', art: { Normal: 'art/characters/Lin.webp' } },
+    chen: { name: '陳小姐', role: '虛構角色', art: { Normal: 'art/characters/Chen.webp' } },
+    yian: { name: '林以安', role: '委託人', art: { Normal: 'art/characters/LinYian.webp', Smile: 'art/characters/LinYian_Smile.webp', Tear: 'art/characters/LinYian_Tear.webp' } },   // 第五日起（UR-029）；UR-032 表情差分：Smile 懷念的微笑、Tear 含淚釋懷（只換臉，身體像素與 Normal 相同）
     narr: { name: '', role: '' }
   };
-  Object.values(CAST).forEach(c => { if (c.art) Object.keys(c.art).forEach(k => { c.art[k] = CH + c.art[k] + '.webp'; }); });
+  Object.values(CAST).forEach(c => { if (c.art) Object.keys(c.art).forEach(k => { c.art[k] = c.art[k].includes('/') ? c.art[k] : CH + c.art[k] + '.webp'; }); });
   const bad = new Set();
   Object.values(CAST).forEach(c => c.art && Object.values(c.art).forEach(src => { const im = new Image(); im.onerror = () => bad.add(src); im.src = src; }));
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -26,9 +27,15 @@
   }
   function portrait(por, who, src) {
     por.className = 'por por-art por-' + who;
-    if (!src) { por.hidden = true; por.innerHTML = ''; delete por.dataset.src; return; }
+    if (!src) { por.hidden = true; por.innerHTML = ''; delete por.dataset.src; delete por.dataset.who; return; }
     por.hidden = false;
     if (por.dataset.src === src && por.querySelector('img')) return;
+    // 同一個人換表情（UR-032）：新圖疊在舊圖正上方淡入，再移除舊圖——不重播進場位移，人物不跳動、不閃爍
+    const old = por.dataset.who === who && por.querySelector('img:last-of-type');
+    por.dataset.who = who;
+    if (old) { const im = new Image(); im.alt = ''; im.className = 'por-swap'; por.dataset.src = src;
+      im.onload = () => { if (por.dataset.src !== src) return; por.appendChild(im); setTimeout(() => { [...por.querySelectorAll('img')].filter(x => x !== im).forEach(x => x.remove()); }, 320); };
+      im.onerror = () => { bad.add(src); }; im.src = src; return; }
     por.innerHTML = '';
     const im = new Image(); im.alt = ''; im.onerror = () => { bad.add(src); im.remove(); por.hidden = true; delete por.dataset.src; };
     im.src = src; por.appendChild(im); por.dataset.src = src;
@@ -38,10 +45,40 @@
   function ensure() {
     if (document.getElementById('vn')) return;
     document.body.insertAdjacentHTML('beforeend', `<div id="talk" class="talk-layer" hidden aria-hidden="true"><div class="talk-veil"></div><div class="por" hidden></div></div>
-      <div id="vn" class="vn" hidden tabindex="-1" role="dialog" aria-label="對話"><div class="who"></div><div class="tx"></div><button type="button" class="nx" aria-label="繼續對話">點擊任一處繼續</button></div>`);
+      <div id="vn" class="vn" hidden tabindex="-1" role="dialog" aria-label="對話"><div class="who"></div><div class="tx"></div><button type="button" class="nx" aria-label="繼續對話">點擊任一處繼續</button>
+      <div class="vn-ops"><button type="button" class="vn-op" data-op="auto" aria-pressed="false" title="自動播放下一句">自動</button><button type="button" class="vn-op" data-op="skip" title="快轉看過的對話，停在沒看過的句子">快轉已讀</button><button type="button" class="vn-op" data-op="log" aria-haspopup="dialog" title="看前面說過的話">對話紀錄</button></div></div>
+      <div id="vn-log" class="vn-log" hidden role="dialog" aria-modal="true" aria-label="對話紀錄"><div class="vn-log-hd"><b>對話紀錄</b><button type="button" class="vn-log-x" aria-label="關閉對話紀錄">×</button></div><ol></ol></div>`);
   }
   const STEP_MS = 180;
   let now = null;
+  /* 3F-3：自動播放、已讀快轉、對話紀錄。自動播放偏好放 sessionStorage；已讀紀錄見下方（存檔選填欄位） */
+  const LOG = [], READ_KEY = 'dalin2-vn-read', AUTO_KEY = 'dalin2-vn-auto';
+  let readSet = null, auto = false;
+  try { auto = sessionStorage.getItem(AUTO_KEY) === '1'; } catch (e) { /* 無痕模式 */ }
+  function setAuto(v) { auto = !!v; try { sessionStorage.setItem(AUTO_KEY, auto ? '1' : '0'); } catch (e) { /* 無痕模式 */ } if (now && now.tick) now.tick(); }
+  const hash = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.codePointAt(0)) | 0; return (h >>> 0).toString(36); };
+  /* R3.1 待決 3：已讀改記在目前存檔的選填 flags.vnRead（句子雜湊陣列），跨工作階段保留、隨存檔走；新遊戲從空白開始，不會把沒讀過的句子當已讀。
+     未接上存檔時（標題畫面前）才退回 sessionStorage。 */
+  let ST = null; const READ_MAX = 2500;
+  const store = () => { const S = ST && ST.S; if (!S || !S.flags) return null; if (!Array.isArray(S.flags.vnRead)) S.flags.vnRead = []; return S.flags.vnRead; };
+  let memoArr = null, memoSet = null;
+  const rs = () => { const a = store(); if (a) { if (a !== memoArr) { memoArr = a; memoSet = new Set(a); } return memoSet; }
+    if (!readSet) { try { readSet = new Set(JSON.parse(sessionStorage.getItem(READ_KEY) || '[]')); } catch (e) { readSet = new Set(); } } return readSet; };
+  const isRead = t => rs().has(hash(t));
+  const markRead = t => { const s = rs(), h = hash(t); if (s.has(h)) return; s.add(h); const a = store();
+    if (a) { a.push(h); if (a.length > READ_MAX) { a.splice(0, a.length - READ_MAX); memoSet = new Set(a); } return; }
+    try { sessionStorage.setItem(READ_KEY, JSON.stringify([...s].slice(-3000))); } catch (e) { /* 滿了就不記 */ } };
+  function useStore(o) { ST = o; memoArr = null; }
+  const plain = t => String(t).replace(/<[^>]*>/g, '');
+  function logOpen(open) {
+    const p = document.getElementById('vn-log'); if (!p) return;
+    if (open) {
+      p.querySelector('ol').innerHTML = LOG.map(l => `<li>${l.who ? `<b>${esc(l.who)}</b>` : ''}<span>${l.tx}</span></li>`).join('') || '<li><span>還沒有對話。</span></li>';
+      p.hidden = false; const ol = p.querySelector('ol'); ol.scrollTop = ol.scrollHeight; p.querySelector('.vn-log-x').focus({ preventScroll: true });
+    } else if (!p.hidden) { p.hidden = true; const v = document.getElementById('vn'); if (v && !v.hidden) v.focus({ preventScroll: true }); }
+    if (now && now.tick) now.tick();
+  }
+  const logShown = () => { const p = document.getElementById('vn-log'); return !!p && !p.hidden; };
   /** lines：[[角色, 文字, 表情?]]；opt.kind：'story'（背景模糊、立繪大）或 'guide'（操作說明：不模糊、立繪小）。回傳 Promise。 */
   function say(lines, opt = {}) {
     ensure();
@@ -63,6 +100,8 @@
         vn.classList.toggle('narr', !c.name);
         vn.querySelector('.tx').innerHTML = L[1];   // 台詞由程式內文提供（可含 <b>），不放玩家輸入
         vn.querySelector('.nx').setAttribute('aria-label', T.i < T.lines.length - 1 ? '繼續對話' : '結束對話');
+        LOG.push({ who: c.name || '', tx: L[1] }); if (LOG.length > 200) LOG.shift();
+        markRead(L[1]); ops(); tick();
         const im = tpor.querySelector('img'); if (im && !im.complete) im.addEventListener('load', () => { if (now === T) place(); }, { once: true });
         place();
       };
@@ -72,17 +111,49 @@
         tpor.style.height = tpor.style.left = tpor.style.right = tpor.style.bottom = ''; talk.classList.remove('no-por');
         if (tpor.hidden || vn.hidden) return;
         const v = vn.getBoundingClientRect(), im = tpor.querySelector('img');
+        // UR-033 ②：立繪的落腳點只看「一行字時的對話框上緣」，和這句有幾行無關——句子變長時對話框往上蓋住裙襬，人物本身不動
+        const tx = vn.querySelector('.tx'), cs = getComputedStyle(tx), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.8 || 32;
+        const top = Math.max(v.top, v.bottom - (v.height - tx.getBoundingClientRect().height + lh));
         const ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : .62, mob = W <= 760, story = L.kind === 'story';
         const cap = story ? (mob ? Math.min(H * .44, 400) : Math.min(H * .64, 640)) : (mob ? Math.min(H * .3, 260) : Math.min(H * .42, 420));
-        const hgt = Math.min(cap, v.top - (mob ? 56 : 24), (v.width * .45) / ar);
+        const hgt = Math.min(cap, top - (mob ? 56 : 24), (v.width * .45) / ar);
         if (hgt < 140) { talk.classList.add('no-por'); return; }
         const inset = mob ? 4 : 18;
-        tpor.style.height = hgt + 'px'; tpor.style.bottom = (H - v.top) + 'px';
+        tpor.style.height = hgt + 'px'; tpor.style.bottom = (H - top) + 'px';
         tpor.style[side === 'left' ? 'left' : 'right'] = (side === 'left' ? v.left + inset : W - v.right + inset) + 'px';
       };
-      let gone = false;
+      let gone = false, timer = 0;
+      const skipBtn = vn.querySelector('[data-op=skip]'), autoBtn = vn.querySelector('[data-op=auto]');
+      const ops = () => { const n = T.lines[T.i + 1]; skipBtn.disabled = !(n && isRead(n[1])); autoBtn.setAttribute('aria-pressed', String(auto)); autoBtn.classList.toggle('on', auto); };
+      const tick = () => {   // 自動播放：每句依字數停留；看紀錄時暫停
+        clearTimeout(timer); if (!auto || gone || logShown()) return;
+        const L = T.lines[T.i]; timer = setTimeout(() => { if (!gone && now === T && !logShown()) step(); }, Math.min(7000, 1500 + 75 * plain(L ? L[1] : '').length));
+      };
+      T.tick = tick;
+      const step = () => { T.last = performance.now(); T.i++; if (T.i >= T.lines.length) end(); else show(); };
+      const skipRead = () => {   // 快轉：跳過看過的句子（仍寫進對話紀錄），停在第一句沒看過的；全看過就結束
+        while (T.i < T.lines.length - 1 && isRead(T.lines[T.i + 1][1])) { T.i++; const L = T.lines[T.i], c = CAST[id(L[0])]; LOG.push({ who: c.name || '', tx: L[1] }); }
+        T.last = performance.now(); T.i++; if (T.i >= T.lines.length) end(); else show();
+      };
+      const op = e => {
+        const b = e.target.closest('.vn-op'); if (!b) return; e.preventDefault(); e.stopPropagation();
+        if (b.disabled) return;
+        if (b.dataset.op === 'auto') { setAuto(!auto); ops(); tick(); }
+        else if (b.dataset.op === 'skip') skipRead();
+        else if (b.dataset.op === 'log') logOpen(true);
+      };
+      const wheel = e => { if (e.deltaY < 0 && !logShown()) logOpen(true); };   // 滾輪往上＝看對話紀錄
+      // 觸控與滑鼠：按住對話框 0.55 秒＝快轉看過的句子；往上滑＝看對話紀錄（和滾輪往上一致；手機沒有 Ctrl、L 與滾輪）
+      let hold = null, eat = false;
+      const pdown = e => { if (logShown() || (e.button && e.button !== 0)) return; const y0 = e.clientY; clearTimeout(hold && hold.t);
+        hold = { y0, t: setTimeout(() => { eat = true; const n = T.lines[T.i + 1]; if (n && isRead(n[1])) skipRead(); }, 550) }; };   // 按住就不算點一下：沒看過的句子按住也不會往下
+      const pmove = e => { if (!hold) return; if (hold.y0 - e.clientY > 40) { clearTimeout(hold.t); hold = null; eat = true; if (!logShown()) logOpen(true); } };
+      const pup = () => { if (hold) { clearTimeout(hold.t); hold = null; } };
+      const pons = [['pointerdown', pdown], ['pointermove', pmove], ['pointerup', pup], ['pointercancel', pup]];
       const end = () => {
-        if (gone) return; gone = true;
+        if (gone) return; gone = true; clearTimeout(timer); logOpen(false);
+        if (ST && ST.save && ST.S && ST.S.scene !== 'title' && store()) ST.save();   // 已讀隨存檔保存（標題畫面不寫存檔）
+        vn.querySelector('.vn-ops').removeEventListener('click', op); vn.removeEventListener('wheel', wheel); pup(); [vn, talk].forEach(x => pons.forEach(([n, f]) => x.removeEventListener(n, f)));
         vn.hidden = true;
         vn.removeEventListener('click', next); document.removeEventListener('keydown', next); talk.removeEventListener('click', next);
         window.removeEventListener('resize', place);
@@ -92,6 +163,15 @@
         now = null; T.done.forEach(r => r());
       };
       const next = e => {
+        if (logShown()) return;   // 看對話紀錄時不往下
+        if (e.type === 'click' && eat) { eat = false; e.preventDefault(); e.stopPropagation(); return; }   // 長按／下滑之後的那一下 click 不算「下一句」
+        if (e.target && e.target.closest && e.target.closest('.vn-ops')) return;   // 自動／快轉／紀錄按鈕自己處理
+        // UR-004：常駐按鈕移除後的替代操作——按住 Ctrl 快轉已讀、L 看紀錄、A 切換自動播放（設定面板也可切換）
+        if (e.type === 'keydown' && !e.repeat) {
+          if (e.key === 'Control') { const n = T.lines[T.i + 1]; if (n && isRead(n[1])) { e.preventDefault(); skipRead(); } return; }
+          if (e.key === 'l' || e.key === 'L') { e.preventDefault(); logOpen(true); return; }
+          if (e.key === 'a' || e.key === 'A') { e.preventDefault(); setAuto(!auto); ops(); tick(); return; }
+        }
         if (e.type === 'keydown' && !['Enter', ' '].includes(e.key)) return;
         if (e.type === 'keydown' && e.repeat) { e.preventDefault(); return; }
         e.preventDefault(); e.stopPropagation();
@@ -99,14 +179,18 @@
         T.i++; if (T.i >= T.lines.length) end(); else show();
       };
       T.end = end;
+      vn.querySelector('.vn-ops').addEventListener('click', op); vn.addEventListener('wheel', wheel, { passive: true }); [vn, talk].forEach(x => pons.forEach(([n, f]) => x.addEventListener(n, f)));
       talk.hidden = false; talk.classList.remove('out'); vn.hidden = false; document.body.classList.add('talking');
       vn.addEventListener('click', next); talk.addEventListener('click', next); document.addEventListener('keydown', next);
       window.addEventListener('resize', place);
       show(); vn.focus({ preventScroll: true });
     });
   }
+  // 對話紀錄：× 或 Esc 關閉（Esc 只關紀錄，不結束對話）
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.vn-log-x')) { e.stopPropagation(); logOpen(false); } }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && logShown()) { e.preventDefault(); e.stopPropagation(); logOpen(false); } }, true);
   const busy = () => !!now;
   /** 略過演出：立刻結束目前的對話（等待中的 Promise 照常完成） */
   const cancel = () => { if (now && now.end) now.end(); };
-  window.G2Vn = { say, busy, cancel, CAST };
+  window.G2Vn = { say, busy, cancel, CAST, log: () => LOG.slice(), useStore, auto: v => { if (v !== undefined) setAuto(v); return auto; } };
 })();

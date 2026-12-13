@@ -12,8 +12,15 @@
   const seenHuang = s => !!(s.d4 && s.d4.seen && s.d4.seen.huang);
   // R2.5：三項外勤改為探索場景（js/field.js）；這裡只放排行程與收藏用的資料
   const FIELD = [
+    { id: 'D01-S01', day: 1, name: '文史訪談', place: '資料室・陳小姐', gain: '工場的不同名稱與搜尋關鍵字', coll: 'C02', collName: '名稱索引卡', practice: true,
+      collText: '練習版：今天查過的名稱索引卡。名稱引自台糖官方網頁；索引卡本身是遊戲內的練習資料。' },
+    { id: 'D01-S02', day: 1, name: '舊書架', place: '資料室・書架', gain: '物件上的年代，不一定是它做出來的年代', coll: 'C01', collName: '舊式車票',
+      collText: '夾在交通類舊書裡的紀念復刻票（虛構紀念物）。票面印著舊路線，背面寫著「紀念復刻・非原件」。' },
     { id: 'D02-S01', day: 2, name: '照片比對', place: '糖廠外的路邊', gain: '照片定位要靠什麼樣的地標', coll: 'C03', collName: '現況照片卡',
-      collText: '今天在糖廠周邊拍的現況照片（使用者自攝，授權待確認）。GDD 原訂的「歷史照片」需來源與授權，確認前以現況照片暫代；不是歷史照片，也不是案件證據。' },
+      collText: '今天在糖廠周邊拍的現況照片（2026 年現地拍攝）。這是現在的樣子，不是歷史照片，也不是案件證據。' },
+    // R3.1 4E：地圖室調查桌的深度調查（選擇性；進入占 1 格，主線地圖室不占格；結案後可自由補查）。殘圖背面符號暫不判定。
+    { id: 'D02-S02', day: 2, kind: '深度調查', name: '調查桌暗格', place: '地圖室・調查桌', gain: '慢慢查看調查桌，找出藏起來的東西', coll: 'C04', collName: '殘圖碎片',
+      collText: '藏在地圖室調查桌暗格裡的殘圖碎片（虛構道具）。正面畫著山、水和虛線小路；背面有一個像羅盤的符號，意思還不清楚，不作為推理條件。' },
     { id: 'D03-S01', day: 3, name: '拜訪林伯', place: '糖廠一帶・蒸汽機車展示處', gain: '林伯記得的路，是什麼時候的樣子', coll: 'C05', collName: '口述故事卡',
       need: s => !!(s.d3 && s.d3.lin), needTxt: '林伯來訪之後開放',
       collText: '林伯寫下的回憶小卡（虛構人物）。記憶沒有標年份：他記得的路，混著不同年代的樣子。' },
@@ -98,7 +105,7 @@
       if (id === 'core') return `<li class="tk core ${core ? 'fin' : ''}" data-i="${i}"><span class="no">${i + 1}</span><b>核心調查・${esc(X.coreLabel(day))}</b>
         <span class="pl">${core ? '已完成' : '固定行程・不能移除'}</span><span class="mv">${mv(i, p.length)}<button type="button" class="go" data-core="1">${core ? '回到事務所' : '前往調查'}</button></span></li>`;
       const f = F(id), r = rec(s, id), st = r ? (r.done ? '已完成' : '進行中') : '尚未開始';
-      return `<li class="tk ${r ? 'started' : ''} ${r && r.done ? 'fin' : ''}" data-i="${i}" data-id="${id}"><span class="no">${i + 1}</span><b>外勤・${esc(f.name)}${tags(f)}</b>
+      return `<li class="tk ${r ? 'started' : ''} ${r && r.done ? 'fin' : ''}" data-i="${i}" data-id="${id}"><span class="no">${i + 1}</span><b>${f.kind || '外勤'}・${esc(f.name)}${tags(f)}</b>
         <span class="pl">${esc(f.place)}｜${st}${r && r.day !== day ? `（第 ${r.day} 日）` : ''}</span><span class="mv">${mv(i, p.length)}${r ? '' : `<button type="button" data-rm="${id}" aria-label="取消 ${esc(f.name)}">取消</button>`}
         <button type="button" class="go" data-go="${id}">${r && r.done ? '重看' : r ? '繼續' : '出發'}</button></span></li>`;
     };
@@ -145,14 +152,14 @@
   async function run(id) {
     const s = X.S, f = F(id), r = enter(s, s.day, id);
     if (!r.ok) return open(r.why);
-    X.save(); close(); sfx('drawer'); if (X.place) X.place('外勤・' + f.place);
+    X.save(); close(); sfx('drawer'); if (X.place) X.place((f.kind || '外勤') + '・' + f.place);
     await root.G2Field.run(id, { X, f, rec: rec(s, id), free: free(s), done: () => complete(s, id), award: (lay, isNew) => award(lay, f, isNew, r.replay) });
     X.render();
   }
   function award(lay, f, isNew, replay) {
     return new Promise(res => { const d = document.createElement('div'); d.className = 'fd-card fd-award';
       d.innerHTML = `<p class="st-kick">${isNew ? '獲得收藏' : replay ? '重看外勤（不重複發放收藏、不占格）' : '這項收藏已經在相簿裡'}</p>
-        <h3>${f.coll}・${esc(f.collName)}${tags(f)}</h3><p>${esc(f.collText)}</p><p class="small">虛構紀念物／練習內容依標示；正式美術待製作。</p>
+        <h3>${esc(f.collName)}${tags(f)}</h3><p>${esc(f.collText)}</p>
         <div class="row"><button type="button" class="primary" id="fd-done">${isNew ? '收進相簿' : '回到事務所'}</button></div>`;
       lay.appendChild(d); sfx(isNew ? 'item' : 'card'); const b = d.querySelector('#fd-done'); b.focus(); b.onclick = () => res(); });
   }

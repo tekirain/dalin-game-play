@@ -19,25 +19,30 @@
       body: [57.8, 36.6, 35.8, 23.2], body2: [5.6, 63.7, 87.9, 30.0], box: [67.0, 81.2, 26.8, 12.0] },
   };
   const f = (type, k, html, cls) => { const b = BOX[type][k]; return html == null || html === '' ? '' : `<div class="df df-${k} ${cls || ''}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%">${html}</div>`; };
-  const date = (type, d) => d ? ['y', 'm', 'd'].map(k => f(type, k, esc(d[k]))).join('') : '';
+  // R3.1 UX06：資料本身沒有記載的字（以「○」表示）畫成紙面缺損／墨漬，不補任何日期或編號
+  const LOST = '<span class="doc-lost" role="img" aria-label="缺損，無法辨識"></span>';
+  const L = s => esc(s).replace(/○/g, LOST);
+  const date = (type, d) => d ? ['y', 'm', 'd'].map(k => f(type, k, L(d[k]))).join('') : '';
   /** o：{ type, label（無障礙名稱）, no, date:{y,m,d}, subject, body, sign:{a,b,c}, title, rows:{lot,use,area,loc}, mast, dateText, head, photo, box, stamp } */
   function html(o) {
     const t = o.type, P = s => esc(s).replace(/\n/g, '<br>');
     let h = '';
-    if (t === 'gov') h = f(t, 'no', esc(o.no)) + date(t, o.date) + f(t, 'subject', esc(o.subject)) + f(t, 'body', P(o.body)) + (o.sign ? f(t, 'a', esc(o.sign.a)) + f(t, 'b', esc(o.sign.b)) + f(t, 'c', esc(o.sign.c)) : '');
-    if (t === 'land') h = f(t, 'title', esc(o.title)) + f(t, 'no', esc(o.no)) + date(t, o.date) + (o.rows ? ['lot', 'use', 'area', 'loc'].map(k => f(t, k, esc(o.rows[k]))).join('') : '') + f(t, 'body', P(o.body))
+    if (t === 'gov') h = f(t, 'no', L(o.no)) + date(t, o.date) + f(t, 'subject', esc(o.subject)) + f(t, 'body', P(o.body)) + (o.sign ? f(t, 'a', esc(o.sign.a)) + f(t, 'b', esc(o.sign.b)) + f(t, 'c', esc(o.sign.c)) : '');
+    if (t === 'land') h = f(t, 'title', esc(o.title)) + f(t, 'no', L(o.no)) + date(t, o.date) + (o.rows ? ['lot', 'use', 'area', 'loc'].map(k => f(t, k, esc(o.rows[k]))).join('') : '') + f(t, 'body', P(o.body))
       + (o.sign ? f(t, 'a', esc(o.sign.a)) + f(t, 'b', esc(o.sign.b)) + f(t, 'c', esc(o.sign.c)) : '');
-    if (t === 'news') h = f(t, 'mast', esc(o.mast)) + f(t, 'date', esc(o.dateText)) + f(t, 'head', esc(o.head)) + f(t, 'photo', esc(o.photo), 'faint') + f(t, 'body', P(o.body)) + f(t, 'body2', o.body2 ? P(o.body2) : '') + f(t, 'box', esc(o.box));
+    if (t === 'news') h = f(t, 'mast', esc(o.mast)) + f(t, 'date', L(o.dateText)) + f(t, 'head', esc(o.head)) + f(t, 'photo', esc(o.photo), 'faint') + f(t, 'body', P(o.body)) + f(t, 'body2', o.body2 ? P(o.body2) : '') + f(t, 'box', esc(o.box));
     const label = o.label || NAME[t];
-    return `<div class="doc doc-${t}" role="group" aria-label="${esc(label)}"><img class="doc-bg" src="${IMG[t]}" alt="" aria-hidden="true" draggable="false">${h}
-      ${o.stamp ? `<span class="doc-stamp">${esc(o.stamp)}</span>` : ''}<button type="button" class="doc-zoom" aria-label="放大閱讀：${esc(label)}">放大閱讀</button></div>`;
+    // R3.1 UX06：剪報內容短（沒有下方長文）時只呈現上半張、下緣剪裁，避免大片空白欄位
+    const clip = t === 'news' && !o.body2 ? ' clip' : '';
+    return `<div class="doc doc-${t}${clip}" role="group" aria-label="${esc(label)}"><div class="doc-in"><img class="doc-bg" src="${IMG[t]}" alt="" aria-hidden="true" draggable="false">${h}
+      ${o.stamp ? `<span class="doc-stamp">${esc(o.stamp)}</span>` : ''}</div><button type="button" class="doc-zoom" aria-label="放大閱讀：${esc(label)}">放大閱讀</button>${markBtn(o.id || label, label)}</div>`;
   }
   /** 放大閱讀：複製卡片到全螢幕閱讀層 */
   function zoom(card) {
     if (document.getElementById('doc-read')) return;
     const from = document.activeElement;
     const el = document.createElement('div'); el.className = 'doc-read'; el.id = 'doc-read'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', '放大閱讀');
-    const c = card.cloneNode(true); c.querySelector('.doc-zoom').remove();
+    const c = card.cloneNode(true); c.querySelector('.doc-zoom').remove(); const mk = c.querySelector('.doc-mark'); if (mk) mk.remove();
     el.innerHTML = '<div class="doc-read-veil"></div><button type="button" class="doc-read-x" aria-label="關閉放大閱讀">×</button>'; el.appendChild(c);
     document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
     const done = () => { el.remove(); window.removeEventListener('keydown', key, true); if (from && from.focus && document.body.contains(from)) from.focus({ preventScroll: true }); };
@@ -46,6 +51,11 @@
     el.querySelector('.doc-read-veil').onclick = done; el.querySelector('.doc-read-x').onclick = done; c.onclick = done;
     el.querySelector('.doc-read-x').focus({ preventScroll: true });
   }
-  function bind(rootEl) { (rootEl || document).querySelectorAll('.doc .doc-zoom').forEach(b => b.onclick = e => { e.stopPropagation(); zoom(b.closest('.doc')); }); }
+  /** R3.1 UX06 重要文件標記：狀態由遊戲端提供（G2Doc.store＝{ has(id), toggle(id,label) }，存在 S.notes.docs；只供閱讀，不影響判定） */
+  function markBtn(id, label) { const s = root.G2Doc && root.G2Doc.store; if (!s) return ''; const on = s.has(id);
+    return `<button type="button" class="doc-mark ${on ? 'on' : ''}" data-docmark="${esc(id)}" data-label="${esc(label)}" aria-pressed="${on}">${on ? '★ 已標記' : '☆ 標記重點'}</button>`; }
+  function bind(rootEl) { (rootEl || document).querySelectorAll('.doc .doc-zoom').forEach(b => b.onclick = e => { e.stopPropagation(); zoom(b.closest('.doc')); });
+    (rootEl || document).querySelectorAll('.doc .doc-mark').forEach(b => b.onclick = e => { e.stopPropagation(); const s = root.G2Doc.store; if (!s) return; const on = s.toggle(b.dataset.docmark, b.dataset.label);
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '★ 已標記' : '☆ 標記重點'; }); }
   root.G2Doc = { html, bind, zoom, BOX, IMG };
 })(typeof window !== 'undefined' ? window : globalThis);

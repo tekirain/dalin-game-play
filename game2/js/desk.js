@@ -15,8 +15,8 @@
   const YEAR = { PHOTO2: ['現代', '拍攝年份依國土測繪中心詮釋資料，未確認'], EMAP: ['現代', '版本年份未確認'], OSM: ['現代', '持續更新的社群地圖'] };
   // 參考點位的資料狀態（V0.3.3-3）。station：2026-12-08 製作人確認「位置已確認」
   const REF = {
-    station: { name: '臺鐵大林站', verify: 'confirmed', src: 'MARK_臺鐵車站_1140206（組員整理）', note: '位置已確認（2026-12-08；與國土測繪中心電子地圖目視核對）' },
-    factory: { name: '大林糖廠代表點', verify: 'observe', src: '1939糖廠.shp（組員數化）', note: '組員點位・待驗證：只作觀察與量測參考' },
+    station: { name: '臺鐵大林站', verify: 'confirmed', src: '臺鐵車站點位圖層（民國 114 年整理）', note: '位置已確認（與國土測繪中心電子地圖目視核對）' },
+    factory: { name: '大林糖廠代表點', verify: 'observe', src: '1939 年糖廠圖層（研究小組數化）', note: '研究小組點位・待驗證：只作觀察與量測參考' },
   };
   const ICON = {
     swipe: '<path d="M12 3v18M5 7l-3 5 3 5M19 7l3 5-3 5"/><rect x="4" y="5" width="16" height="14" rx="1.5" opacity=".45"/>',
@@ -26,6 +26,7 @@
     measure: '<path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/>',
     home: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/>',
     panel: '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M14 4v16M16.5 8h1.5M16.5 11h1.5M16.5 14h1.5"/>',
+    box: '<rect x="3" y="8" width="18" height="12" rx="1.5"/><path d="M9 8V5.5h6V8M3 13h18M11 13v2h2v-2"/>',
     hint: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17" r=".6"/>',
     back: '<path d="M9 7L4 12l5 5"/><path d="M4 12h11a5 5 0 0 1 0 10h-2"/>'
   };
@@ -70,7 +71,7 @@
     const bm = id => (D && D.cfg.basemaps[id]) || {};
     const yr = id => YEAR[id] ? YEAR[id][0] : (bm(id).year_label || '年代未標示');
     const nm = id => { const n = bm(id).name || id, y = yr(id); return n.startsWith(y) ? n.slice(y.length).replace(/^[：:\s]+/, '') : n; };
-    const lic = id => bm(id).license_status === 'verified' ? '授權已確認' : '授權未確認：線上介接，僅供開發測試；不下載、不快取、不散布；未確認前不進正式公開版';
+    const lic = id => bm(id).license_status === 'verified' ? '使用授權已確認' : '只在線上瀏覽（不下載、不保存）；使用授權確認中';
     const feat = k => D.places.features.find(f => k === 'station' ? /站/.test(f.properties.name || '') : /糖廠/.test(f.properties.name || ''));
     const ll = k => { const f = feat(k); return root.L.latLng(f.geometry.coordinates[1], f.geometry.coordinates[0]); };
 
@@ -84,8 +85,11 @@
       <footer class="gd-foot"><span id="gd-coord">點地圖查看經緯度</span><span id="gd-status"></span></footer>
       <div class="gd-intro" id="gd-intro" aria-hidden="true"><img src="art/props/TL-03.webp" alt=""></div>`;
     const kinds = new Set(o.tasks.map(t => t.kind));
-    const TOOLS = [['swipe', '捲簾'], ['side', '並排']].concat(kinds.has('pin') ? [['pin', '圖釘']] : [], kinds.has('line') ? [['draw', '描線']] : [], kinds.has('measure') ? [['measure', '量測']] : [], [['home', '範圍'], ['panel', '面板'], ['hint', '問小蘭'], ['back', '離開']]);
-    q('.gd-tools').innerHTML = TOOLS.map(([k, t]) => `<button type="button" data-tool="${k}" class="${k === 'swipe' ? 'on' : ''} ${has(k) ? '' : 'locked'}" title="${t}${has(k) ? '' : '（尚未取得）'}" aria-label="${t}${has(k) ? '' : '（尚未取得）'}">${svg(k)}<span>${has(k) ? t : '未取得'}</span></button>`).join('');
+    // R3.1 UX07：情境工具列只放本次任務用得到的；「工具箱」展開後列出全部 GIS 工具（用不到的會說明，不改變任務判定）
+    const CTX = { pin: kinds.has('pin'), draw: kinds.has('line'), measure: kinds.has('measure') };
+    const ALL = [['pin', '圖釘'], ['draw', '描線'], ['measure', '量測']];
+    const TOOLS = [['swipe', '捲簾'], ['side', '並排']].concat(ALL, [['home', '範圍'], ['panel', '面板'], ['box', '工具箱'], ['hint', '問小蘭'], ['back', '離開']]);
+    q('.gd-tools').innerHTML = TOOLS.map(([k, t]) => `<button type="button" data-tool="${k}" class="${k === 'swipe' ? 'on' : ''} ${has(k) ? '' : 'locked'} ${k in CTX && !CTX[k] ? 'gd-extra' : ''}" title="${t}${has(k) ? '' : '（尚未取得）'}" aria-label="${t}${has(k) ? '' : '（尚未取得）'}">${svg(k)}<span>${has(k) ? t : '未取得'}</span></button>`).join('');
 
     return new Promise(resolve => {
       A = { lay, hint, get practice() { return practice; }, get maps() { return [mapA, mapB]; }, health, tasks: o.tasks, setTool: k => setTool(k), click: p => onClick(p && p.distanceTo ? p : L.latLng(p)), finishLine: () => finishLine(), toPractice: () => toPractice(), checkFail: () => checkFail() };
@@ -156,7 +160,7 @@
       function toReal() { if (OFF) return; practice = false; retry(); }
       function status() {
         const s = id => { const h = health[id]; return h ? (h.good ? '已載入' : h.bad ? '載入失敗' : '載入中') : '—'; };
-        q('#gd-status').textContent = practice ? '資料：練習圖（DEMO）' : `資料：左 ${s(L0.left)}／右 ${s(L0.right)}・線上圖磚（開發測試）`;
+        q('#gd-status').textContent = practice ? '資料：練習圖' : `資料：左 ${s(L0.left)}／右 ${s(L0.right)}・線上圖磚`;
       }
       // ---------- 操作 ----------
       function setTool(k) {
@@ -178,8 +182,8 @@
           const ref = REF[t.target], d = p.distanceTo(ll(t.target));
           if (practice) return record(t, { mode: 'practice', verify: 'practice', judge: null, obs: `練習：圖釘距${ref.name}約 ${Math.round(d)} m`, geom: { type: 'Point', coordinates: rnd(p) } }, '記下了（練習）。');
           if (ref.verify !== 'confirmed' || t.observe) return record(t, { mode: 'real', verify: 'observe', judge: 'observe', obs: t.note ? t.note(d) : `觀察・待考證：距${ref.name}約 ${Math.round(d)} m（參考點位待驗證）`, geom: { type: 'Point', coordinates: rnd(p) } }, t.note ? t.note(d) : '記成觀察・待考證。');
-          if (d > t.radius) return say(t.no, 'Thinking');
-          return record(t, { mode: 'real', verify: 'confirmed', judge: 'ok', obs: `${t.ok}（距${ref.name}現代點位約 ${Math.round(d)} m）`, geom: { type: 'Point', coordinates: rnd(p) } }, t.ok);
+          if (d > t.radius) return say(`${t.no}（這一點離${ref.name}的點位約 ${Math.round(d)} m；${t.radius} m 內算找到。）`, 'Thinking');   // 4A：距離回饋（門檻不變）
+          return record(t, { mode: 'real', verify: 'confirmed', judge: 'ok', obs: `${t.ok}（距${ref.name}現代點位約 ${Math.round(d)} m）`, geom: { type: 'Point', coordinates: rnd(p) } }, `${t.ok}（距點位約 ${Math.round(d)} m）。精度說明：點位只是站房附近的一個點，照片也沒有 GPS；${t.radius} m 是「找對地方」的容許範圍，不代表拍攝位置的精度。`);
         }
         if (tool === 'draw' && t.kind === 'line') { if (draft.length >= 20) return say('最多 20 個點就夠了。按「完成這條線」。'); draft.push(p); sfx('pencil'); drawOv(); renderPanes(); return; }
         if (tool === 'measure' && t.kind === 'measure') {
@@ -224,7 +228,7 @@
       function renderAll() {
         const t = cur();
         q('#gd-goal').innerHTML = t ? esc(t.title(practice)) : '今天的真實地方調查完成了。';
-        q('#gd-track').textContent = practice ? '練習圖・DEMO' : 'R- 真實研究資料'; q('#gd-track').classList.toggle('practice', practice);
+        q('#gd-track').textContent = practice ? '練習圖' : '真實研究資料'; q('#gd-track').classList.toggle('practice', practice);
         renderPanes(); status();
       }
       function renderPanes() {
@@ -244,7 +248,7 @@
         const opt = (ids, v) => ids.map(id => `<option value="${id}" ${id === v ? 'selected' : ''}>${esc(yr(id))}｜${esc(nm(id))}</option>`).join('');
         const srcD = id => `<details><summary><b>${esc(yr(id))}</b> ${esc(nm(id))}</summary><p>年份：${esc(YEAR[id] ? YEAR[id][1] : yr(id) + ' 年版（依圖資名稱）')}<br>來源：${bm(id).attribution || '本機'}<br>${esc(lic(id))}${id === 'TM150K_1953' ? '<br>小比例尺的概略圖：只看歷史分布，不作精確數化依據。' : ''}</p></details>`;
         q('[data-pane=layer]').innerHTML = practice
-          ? `<p class="gd-demo">練習圖・DEMO：沒有影像，只有本機向量。成果只記為「練習」。</p>${OFF ? '' : '<button type="button" class="gd-btn" data-al2="real">回到真實圖資</button>'}
+          ? `<p class="gd-demo">練習圖：沒有影像，只有本機向量。成果只記為「練習」。</p>${OFF ? '' : '<button type="button" class="gd-btn" data-al2="real">回到真實圖資</button>'}
              <h4>圖例</h4><ul class="gd-legend"><li><i class="lg-pt"></i>參考點位</li><li><i class="lg-ln"></i>1939／1953 鐵路（組員數化・待驗證）</li></ul>`
           : `<label>左／早期<select id="gd-sl">${opt(o.left, L0.left)}</select></label><label>右／現代<select id="gd-sr">${opt(o.right, L0.right)}</select></label>
              <label class="gd-chk"><input type="checkbox" id="gd-ov-rail" ${L0.rail ? 'checked' : ''}> 參考：1939／1953 鐵路（組員數化・待驗證，不作答案）</label>
@@ -280,7 +284,9 @@
       // ---------- 啟動 ----------
       const T = k => q(`[data-tool=${k}]`);
       ['swipe', 'side'].forEach(k => T(k).onclick = () => { if (!has(k)) return setTool(k); if (practice) return say('練習圖只有一張，不能比較兩個年代。'); mode = k; T('swipe').classList.toggle('on', k === 'swipe'); T('side').classList.toggle('on', k === 'side'); t0 = Date.now(); build(); });
-      ['pin', 'draw', 'measure'].forEach(k => { if (T(k)) T(k).onclick = () => setTool(k); });
+      ['pin', 'draw', 'measure'].forEach(k => { if (T(k)) T(k).onclick = () => { if (!CTX[k]) return say(`這次的任務用不到「${ALL.find(a => a[0] === k)[1]}」。工具箱裡的工具都在，需要時會亮在工具列上。`); setTool(k); }; });
+      T('box').onclick = () => { const on = lay.classList.toggle('gd-full'); T('box').classList.toggle('on', on); T('box').setAttribute('aria-expanded', String(on)); };
+      T('box').setAttribute('aria-expanded', 'false');
       T('home').onclick = () => mapA && mapA.setView(D.cfg.default_center, 15);
       T('panel').onclick = () => openTab(tab || 'task');
       T('hint').onclick = hint;

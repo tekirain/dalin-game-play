@@ -33,7 +33,7 @@
   function menu(opt) {
     document.body.classList.add('at-menu');
     opt.app.innerHTML = `<section class="front" aria-labelledby="menu-title">
-      <div class="front-bg" aria-hidden="true"><img src="${ART}img/room.jpg" alt=""></div>
+      <div class="front-bg" aria-hidden="true"><img src="art/scenes/OFFICE-1.webp" alt=""></div>
       <div class="front-in">
         <header class="front-title"><div class="case"><i></i>大林糖廠事件<i></i></div><h1 id="menu-title">塵封的財富</h1><div class="issue">CASE No. 1</div></header>
         <nav class="front-menu" aria-label="遊戲選單">
@@ -63,7 +63,7 @@
         box.onchange = () => { try { localStorage.setItem(MOTION_KEY, box.checked ? 'reduce' : 'full'); } catch (e) {} applyMotion(); };
         return p;
       },
-      credits: () => paper('製作團隊', '<p>企劃、劇情、史料與 GIS 圖資：專案團隊（名單待補）</p><p>漫畫、角色立繪與介面素材：專案提供的美術素材</p><p>GIS 工具收藏卡插畫：專案以 ChatGPT 製作（素材紀錄見專案文件）</p><p>字型：宇文天穹（SIL Open Font License 1.1）、明朝體 Ming A（授權待確認）</p>', []),
+      credits: () => paper('製作團隊', '<p>企劃、劇情、史料與 GIS 圖資：專案團隊</p><p>漫畫、角色立繪與介面素材：專案提供的美術素材</p><p>GIS 工具收藏卡插畫：專案以 ChatGPT 製作</p><p>線上地圖圖磚：中央研究院人社中心 GIS 專題中心、內政部國土測繪中心（只在線上瀏覽，不下載保存；使用授權確認中）</p><p>現地照片：專案團隊 2026 年拍攝</p><p>字型：宇文天穹（SIL Open Font License 1.1）、明朝體 Ming A（使用授權確認中）</p>', []),
       info: () => paper('遊戲背景資訊', '<p>現代的大林，偵探與助手小蘭收到一封褪色的舊信、一張殘缺的手繪圖，和一只帶有三枚黃銅印記的木箱。信上寫的地方，現在似乎已經找不到了。</p><p>委託人五日後來訪。在那之前，要用嘉義大林糖廠的史料與地圖，把這張記憶地圖找回來。</p><p class="fic">人物與劇情為虛構；糖廠歷史、地圖與 GIS 資料取自真實來源，並標示驗證狀態。</p>', [])
     };
     document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => M[b.dataset.m]().then(() => b.focus()));

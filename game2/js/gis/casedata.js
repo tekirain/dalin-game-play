@@ -95,7 +95,10 @@
       roads: network.edges.filter(e => e.id !== 'e7').map(e => [toSketch(network.nodes[e.a]), toSketch(network.nodes[e.b])]),
     },
     railRef, railStart, network, CLASSES, zones, scenarios, scenarioData,
-    station: [0, 0], letter: { rStation: 400, rRail: 100, walkMax: 600, year: 1966, convFrom: '建物', convTo: '空地', num: 2, den: 3 },
+    station: [0, 0], // year：相容性欄位，語意＝調查參考年代（新程式碼請讀 referenceYear）；E09 判定讀它，原名原值不改。
+    // writtenYear：林月琴寫信的年份，只供文字顯示，任何 GIS 判定都不得讀取（報告 44，2026-12-11 製作人確認）。
+    letter: { rStation: 400, rRail: 100, walkMax: 600, year: 1966, writtenYear: 1990, convFrom: '建物', convTo: '空地', num: 2, den: 3 },
+    referenceYear: 1966,
     snapTol: 40, railTol: 5, digitizeTol: 0.02,
     extent: [-140, -220, 440, 310],
   };
