@@ -1,6 +1,56 @@
-<!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>黃昏事務所 2.0｜開發中試玩版</title><meta http-equiv="refresh" content="0; url=game2/">
-<link rel="icon" type="image/png" href="assets/art/ui/favicon.png"><script>location.replace('game2/' + location.search + location.hash);</script></head>
-<body style="font-family:serif;background:#2b211b;color:#f3e6cc;text-align:center;padding:3em 1em">
-<p>《黃昏事務所 2.0》開發中試玩版</p><p><a style="color:#f3c98b" href="game2/">進入遊戲</a></p></body></html>
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta name="build" content="2026-11-30 16:59 4377b906">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>塵封的財富｜原型 v5</title>
+<link rel="icon" type="image/png" href="assets/art/ui/favicon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="fonts/latin.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/proto.css">
+<link rel="stylesheet" href="css/taisho.css">
+<link rel="stylesheet" href="css/v5.css">
+<link rel="stylesheet" href="css/archive.css">
+<link rel="stylesheet" href="css/maproom.css">
+<link rel="stylesheet" href="css/ux.css">
+<link rel="stylesheet" href="css/opening.css">
+<link rel="stylesheet" href="css/proto-skin.css">
+<link rel="stylesheet" href="css/cast.css">
+<link rel="stylesheet" href="css/scene-v6.css">
+<link rel="stylesheet" href="css/talk.css">
+<link rel="stylesheet" href="css/desktop.css">
+<link rel="stylesheet" href="css/hud.css">
+</head>
+<body>
+<main id="view"></main>
+<div id="panel" class="panel" hidden>
+  <div class="panel-in" role="dialog" aria-labelledby="panel-t">
+    <header class="panel-h"><h2 id="panel-t"></h2><button type="button" id="panel-x" class="b ghost">回事務所</button></header>
+    <div id="panel-b" class="panel-b"></div>
+  </div>
+</div>
+<div id="peek" class="peek" hidden><div class="peek-in"><header class="panel-h"><h2>調查檔案<small>對照線索後回到機關</small></h2><button type="button" class="b peek-x">回到機關</button></header><div class="peek-b panel-b"></div></div></div>
+<div id="talk" class="talk-layer" hidden aria-hidden="true"><div class="talk-veil"></div><div class="por" hidden></div></div>
+<div id="vn" class="vn" hidden tabindex="-1" role="dialog" aria-label="對話"><div class="por" hidden></div><div class="who"></div><div class="tx"></div><button type="button" class="nx" aria-label="繼續對話">點擊任一處繼續</button></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/data_bundle.js"></script>
+<script src="js/core.js"></script>
+<script src="js/map.js"></script>
+<script src="js/svgmap.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/games.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/guide.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/archive.js"></script>
+<script src="js/glyphs.js"></script>
+<script src="js/maproom.js"></script>
+<script src="js/cast.js"></script>
+<script src="js/opening.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
