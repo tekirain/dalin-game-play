@@ -1,0 +1,327 @@
+/* 2026-11-30 電腦版第二輪（QA 01_QA問題清單、美術 02_美術規格）
+   一、角落元件：左上輕量文字、右上「設置」與設置選單、確認框、左下「提示」、右下主要動作（兩種裝置共用，手機另外縮小）
+   二、電腦版：房間型畫面滿版（事務所、資料室、地圖室、A03～A24、結果頁、事務所的面板）
+   三、電腦版：調查日誌專屬字級與版面（不動對話框的 22px）
+   四、手機：拿掉底部工具列之後的位置
+   只有兩套版面：電腦版（761px 以上，桌機筆電相同）與手機版（760px 以下）。 */
+
+/* ========== 一、角落元件 ========== */
+.hud-title{position:fixed;left:22px;top:16px;z-index:900;display:none;align-items:baseline;gap:14px;pointer-events:none;line-height:28px;color:#fff1d6;
+  text-shadow:0 1px 2px #2a1410e6,0 0 10px #2a1410b3;white-space:nowrap}
+.hud-title b{font:600 17px var(--serif);letter-spacing:.2em}
+.hud-title span{font:400 15px var(--serif);letter-spacing:.1em}
+.hud-title i{font:400 18px var(--serif);font-style:normal;color:#ffd98f;margin:0 3px;font-variant-numeric:lining-nums}
+#view:has(> .room) ~ .hud-title{display:flex}
+body.has-panel .hud-title,body.at-menu .hud-title,#view:has(.room.cam-desk) ~ .hud-title{display:none !important}
+
+/* 設置鈕：黃銅銘牌，所有主要場景同一個位置 */
+.hud-set{position:fixed;right:20px;top:14px;z-index:1500;height:40px;min-width:84px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;
+  border:8px solid transparent;border-image:url("../assets/art/ui/ui_plate.png") 25 fill stretch;background:none;color:#fff4dd;
+  font:400 16px/1 var(--serif);letter-spacing:.24em;text-indent:.24em;filter:drop-shadow(0 3px 8px #1a0d0a66);cursor:pointer;box-sizing:border-box}
+.hud-set:hover{filter:drop-shadow(0 3px 8px #1a0d0a66) brightness(1.08)}
+.hud-set:active,.hud-set[aria-expanded="true"]{transform:translateY(1px);filter:drop-shadow(0 2px 5px #1a0d0a66) brightness(.92)}
+.hud-set:focus-visible{outline:2px dashed #ffe1a0;outline-offset:3px}
+body.at-menu .hud-set{display:none}
+#view:has(.room.cam-desk) ~ .hud-set{visibility:hidden}
+
+/* 選單外圍：透明，只用來接住點擊（不變暗、不模糊） */
+.set-catch{position:fixed;inset:0;z-index:1505;background:transparent;cursor:default}
+.set-catch[hidden],.set-menu[hidden],.set-confirm[hidden]{display:none}
+.set-menu{position:fixed;right:20px;top:62px;z-index:1510;width:300px;max-height:calc(100vh - 82px);overflow:auto;cursor:default;
+  background:linear-gradient(#fff3d7a8,#fff3d7a8),url("../assets/art/ui/ui_paper_news.webp") 0 0/440px auto,#fbf0d8;border:1px solid #a6824e;border-radius:3px;box-shadow:0 14px 30px #1a0d0a8c;
+  color:#4c3028;animation:setin calc(.16s * var(--motion,1)) ease-out both}
+@keyframes setin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.set-menu{animation:none}}
+.set-menu h2{margin:0;padding:14px 18px 6px;font:600 18px var(--serif);letter-spacing:.3em;color:#6d382e}
+.set-where{margin:0;padding:0 18px 10px;font:400 12.5px/1.5 var(--kai);color:#8a5a44;border-bottom:1px solid #c9ad72}
+.set-g{border-bottom:1px dashed #c9ad7280}
+.set-vol{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 18px}
+.set-lab{font:400 15px var(--serif);color:#4c3028;flex:none}
+.set-vol .sfx-ctl{display:flex;align-items:center;gap:10px;margin:0;padding:0;border:0}
+.set-vol .sfx-mute{min-height:28px;height:28px;padding:0 10px;border:1px solid #a17056;border-radius:2px;background:#efd7ab;color:#633629;font:400 13px var(--serif);text-decoration:none;letter-spacing:.06em;white-space:nowrap;border-image:none}
+.set-vol .sfx-vol{width:130px;accent-color:#a8583a}
+.set-it{display:flex;flex-direction:column;justify-content:center;width:100%;min-height:46px;padding:6px 18px;border:0;background:none;text-align:left;font:400 16px var(--serif);color:#4c3028;letter-spacing:.08em;cursor:pointer}
+.set-it small{font:400 12px var(--kai);color:#8a5a44;letter-spacing:.04em;margin-top:1px}
+.set-it:hover{background:#f1dcb2}
+.set-it:focus-visible,.set-close:focus-visible{outline:2px dashed #a8583a;outline-offset:-4px}
+.set-it.end{color:#8a2a22;font-weight:600}
+.set-prog{padding:8px 18px 10px}
+.set-sub{margin:0 0 4px;font:400 13px var(--serif);color:#8a5a44;letter-spacing:.12em}
+.set-prog dl{display:grid;grid-template-columns:1fr auto 1fr auto;gap:0 12px;margin:0;font:400 13.5px/24px var(--kai);color:#4c3028}
+.set-prog dt{margin:0}.set-prog dd{margin:0;font:400 15px/24px var(--serif);color:#a8583a;font-variant-numeric:lining-nums;text-align:right}
+.set-close{display:block;width:100%;min-height:44px;border:0;border-top:1px solid #c9ad72;background:none;font:400 15px var(--serif);color:#6d4a3a;letter-spacing:.12em;cursor:pointer}
+.set-close:hover{background:#f1dcb2}
+
+/* 確認框：正中、半透明遮罩（不模糊），只有一層 */
+.set-confirm{position:fixed;inset:0;z-index:1520;display:grid;place-items:center;padding:24px;background:#1c0f0b66;cursor:default}
+.set-cf{width:420px;max-width:calc(100vw - 48px);padding:24px 28px 20px;background:linear-gradient(#fff3d7a8,#fff3d7a8),url("../assets/art/ui/ui_paper_news.webp") 0 0/440px auto,#fbf0d8;border:1px solid #a6824e;border-radius:3px;box-shadow:0 14px 30px #1a0d0a8c;color:#4c3028}
+.set-cf h3{margin:0 0 8px;font:600 20px var(--serif);letter-spacing:.12em;color:#6d382e}
+.set-cf p{margin:0 0 18px;font:400 15.5px/1.7 var(--kai);color:#4c3028}
+.set-cf-b{display:flex;justify-content:flex-end;gap:12px}
+.set-cf-b button{height:42px;padding:0 18px;font:400 16px var(--serif);letter-spacing:.1em;border-radius:2px;cursor:pointer}
+.set-yes{background:#7a2d2b;color:#fff1d6;border:1px solid #4e1a23}
+.set-yes:hover{background:#8e3633}
+.set-no{background:#efd7ab;color:#633629;border:1px solid #a17056}
+.set-no:hover{background:#f8dfaf}
+.set-cf-b button:focus-visible{outline:2px dashed #a8583a;outline-offset:3px}
+
+/* 左下「提示」：浮在場景上的單一銘牌，三個小點表示用了幾級 */
+.hud-hint{position:fixed;left:20px;bottom:18px;z-index:1200;height:44px;min-width:92px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:8px solid transparent;border-image:url("../assets/art/ui/ui_plate.png") 25 fill stretch;background:none;color:#fff4dd;box-sizing:border-box;
+  font:400 16px/1 var(--serif);letter-spacing:.3em;filter:drop-shadow(0 3px 8px #1a0d0a66);cursor:pointer;text-decoration:none;min-height:0}
+.hud-hint:hover{filter:drop-shadow(0 3px 8px #1a0d0a66) brightness(1.08);background:none}
+.hud-hint:focus-visible{outline:2px dashed #ffe1a0;outline-offset:3px}
+.hud-hint .dots{display:inline-flex;gap:4px;letter-spacing:0}
+.hud-hint .dots i{width:6px;height:6px;border-radius:50%;border:1px solid #ffd98f99;box-sizing:border-box}
+.hud-hint .dots i.on{background:#ffd98f;border-color:#ffd98f}
+.hud-hint.glow{animation:arcglow 1.3s ease-in-out 2}
+
+/* 右下主要動作（A02 收進調查資料夾、A03～A24 完成、前往下一站、回到事務所、開始調查） */
+@keyframes actin{0%{filter:drop-shadow(0 3px 8px #1a0d0a66) brightness(1)}40%{filter:drop-shadow(0 0 14px #ffd98a) brightness(1.15)}100%{filter:drop-shadow(0 3px 8px #1a0d0a66) brightness(1)}}
+#mr-done.hud-act{position:fixed;right:20px;bottom:18px;z-index:1200;margin:0}
+#mr-done.hud-act[hidden]{display:none}
+
+/* A02 目標條：六個小點＋步驟（取代底部的六格步驟列） */
+.mr-goal .mr-dots{display:inline-flex;gap:5px;align-items:center;margin-right:12px;vertical-align:2px}
+.mr-goal .mr-dots i{width:7px;height:7px;border-radius:50%;border:1px solid #f6e3bd55;box-sizing:border-box}
+.mr-goal .mr-dots i.ok{background:#e7b768;border-color:#e7b768}
+.mr-goal .mr-dots i.now{border:1.5px solid #e7b768;box-shadow:0 0 0 2px #e7b76840}
+.mr-goal span{max-width:600px}
+
+/* 地圖圖磚失敗的通知：放在地圖左上（縮放鈕右邊、時代標籤下面），不蓋住右下角的圖資出處 */
+.tile-warning{top:84px;left:56px;right:auto;bottom:auto;margin:0;max-width:min(440px,calc(100% - 80px));pointer-events:none}
+/* maptap 自己的第二套「提示」：外觀改成文字連結，不和左下的銘牌一樣（兩套是否合併待 Sammi 決定，R2-14） */
+.g-btns .b.g-hint{background:none;border:0;color:#6d382e;text-decoration:underline;text-underline-offset:4px;font:400 14px var(--serif);min-height:36px;padding:4px 6px}
+.g-btns .b.g-hint:hover{background:none;color:#a8583a}
+
+/* ========== 二、電腦版：房間型畫面滿版 ========== */
+@media (min-width:761px){
+  /* 事務所：房間圖像背景 cover 一樣蓋滿視窗（等比例、不拉伸、不補邊、不加外框）；熱區跟著 16:9 舞台一起縮放 */
+  .room{position:fixed;inset:0;overflow:hidden;display:block;background:#2c1917}
+  .room .box{position:absolute;width:max(100vw,177.78vh);height:auto;aspect-ratio:16/9;max-width:none;
+    left:calc((100vw - max(100vw,177.78vh)) / 2);top:calc((100vh - max(100vh,56.25vw)) / 2)}
+  .room .gframe{display:none}
+  .room .hot-help{position:fixed;right:20px;bottom:18px;z-index:5}
+
+  /* 事務所的面板、A03～A24、結果頁、日報：紙面直接佔滿視窗（不留外距、不加雙線框、背後不模糊） */
+  .panel:not(.book):not(.letterp):not(.arc-panel){padding:0;background:#2b1916;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-in{width:100%;max-width:none;height:100%;max-height:none;border:0;outline:0;box-shadow:none;border-radius:0}
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-h{box-sizing:border-box;width:min(1200px,calc(100% - 64px));min-height:64px;margin:0 auto;padding:10px 0 8px;
+    padding-right:max(0px,calc(140px - (100vw - min(1200px,100vw - 64px)) / 2));border-bottom:1px solid #b27e557f}
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-h h2{font-size:24px;letter-spacing:.12em}
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-h h2 small{font:400 14px var(--kai);letter-spacing:.08em;color:#8a5a44}
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-b{padding:16px max(32px,calc((100vw - 1200px) / 2)) 96px}
+  .panel.pin .panel-in{border:0;border-top:6px solid #b8925a}
+  .panel.pin .panel-h h2{font-size:34px}
+  .panel.pin .panel-h,.panel.brass .panel-h{border-bottom-color:#e8c88a55}
+  .panel.archive .panel-in{border:0}
+  .panel.brass .panel-in{background:radial-gradient(ellipse at 50% 20%,#4d2f27,#2f1c18 75%);border:0;outline:0}
+
+  /* 四階段列：右邊不再放提示（提示在左下），也拿掉「已看過 n 則提示」那一行 */
+  .stagebar .hint-tx{display:none}
+  /* 右下主要動作：完成、前往下一站、結束今天的調查、回到事務所、開始調查 */
+  .panel .hud-act:not([hidden]){position:fixed;right:20px;bottom:18px;z-index:1200;margin:0;min-width:180px;min-height:48px;padding:0 22px;display:inline-flex;align-items:center;justify-content:center;flex-direction:row;
+    border:8px solid transparent;border-image:url("../assets/art/ui/ui_plate.png") 25 fill stretch;background:none;outline:0;box-shadow:none;color:#fff4dd;
+    font:400 18px var(--serif);letter-spacing:.16em;text-decoration:none;filter:drop-shadow(0 3px 8px #1a0d0a66)}
+  .panel .hud-act:not([hidden]):hover{background:none;filter:drop-shadow(0 3px 8px #1a0d0a66) brightness(1.08)}
+  .panel .hud-act small:empty{display:none}
+  .hud-act.appear{animation:actin 1.2s ease-in-out 1}
+  @media (prefers-reduced-motion:reduce){.hud-act.appear{animation:none}}
+
+  /* 地圖類玩法：地圖填滿剩下的高度，下緣離視窗底部至少 84px（圖資出處不會被右下按鈕蓋住） */
+  .stage-b .mapgame .mapbox{height:max(360px,calc(100vh - 330px))}
+  .stage-b .lugame .mapbox{height:max(360px,calc(100vh - 360px))}
+  /* A03 示意場景：維持 16:7 不變形（熱點座標不用重算），寬度以「第一屏放得下」為上限 */
+  .scenegame .sbox{width:min(100%,max(560px,calc((100vh - 360px) * 16 / 7)));margin:0 auto}   /* 矮視窗（手機橫向）不縮到看不見 */
+  /* A23：左欄卡片兩欄，一屏放得下；右欄詳情跟著內容高度 */
+  .theme-cols{grid-template-columns:minmax(0,540px) minmax(0,1fr)}
+  .theme-left .topics{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:8px}
+  /* A18 報紙：剪報放大、右欄放步驟 */
+  .news{grid-template-columns:minmax(0,760px) minmax(0,1fr)}
+  /* A08 訪談：問題欄最寬 560px */
+  .game.talk .topics{max-width:560px}
+
+  /* 結果頁與日報：內容不必再撐開，按鈕在右下 */
+  .result,.report{padding-bottom:24px}
+  .toast{top:64px;max-width:min(560px,calc(100vw - 248px))}
+  body:has(.mr-goal) .toast{top:96px}
+
+  /* A01 資料室、A02 地圖室：熱區放進裁切安全區（16:10 也看得到、點得到） */
+  .arc-cab{left:5.5%;width:18.7%}
+  .mr-cab{left:5.5%;width:30.8%}
+  /* 地圖調查桌：左欄底部讓出左下「提示」 */
+  .panel.arc-panel .mr-table{grid-template-rows:minmax(0,1fr)}
+  .panel.arc-panel .mr-tray{min-height:0;overflow-y:auto;padding-bottom:80px}   /* 判讀依據可以在左欄裡捲到最後一行，不被左下「提示」蓋住（R2-19） */
+  .panel.arc-panel .arc-ov.scene{padding-bottom:84px}
+  .panel.arc-panel .arc-ov.scene.mr-deskov{padding-bottom:12px}
+}
+
+/* ========== 三、電腦版：調查日誌（只用在日誌，不改對話框字級） ========== */
+@media (min-width:761px){
+  .panel.book{--W:min(calc(100vw - 48px),calc((100vh - 32px) * 1.5),1320px);padding:0;align-items:center;justify-content:center;background:#1c0f0b99;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .panel.book .panel-in{width:var(--W);height:calc(var(--W) / 1.5);aspect-ratio:auto;max-height:none;box-sizing:border-box;
+    padding:calc(var(--W) * .08) calc(var(--W) * .105) calc(var(--W) * .13) calc(var(--W) * .11);column-gap:calc(var(--W) * .085);grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .panel.book .panel-h{padding:0 0 6px;align-items:flex-start}
+  .panel.book .panel-h h2{font:400 26px/1.2 var(--serif);letter-spacing:.3em;color:#542e23}
+  .panel.book .panel-h #panel-x{min-height:34px;height:34px;padding:0 14px;font-size:14px}
+  .panel.book .sched{column-gap:calc(var(--W) * .085);row-gap:8px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  /* 左頁：數字列、分段標題固定，只有事件清單可以捲動 */
+  .panel.book .sched .acts{display:flex;flex-direction:column;overflow:hidden;padding-right:0}
+  .panel.book .sched .acts ul{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;padding:0 6px 4px 0;margin:0;gap:6px;align-content:start}
+  .sched .today{display:block;margin:0 0 8px;white-space:nowrap;font:400 13px/1.5 var(--serif);letter-spacing:0;color:#6d382e}
+  .sched .today b{font:400 15px var(--serif);margin:0 3px;color:#a8583a}
+  .panel.book .sched h3{font:400 17px/1.3 var(--serif);color:#6d382e;padding-bottom:6px;margin:0 0 8px;border-bottom:1px solid #a976575e}
+  .panel.book .sched h3 span{font:400 14px var(--serif);color:#a8583a}
+  .sched .acts .day-h{margin:12px 0 4px;font:400 13px/1.4 var(--kai);letter-spacing:.1em;color:#8a5a44}
+  .panel.book .act{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;padding:8px 10px;border:1px solid #c8a379;border-radius:6px;background:#f7e8c180}
+  .panel.book .act > div{min-width:0}
+  .panel.book .act > div > b{display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font:400 15px/1.45 var(--serif);color:#6d382e}
+  .panel.book .act .meta{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center;white-space:normal;overflow:visible}
+  .panel.book .act .meta .kind{font:400 12.5px/1.4 var(--kai);color:#8a5a44;overflow:visible;text-overflow:clip}
+  .panel.book .act .meta .demo{flex:none;font:400 11px/16px var(--sans);padding:0 6px;border-radius:2px}
+  .panel.book .act .when{margin:2px 0 0;font:400 12px/1.4 var(--kai)}
+  .panel.book .act .add{min-width:56px;min-height:30px;height:30px;padding:0 10px;font:400 13px var(--serif);white-space:nowrap}
+  /* 已排、完成：按鈕變成小標籤 */
+  .panel.book .act.used{background:#efe0bf80}
+  .panel.book .act.done{border-style:dashed}
+  .panel.book .act.done > div > b{color:#9a7a68}
+  .panel.book .act:is(.used,.done) .add{min-width:0;min-height:18px;height:20px;padding:0 6px;background:none;opacity:1;font:400 11px/18px var(--sans);border-radius:2px}
+  .panel.book .act.used .add{color:#6d5a3a;border:1px solid #6d5a3a}
+  .panel.book .act.done .add{color:#4f6b4a;border:1px solid #4f6b4a}
+  /* 右頁：今日行程 */
+  .panel.book .sched .slots{overflow-y:auto;overflow-x:hidden;padding:18px 12px 10px}
+  .panel.book .sched .slots ol{display:grid;gap:8px;margin:0 0 4px;padding:0}
+  .panel.book .slot{min-height:44px}
+  .panel.book .slot.full{grid-template-columns:24px minmax(0,1fr) auto;gap:4px 8px;padding:8px 10px;border-radius:5px}
+  .panel.book .slot.full .no{font:400 20px/1.2 var(--serif);color:#a8583a}
+  .panel.book .slot.full b{font:400 15px/1.45 var(--serif)}
+  .panel.book .slot.full .pl{font:400 12.5px/1.4 var(--kai)}
+  .panel.book .slot.full .mv{gap:2px}
+  .panel.book .slot.full .mv button{width:26px;height:26px;font-size:13px}
+  .panel.book #depart{min-height:48px;font-size:18px;letter-spacing:.2em;margin-top:8px}
+  .panel.book .day-files summary{font:400 12.5px var(--kai);color:#8a5a44;margin-top:6px}
+}
+
+/* ========== 四、手機：沒有底部工具列以後 ========== */
+@media (max-width:760px){
+  .hud-title{left:12px;top:10px;line-height:24px;gap:10px}
+  .hud-title b{font-size:15px}.hud-title span{font-size:13px}.hud-title i{font-size:16px}
+  .hud-set{right:8px;top:8px;height:36px;min-width:68px;font-size:14px;letter-spacing:.16em;text-indent:.16em;border-width:7px}
+  .set-menu{right:8px;top:50px;width:min(300px,calc(100vw - 16px));max-height:calc(100dvh - 60px)}
+  .hud-hint{left:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:42px;min-width:84px;font-size:15px}
+  #mr-done.hud-act{right:10px;bottom:calc(10px + env(safe-area-inset-bottom));min-height:44px;padding:4px 16px}
+  .panel.arc-panel .panel-b{padding-bottom:10px}
+  .arc.in-scene .arc-ov.scene,.arc.in-scene .arc-ov.scene.cabinet,.arc.in-scene .arc-ov.scene.desk,.arc.in-scene .arc-ov.scene.note{bottom:0;padding-bottom:70px}
+  .mr .arc-ov,.mr .arc-ov.cabinet,.mr .arc-ov.desk,.mr .arc-ov.note{bottom:0}
+  .mr-goal{padding-right:84px;padding-left:12px}
+  .panel.arc-panel .arc-stage .arc-route{top:52px}
+  .panel:not(.arc-panel) .panel-h{padding-right:88px}   /* 標題不跑到右上角的「設置」底下 */
+  .room .box{margin-top:0}
+}
+
+/* ========== 五、第二輪修正（04_QA驗收報告 第二節、05_美術報告 第三節） ========== */
+/* N3：maptap 的地圖專屬提示移到任務列右上（文字連結），不被左下「提示」銘牌蓋住。兩套提示是否合併待 Sammi 決定（R2-14） */
+.b.g-hint{background:none;border:0;color:#6d382e;text-decoration:underline;text-underline-offset:4px;font:400 14px var(--serif);min-height:36px;padding:4px 6px;box-shadow:none}
+.b.g-hint:hover{background:none;color:#a8583a}
+.mapgame .g-task:has(.g-hint){position:relative;padding-right:96px}
+.mapgame .g-task .g-hint{position:absolute;right:0;top:-6px}
+
+/* ART-04：日誌已排卡不加刪除線（只換底色＋「已排」標籤） */
+.act.used b,.panel.book .act.used > div > b{text-decoration:none}
+/* ART-05：空格照美術規格 3-5（52px、1.5px 虛線、淡色編號、「空位」） */
+.panel.book .slot:not(.full){display:flex;align-items:center;gap:10px;min-height:52px;box-sizing:border-box;padding:0 10px;border:1.5px dashed #b28a67;border-radius:5px;background:#f6e6c455}
+.panel.book .slot:not(.full) .no{width:24px;font:400 20px/1 var(--serif);color:#c9a27e;text-align:center}
+.panel.book .slot:not(.full) .empty{flex:1;border:0;padding:0;background:none;text-align:center;font:400 13px var(--kai);letter-spacing:.3em;color:#a07a5e}
+.panel.book .slot.over:not(.full){border-color:var(--stamp);background:#c7403712}
+/* ART-06／N12：打開面板（日誌、證據板等）時，事務所右下的「互動提示」不透出來 */
+body.has-panel .room .hot-help{display:none}
+/* ART-14：設置選單太長時在選單內捲動，「關閉設置」固定在選單底部 */
+.set-close{position:sticky;bottom:0;z-index:1;background:#f6e6c4}
+
+/* ART-01／N6：A03 示意場景填滿階段列以下的區域（16:7，y 不裁，左右最多各裁 10%），拿掉雙線框；
+   說明、「找到 n／3」、回饋疊在場景左上的紙條上。場景兩側不夠寬時，用同一組天空／地面色帶補滿（不另畫東西） */
+.scenegame .sbox{border:0;outline:0;box-shadow:none}
+.scenegame .sc-note{background:var(--paper-bg,#f6e6c4);border:1px solid #b27e5599;box-shadow:0 4px 12px #2a141055;padding:10px 14px 8px;color:#542e23}
+.scenegame .sc-note .g-lead{margin:0 0 4px;font-size:16px;line-height:1.6}
+.scenegame .sc-note #cnt{margin:0}
+.scenegame .sc-note .fb{display:block;margin:4px 0 0;min-height:0;font-size:14.5px;line-height:1.6}
+.scenegame .sc-note .fb:empty{display:none}
+@media (min-width:761px){
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-b:has(.scenegame){display:flex;flex-direction:column;padding:16px 0 0;overflow:hidden}
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-b:has(.scenegame) > .stagebar{box-sizing:border-box;width:min(1200px,calc(100% - 64px));margin:0 auto 12px}
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-b:has(.scenegame) > .stage-b{flex:1;min-height:0;display:flex}
+  .scenegame{flex:1;min-height:0;position:relative;overflow:hidden;container-type:size;margin:0;
+    background:linear-gradient(#e6ad62 0 42.86%,#d0844a 42.86% 65.71%,#9a5236 65.71% 71.43%,#3a2a22 71.43% 74.29%,#2a1d19 74.29%) left/50% 100% no-repeat,
+      linear-gradient(#e6ad62 0 42.86%,#d0844a 42.86% 61.43%,#2a1d19 61.43%) right/50% 100% no-repeat}
+  .scenegame .sbox{position:absolute;left:50%;bottom:0;transform:translateX(-50%);margin:0;max-width:none;aspect-ratio:16/7;height:auto;width:min(calc(100cqh * 16 / 7),calc(100cqw * 1.25))}
+  .scenegame .sc-note{position:absolute;z-index:3;left:max(32px,calc((100cqw - 1200px) / 2));top:12px;max-width:min(520px,calc(100cqw - 64px));box-sizing:border-box}
+  .scenegame .g-btns{margin:0}
+}
+@media (max-width:760px){
+  /* 手機直向：場景貼齊左右邊緣（左右各裁 10%），說明紙條放在場景上方 */
+  .scenegame{display:flex;flex-direction:column;gap:10px;margin:0 -16px;overflow:hidden}
+  .scenegame .sc-note{order:-1;margin:0 16px}
+  .scenegame .sbox{flex:none;position:relative;width:125vw;max-width:none;margin:0 0 0 -12.5vw;aspect-ratio:16/7;height:auto;min-height:0;border:0}
+  .scenegame .scenesvg{position:absolute;inset:0;left:0;width:100%;height:100%;transform:none}
+  .scenegame .g-btns{margin:0 16px}
+}
+
+/* ART-03：土地利用地圖（A12、A16、A24）填滿剩下的高度，下方留 88px 給提示與完成；圖例與「示範資料」是地圖左上的紙條 */
+.lugame .mapwrap{position:relative}
+.lugame .mapwrap .mapbox{height:100%}
+.lu-key{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding:6px 10px 6px;background:var(--paper-bg,#f6e6c4);border:1px solid #b27e5599;box-shadow:0 3px 10px #2a141044;color:#542e23}
+.lu-key .lu-legend{margin:0;gap:2px 10px;flex-direction:column}   /* 直排：紙條窄，不蓋到地圖中間的地塊 */
+@media (min-width:761px){
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-b:has(.lugame){display:flex;flex-direction:column;padding-bottom:88px}
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-b:has(.lugame) > .stage-b{flex:1 0 auto;display:flex;flex-direction:column;min-height:0}
+  .stage-b .lugame{flex:1;display:flex;flex-direction:column;min-height:0}
+  .stage-b .lugame .g-task{flex:none;margin-bottom:8px}
+  .stage-b .lugame .mapwrap{flex:1;min-height:360px}
+  .stage-b .lugame .mapbox{height:100%}
+  .stage-b .lugame .g-foot{flex:none;margin-top:6px}
+  .stage-b .lugame .g-foot .g-btns{margin:0}
+  .lu-key{position:absolute;z-index:500;left:56px;top:12px;max-width:min(560px,calc(100% - 80px));pointer-events:none}
+}
+@media (max-width:760px){
+  .lugame .mapwrap .mapbox{height:50vh}
+  .lu-key{margin:0 0 6px}
+  .lu-key .lu-legend{flex-direction:row}
+}
+
+/* N10／ART-02：地圖調查桌的左欄下緣停在左下「提示」上方，判讀依據的文字不會被蓋住 */
+@media (min-width:761px){
+  .panel.arc-panel .mr-tray{padding-bottom:12px;margin-bottom:72px}
+}
+
+/* ART-12：手機直向 A01／A02 場景下方加操作卡（照事務所手機版的操作區），點卡片等於點場景裡的物件 */
+.arc-dock{display:none}
+@media (max-width:760px){
+  .panel.arc-panel .arc-dock{display:grid;flex:1 0 auto;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;box-sizing:border-box;padding:16px 14px 84px;background:linear-gradient(#3a221c,#2c1917);border-top:2px solid #8a5a3a}
+  .panel.arc-panel .arc.in-scene .arc-dock,.panel.arc-panel .arc:has(.arc-ov:not([hidden])) .arc-dock{display:none}
+  .arc-dock button{display:flex;align-items:center;justify-content:center;min-height:64px;padding:8px 6px;border:1px solid #c99a5e88;border-radius:10px;background:#f3e3c2;color:#4a2a20;font:700 15px/1.3 var(--serif);letter-spacing:.06em;box-shadow:0 3px 0 #a7815e,0 6px 12px #0004;cursor:pointer}
+  .arc-dock button:active{transform:translateY(2px);box-shadow:0 1px 0 #a7815e}
+  .arc-dock button:disabled{opacity:.45;box-shadow:none}
+  .arc-dock button.glow{animation:dockglow 1.5s ease-in-out 3}
+  .panel.arc-panel .panel-b:has(.arc-dock){overflow-y:auto}
+  /* ART-13：委託卡片上的字固定在卡片裡（兩字一行），不掉到椅子上 */
+  .arc-card{display:grid;place-items:center;overflow:hidden;width:8%;height:8.5%}
+  .arc-card b{display:block;width:2.1em;font-size:7px;line-height:1.15;letter-spacing:0;text-align:center;-webkit-text-size-adjust:none;text-size-adjust:none}
+}
+
+/* ART-15、ART-16：手機橫向（寬度 > 760px、高度很矮）——提示銘牌縮小、A02 目標條說明收成一行、A03～A24 收起階段列 */
+@media (min-width:761px) and (max-height:500px){
+  .hud-hint{left:10px;bottom:8px;height:34px;min-width:72px;font-size:14px;border-width:6px;letter-spacing:.2em}
+  .mr-goal{top:6px;padding:4px 16px 5px;max-width:min(560px,calc(100vw - 260px))}
+  .mr-goal b{font-size:15px}
+  .mr-goal span{max-width:100%;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .panel.arc-panel .mr .arc-ov.scene{padding-top:56px}
+  .panel .panel-b .stagebar .stages{display:none}
+  .panel .panel-b .stagebar{margin:0;padding:0;border:0}
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-h{min-height:48px;padding:6px 0 4px}
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-h h2{font-size:20px}
+  .panel:not(.book):not(.letterp):not(.arc-panel) .panel-b:has(.scenegame){padding-top:8px}
+}
+
+/* N11：A02 鏡片的 DEMO 訊息放在鏡片上緣（或下緣）外側，不蓋住鏡片中央的圖釘 */
+.lens-fail[data-at="top"]{transform:translate(-50%,-100%)}
+.lens-fail[data-at="bottom"]{transform:translate(-50%,0)}

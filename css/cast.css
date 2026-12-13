@@ -1,0 +1,32 @@
+/* 角色對話統一外觀（2026-11-30）：事務所、資料室、地圖室的角色台詞都用同一種淺米色紙張對話框、深棕色字、名牌。
+   立繪框以對話框為基準定位，框裡永遠只有一張圖（js/cast.js 換人時先拿掉舊圖）。
+   桌機事務所：全身立繪站在對話框左上；近景場景與手機：對話框裡放小頭像，不蓋住場景與按鈕。 */
+:root{--say-bg:#fbf0d9;--say-ink:#3f261e;--say-line:#a9805a}
+
+/* 立繪改在 css/talk.css 的對話圖層（#talk）；對話框裡不再放立繪 */
+/* ---------- （舊）事務所全身立繪，已停用 ---------- */
+.vn .por:not([hidden]){display:block !important}
+.vn .por[hidden]{display:none !important}
+.vn .por.por-art{position:absolute;left:1% !important;right:auto !important;top:auto;bottom:calc(100% - 14px);height:min(50vh,480px);width:auto;aspect-ratio:2/3;padding:0;margin:0;background:none;border:0;outline:0;box-shadow:none;pointer-events:none;overflow:visible;animation:none;transform:none}
+.vn .por.por-art img{position:absolute;left:0;bottom:0;height:100%;width:auto;max-width:none;filter:drop-shadow(0 10px 18px #1f110e80);animation:por-in calc(.18s * var(--motion,1)) ease-out both}
+@keyframes por-in{from{opacity:0;transform:translateY(6px)}}
+.vn .tx,.vn.narr .tx{color:var(--say-ink)}
+
+/* ---------- 小頭像模式：近景場景（body.vn-scene）與手機 ---------- */
+.arc-say .por.por-art{left:12px !important;top:50%;bottom:auto;transform:translateY(-50%);width:58px;height:58px;aspect-ratio:auto;border-radius:50%;overflow:hidden;background:#f3e2c0;border:2px solid var(--say-line);box-shadow:0 1px 0 #fff8 inset}
+.arc-say .por.por-art img{left:-50%;top:-2%;bottom:auto;width:200%;height:auto;filter:none;mask-image:none;-webkit-mask-image:none}
+
+/* ---------- 場景裡的角色台詞（資料室、地圖室）：不再用深色細長條 ---------- */
+.arc-say,
+.arc .arc-bar .bar-say{background:var(--say-bg) url("../assets/art/ui/ui_dialog.png") center/100% 100% no-repeat;color:var(--say-ink);border:0;box-shadow:0 6px 18px #1a0d0a59;font:400 clamp(15px,1.45vw,18px)/1.55 "Ming A","Noto Serif TC",serif;padding:14px 20px 12px;min-height:64px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.arc .arc-bar .bar-say{inset:auto 0 0 0;position:absolute}
+.arc-say[hidden],.arc .arc-bar .bar-say[hidden]{display:none}
+.arc-say.has-por{padding-left:84px}
+.arc-say .who-n{flex:none;display:inline-block;padding:.22em 1em;color:#fff0cc;background:url("../assets/art/ui/ui_nameplate.png") center/100% 100% no-repeat;font:400 15px/1.4 "ThenKhung","Noto Serif TC",serif;letter-spacing:.12em;white-space:nowrap}
+.arc-say .who-n small{margin-left:6px;font-size:11px;color:#f1cc91;letter-spacing:.04em}
+.arc-say .say-tx{color:var(--say-ink)}
+@media (max-width:760px){
+  .arc-say,.arc .arc-bar .bar-say{flex-wrap:wrap;gap:4px 10px;padding:12px 14px 10px;font-size:15px}
+  .arc-say.has-por{padding-left:78px}
+  .arc-say .por.por-art{width:52px;height:52px;left:12px !important}
+}

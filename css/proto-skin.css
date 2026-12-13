@@ -1,0 +1,66 @@
+/* 原型外觀（2026-11-29 Sammi 確認要套）：證據板＝綠色釘板、調查日誌＝書頁卡片＋夾板、資料室＝地點牌與行程票。
+   只換外觀，不改結構與功能；素材在 assets/art/ui/。 */
+
+/* ---------- 證據板：整面綠色釘板（原型的「調查檔案」） ---------- */
+.panel.pin .panel-in,.peek-in{background:radial-gradient(ellipse at 43% 24%,#75856e,#455744);border:8px double #bd945f;outline:0;color:#ffedcc}
+.panel.pin .panel-h,.peek-in .panel-h{border-bottom:1px solid #e8c88a55}
+.panel.pin .panel-h h2,.peek-in .panel-h h2{color:#ffedcc;font-size:clamp(26px,3.3vw,44px);letter-spacing:.1em;text-shadow:0 2px 0 #2d3a2b}
+.panel.pin .panel-h h2 small,.peek-in .panel-h h2 small{color:#f0d4a2}
+.panel.pin #panel-x,.peek-in .peek-x{font:inherit;color:#fff4dd;background:none;border:8px solid transparent;border-image:url("../assets/art/ui/ui_plate.png") 25 fill stretch;padding:.2em .9em;letter-spacing:.08em;min-height:44px}
+.panel.pin #panel-x:is(:hover,:focus-visible),.peek-in .peek-x:is(:hover,:focus-visible){filter:brightness(1.13);outline:2px solid #ffe5a7;outline-offset:2px}
+.panel.pin .board2 .files,.peek-in .board2 .files{background:none;border:0;box-shadow:none;padding:4px 2px 10px}
+.panel.pin .board2 h3,.peek-in .board2 h3{color:#ffedcc;border-bottom-color:#e8c88a66}
+.panel.pin .board2 h3 span,.peek-in .board2 h3 span{color:#ffd796}
+.panel.pin .files .card,.peek-in .files .card{box-shadow:1px 4px 0 #26352a,0 6px 12px #1b261c55}
+.panel.pin .files .card.empty,.peek-in .files .card.empty{border:1.5px dashed #e5ce98aa;background:#ffffff0d}
+.panel.pin .files .card .stamp,.peek-in .files .card .stamp{width:30px;height:30px;padding:0;border:0;transform:none;right:6px;top:4px;color:transparent;overflow:hidden;background:url("../assets/art/ui/ui_stamp_new.svg") center/contain no-repeat}
+/* 中央比對：虛線的綠色區塊 */
+.panel.pin .board2 .reason,.peek-in .board2 .reason{color:#ffedc9}
+.panel.pin .compare,.peek-in .compare{background:#52654c;border:2px dashed #e5ce98;border-radius:46%/14%;color:#ffedc9;padding:18px 22px}
+.panel.pin .compare .sel,.peek-in .compare .sel{color:#fff1d2}
+.panel.pin .compare .sel,.peek-in .compare .sel{gap:8px;font-size:15px;line-height:1.35}
+.panel.pin .compare .sel span:not(.x),.peek-in .compare .sel span:not(.x){flex:1 1 0;min-width:0;padding:.45em .5em;background:#ead2a6;color:#5a3b30;border:1px dashed #a98468;text-align:center}
+.panel.pin .compare .sel .x,.peek-in .compare .sel .x{color:#e5ce98}
+.panel.pin .compare .q,.peek-in .compare .q,.panel.pin .compare .fb,.peek-in .compare .fb{color:#ffedc9}
+.panel.pin .compare .fb.no,.peek-in .compare .fb.no{color:#ffc2a8}
+.panel.pin .compare .fb.ok,.peek-in .compare .fb.ok{color:#d8f0b8}
+.panel.pin .compare #cmp,.peek-in .compare #cmp{color:#fff4dd;background:none;border:8px solid transparent;border-image:url("../assets/art/ui/ui_plate.png") 25 fill stretch}
+.panel.pin .compare #cmp:disabled,.peek-in .compare #cmp:disabled{filter:grayscale(.6) brightness(.8);opacity:.65}
+.panel.pin .compare .opt,.peek-in .compare .opt{background:#f5e4bf;color:#5a3b30;border:1px solid #c6a574}
+.panel.pin .ded,.peek-in .ded{background:#f0cfa3;color:#4d3428;border:0;box-shadow:1px 3px 0 #26352a}
+.panel.pin .ded.open,.peek-in .ded.open{background:#ffffff0d;border:1.5px dashed #e5ce98aa;color:#f2e4c6;box-shadow:none}
+.panel.pin .ded .stamp,.peek-in .ded .stamp{background:#f5e4bf}
+.panel.pin .card .recs,.peek-in .card .recs{color:#4d3428}
+
+/* 狀態標籤：原型的雙框標籤 */
+.card .st,.ded .rel,.act .demo{border:2px double #a83932;background:#f2e4c6;color:#a83932;border-radius:3px;padding:0 .45em;font-style:normal}
+.card .st-已驗證{border-color:#3f6b4a;color:#3f6b4a}
+.card .st-虛構劇情{border-color:#6a4f8a;color:#6a4f8a}
+
+/* ---------- 調查日誌：每個事件一張書頁卡片，「排入 ›」書籤按鈕；今日行程像夾板 ---------- */
+.panel.book .sched .acts ul{display:grid;gap:8px;padding:0}
+.panel.book .act{border:1px solid #c8a379;border-radius:7px;background:#f7e8c180;padding:10px 12px}
+.panel.book .act.off,.panel.book .act.done{background:#efe0bf55;border-style:dashed}
+.panel.book .act .add{border:1px solid #a17056;padding:.28em .7em;background:#e9cda0;color:#633629;border-radius:2px;box-shadow:none;min-height:36px}
+.panel.book .act .add:not(:disabled)::after{content:" ›"}
+.panel.book .act .add:hover:not(:disabled){background:#f8dfaf}
+.panel.book .act .add:disabled{opacity:.6}
+.panel.book .sched .slots{position:relative;background:#fbf3df;border:1px solid #c6a574;border-radius:6px;box-shadow:0 3px 0 #a9805a55;padding:22px 14px 12px}
+.panel.book .sched .slots::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:22px;transform:translateX(-50%);border-radius:5px 5px 3px 3px;background:linear-gradient(#e7c27a,#b98a43);box-shadow:inset 0 -3px 0 #8c6531,0 2px 3px #0003}
+.panel.book .sched .slots h3::before{content:"";display:inline-block;width:1em;height:1em;margin-right:.35em;vertical-align:-.12em;background:url("../assets/art/ui/icon_todo.svg") center/contain no-repeat}
+.panel.book .slot.full .no{color:transparent;background:url("../assets/art/ui/icon_check.svg") center/1em no-repeat}
+.panel.book #depart{color:#fff4dd;background:none;border:8px solid transparent;border-image:url("../assets/art/ui/ui_plate.png") 25 fill stretch}
+.panel.book #depart:disabled{filter:grayscale(.6) brightness(.8);opacity:.6}
+@media (max-width:760px){.panel.book .sched .slots{margin-top:12px}}
+
+/* ---------- 資料室：左上地點牌、右上行程票（原型的圖書室） ---------- */
+.arc-place,.arc-route{position:absolute;z-index:4;pointer-events:none;line-height:1.15}
+.arc-place{top:3.5%;left:3%;padding:.75em 1.2em .8em;color:#fff0cc;background:url("../assets/art/ui/ui_place_card.png") center/100% 100% no-repeat}
+.arc-place span{display:block;font-size:clamp(9px,1vw,13px);color:#efc68d;letter-spacing:.1em}
+.arc-place b{display:block;font:400 clamp(17px,2.4vw,32px) "ThenKhung","Noto Serif TC",serif;letter-spacing:.08em}
+.arc-route{top:4%;right:3%;padding:.9em 2em .95em 1.1em;color:#5a3b30;font-size:clamp(10px,1.15vw,15px);background:url("../assets/art/ui/ui_ticket.png") center/100% 100% no-repeat}
+.arc-stage:is(.zoom,:has(.arc-ov:not([hidden]))) :is(.arc-place,.arc-route){display:none}
+.arc-say{background:#faedcf url("../assets/art/ui/ui_dialog.png") center/100% 100% no-repeat;color:#4c3028;border:0;padding:14px 18px 12px;box-shadow:0 6px 18px #1a0d0a66}
+.arc-say b{display:inline-block;margin-right:10px;padding:.2em 1em;color:#fff0cc;background:url("../assets/art/ui/ui_nameplate.png") center/100% 100% no-repeat}
+.arc-bar .b.ghost{font:inherit;color:#fff4dd;background:none;border:8px solid transparent;border-image:url("../assets/art/ui/ui_plate.png") 25 fill stretch;padding:.15em .8em;min-height:44px}
+.arc-bar .b.ghost:is(:hover,:focus-visible){filter:brightness(1.13)}

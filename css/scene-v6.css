@@ -1,0 +1,182 @@
+/* 2026-11-30 錄影問題修正：A01／A02 場景整合。
+   一、整個遊戲視區就是場景：A01、A02 不再有標題列與米色外框；場景保持 16:9 不裁切，四周用同一張插畫的模糊延伸填滿。
+   二、A01 檔案櫃近景：整座檔案櫃＋旁邊的查閱台（不是左側選單＋右側空白）。 */
+
+/* ---------- 一、場景佔滿視區 ---------- */
+.panel.arc-panel{padding:0;background:#1d120e}
+.panel.arc-panel .panel-in{height:100%;max-height:none;padding:0;background:none;border:0;outline:0;box-shadow:none;border-radius:0}
+.panel.arc-panel .panel-h{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0;border:0}
+.panel.arc-panel .panel-b{position:relative;height:100%;padding:0;overflow:hidden}
+.panel.arc-panel .panel-b::before{content:"";position:absolute;inset:-30px;background:url(../assets/img/library.jpg) center/cover;filter:blur(18px) brightness(.45) saturate(.8)}
+.panel.arc-panel .panel-b:has(.arc.mr)::before{background-image:url(../assets/img/maproom.svg)}
+.panel.arc-panel .arc{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.panel.arc-panel .arc-stage{flex:none;width:min(100vw,calc((100dvh - 60px) * 16 / 9));max-width:none;aspect-ratio:16/9;margin:0;border:0;box-shadow:0 0 40px #0009}
+.panel.arc-panel .arc-bar{width:min(100vw,calc((100dvh - 60px) * 16 / 9));max-width:none;min-height:60px;margin:0;padding:6px 12px;background:#2b1916e6;box-sizing:border-box}
+.panel.arc-panel .arc-bar .arc-hint{color:#f2e4c6}
+@media (max-width:760px){
+  .panel.arc-panel .arc{justify-content:flex-start}
+  .panel.arc-panel .arc-stage{width:100vw}
+  .panel.arc-panel .arc-bar{width:100%}
+}
+
+/* 場景裡的角色台詞：小頭像是對話框裡的一個項目，不會跑出框外 */
+.arc-say .por.por-art{position:relative;left:auto !important;top:auto;bottom:auto;transform:none;flex:none}
+.arc-say.has-por{padding-left:16px}
+
+/* ---------- 二、A01 檔案櫃近景 ---------- */
+.arc-ov.scene.cabinet{display:block;background:linear-gradient(#1c0f0bb8,#1c0f0b7a),url(../assets/img/library.jpg) 4% 82%/320% auto no-repeat,#5c361f}
+.cab-scene{display:grid;grid-template-columns:minmax(250px,43%) 1fr;gap:3%;height:100%;min-height:0}
+.cab-unit{display:flex;flex-direction:column;min-height:0;filter:drop-shadow(8px 12px 10px #0007)}
+.cab-crown{position:relative;flex:none;height:34px;margin:0 -6px;background:linear-gradient(#9a6440,#6b3f24);border:3px solid #3b2416;border-radius:10px 10px 2px 2px}
+.cab-crown .brass-plate{top:50%;transform:translate(-50%,-50%)}
+.arc-ov .cab-big{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px;padding:10px 12px;align-self:stretch;background:linear-gradient(90deg,#4e2d19,#7a4a2c 9%,#7d4c2d 91%,#4e2d19);border:3px solid #3b2416;border-top:0;box-shadow:none;overflow:hidden}
+.cab-base{flex:none;height:16px;margin:0 8px;background:linear-gradient(#4e2d19,#2c1917);border-radius:0 0 5px 5px}
+.drw-row{flex:1 1 0;min-height:42px;display:flex;flex-direction:column}
+.drw-row.is-open{flex:3.4 1 0}
+.arc-ov .drw{flex:1 1 auto;min-height:40px;padding:0 16px;transform:none;border-radius:3px;background:linear-gradient(#9a6440,#73452a);box-shadow:inset 0 2px 0 #c08a5c66,inset 0 -3px 0 #3b241680}
+.arc-ov .drw.out{flex:none;height:44px;transform:translateY(-2px) scale(1.02);box-shadow:inset 0 2px 0 #c08a5c66,0 6px 8px #0006;z-index:1}
+.drw-row.is-open .drw-in{flex:1;min-height:0;display:flex;align-items:flex-end;gap:10px;margin:0 8px;padding:12px 14px 0;background:linear-gradient(#1f110c,#3b2416 70%,#4e2d19);border:3px solid #2c1917;border-top:0;border-radius:0 0 4px 4px;overflow:hidden}
+.drw-row.is-open .drw-in .icard{flex:1 1 0;max-width:230px;width:auto;height:92%;min-height:0;border-radius:5px 5px 0 0;box-shadow:0 -2px 0 #fff8 inset,0 -4px 10px #0006;animation:cardrise .32s cubic-bezier(.2,.8,.3,1.1) backwards}
+.drw-row.is-open .drw-in .icard:hover,.drw-row.is-open .drw-in .icard:focus-visible{transform:translateY(-10px)}
+.drw-row.is-open .drw-in .icard:nth-child(2){animation-delay:.06s}
+/* 正在查閱台上讀的那張：抽屜裡只剩淡淡的位置 */
+.drw-row.is-open .drw-in .icard.lifted{opacity:.35;transform:translateY(-30%);box-shadow:none}
+@keyframes cardrise{from{transform:translateY(70%)}}
+/* 查閱台：索引卡攤在台面上讀 */
+.cab-desk{display:flex;align-items:center;min-height:0}
+.desk-top{position:relative;width:100%;height:84%;display:flex;align-items:center;justify-content:center;border-radius:8px;background:radial-gradient(ellipse 60% 55% at 45% 35%,#ffe2a64d,#0000 70%),repeating-linear-gradient(178deg,#8a5634 0 7px,#83502f 7px 15px,#905b38 15px 24px,#7d4c2c 24px 30px);border:3px solid #4e2d19;box-shadow:inset 0 0 0 4px #a8754a55,10px 14px 0 #0005}
+.desk-ref{position:absolute;left:5%;top:7%;width:min(150px,26%);aspect-ratio:3/2;display:flex;align-items:center;justify-content:center;background:#f6e9c9;border:4px double #a6824e;transform:rotate(-7deg);box-shadow:3px 5px 0 #0004;pointer-events:none}
+.desk-ref b{font:900 clamp(12px,1.5vw,20px) "ThenKhung","Noto Serif TC",serif;color:var(--wine,#7a2d2b);letter-spacing:.12em}
+.cab-desk .icard-big{position:relative;left:auto;top:auto;transform:rotate(-1deg);width:min(440px,84%);max-height:92%;overflow:auto;z-index:2;box-shadow:0 2px 0 #c9b48a,0 16px 26px -6px #2a140cb0}
+.cab-desk .icard-big.pull{animation:laydown .28s cubic-bezier(.2,.8,.3,1.1)}
+.cab-desk .icard-big.fly{animation:sendoff .26s ease-in forwards}
+@keyframes laydown{from{transform:translate(-40%,-20%) scale(.55) rotate(-8deg);opacity:.3}}
+@keyframes sendoff{to{transform:translate(-30%,50%) scale(.3) rotate(6deg);opacity:0}}
+@media (max-width:760px){
+  .arc-ov.scene.cabinet{background:linear-gradient(#1c0f0bc4,#1c0f0b99),url(../assets/img/library.jpg) 4% 82%/auto 160% no-repeat,#5c361f}
+  .cab-scene{grid-template-columns:1fr;grid-template-rows:auto auto;height:auto;gap:14px}
+  .arc-ov .cab-big{gap:6px}
+  .arc-ov .cab-big{flex:none;overflow:visible}
+  .drw-row,.drw-row.is-open{flex:none;min-height:0}
+  .arc-ov .drw{min-height:48px;height:48px}
+  .drw-row.is-open .drw-in{height:132px;flex:none}
+  .cab-desk{min-height:300px}
+  .desk-top{height:auto;min-height:300px;padding:56px 10px 16px}
+  .desk-ref{width:110px;left:4%;top:4%}
+  .cab-desk .icard-big{position:relative;width:100%;transform:none}
+}
+@media (prefers-reduced-motion:reduce){.drw-row.is-open .drw-in .icard,.cab-desk .icard-big.pull,.cab-desk .icard-big.fly{animation:none !important}}
+
+/* ---------- 三、A01 閱讀桌：文件攤在同一張查閱台上，筆記本在桌角 ---------- */
+.arc-ov.scene.desk{position:absolute;align-items:center;justify-content:center}
+.arc-ov.scene.desk .doc-tabs{align-self:center;gap:4px}
+.arc-ov.scene.desk .dtab{border-radius:6px 6px 0 0;border:1px solid #a6824e;border-bottom:0;background:#d9c094;box-shadow:0 -2px 4px #0003 inset}
+.arc-ov.scene.desk .dtab.on{background:#fbf2dc;box-shadow:none}
+.arc-ov.scene.desk .paper{margin-top:-10px}
+.desk-nb{position:absolute;right:3%;bottom:5%;width:min(150px,15%);aspect-ratio:3/4;padding:0;border:0;border-radius:3px 8px 8px 3px;background:linear-gradient(90deg,#4b1f14 0 12%,#7a2d2b 12%);box-shadow:inset 3px 0 0 #0004,6px 8px 0 #0005;transform:rotate(6deg);cursor:pointer;transition:transform .2s,filter .2s}
+.desk-nb span{position:absolute;left:22%;right:10%;top:22%;padding:6px 4px;background:#f6e9c9;color:#4e2618;font:700 clamp(11px,1.1vw,15px) var(--kai,serif);text-align:center;letter-spacing:.08em}
+.desk-nb:disabled{filter:saturate(.4) brightness(.7);cursor:default}
+.desk-nb.ready{animation:nbcall 1.6s ease-in-out 2}
+.desk-nb.ready:hover,.desk-nb.ready:focus-visible{transform:rotate(2deg) translateY(-6px);outline:3px solid #f0c674;outline-offset:3px}
+@keyframes nbcall{50%{transform:rotate(2deg) translateY(-8px);box-shadow:inset 3px 0 0 #0004,6px 14px 10px #0006,0 0 0 4px #f0c67499}}
+
+/* ---------- 四、A01 筆記本年表：攤開在查閱台上 ---------- */
+.arc-ov.scene.note{background:radial-gradient(ellipse 60% 55% at 50% 30%,#ffe2a640,#0000 70%),repeating-linear-gradient(176deg,#8a5634 0 7px,#83502f 7px 15px,#905b38 15px 24px,#7d4c2c 24px 30px)}
+.arc-ov.scene.note .nb{box-shadow:0 0 0 8px #6d3a26,0 0 0 10px #4e2618,14px 18px 0 10px #0004;grid-template-rows:auto 1fr}
+.nb-steps{grid-column:1/-1;display:flex;gap:6px;margin:0;padding:8px 14px 6px;list-style:none;border-bottom:1px dashed #c9ad72;background:#efe0bd}
+.nb-steps li{padding:3px 12px;border-radius:999px;font:700 13px var(--kai,serif);color:#6a5134;background:#0000;border:1px solid #c9ad72}
+.nb-steps li.ok{color:#3f6b4a;border-color:#7fa88a}
+.nb-steps li.ok::after{content:" ✓"}
+.nb-steps li.now{color:#fff8e6;background:#7a2d2b;border-color:#7a2d2b;box-shadow:0 2px 0 #4b1f14}
+/* 三種紙條看得出不同：事件＝白紙條（紅邊）；來源＝綠色檔案籤；關係＝黃色長膠帶 */
+.nb .slip{background:#fffaf0;border:1px solid #c9ad72;border-left:5px solid #b04a3a}
+.nb .srcc{background:#e3eee0;border:1px solid #6f9a7a;border-radius:2px 12px 12px 2px;padding-left:24px}
+.nb .srcc::before{content:"";position:absolute;left:8px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#f6ead0;box-shadow:inset 0 0 0 2px #6f9a7a}
+.nb .srcc.set{display:block;width:100%}
+.nb .strip{background:#f7e6a8}
+.nb .strip.set{background:#f7e6a8}
+.nb .ph-ev::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:#fffaf0;border-left:4px solid #b04a3a;box-shadow:0 0 0 1px #c9ad72}
+.nb .ph-src::before{content:"";display:inline-block;width:12px;height:10px;margin-right:6px;background:#e3eee0;border-radius:2px 6px 6px 2px;box-shadow:0 0 0 1px #6f9a7a}
+.nb .ph-rel::before{content:"";display:inline-block;width:14px;height:8px;margin-right:6px;background:#f7e6a8;box-shadow:0 0 0 1px #c9ad72}
+/* 目前這一步：對應的紙條堆與格子亮起，其他步驟稍微淡一點（仍然可以操作） */
+.nb .pile,.nb .pile-h,.nb .slot-y,.nb .slot-s,.nb .rel-row{transition:opacity .2s,box-shadow .2s}
+.nb.stg-year .pile-src,.nb.stg-year .ph-src,.nb.stg-year .pile-rel,.nb.stg-year .ph-rel,.nb.stg-year .rel-row,
+.nb.stg-src .pile-ev,.nb.stg-src .ph-ev,.nb.stg-src .pile-rel,.nb.stg-src .ph-rel,.nb.stg-src .rel-row,
+.nb.stg-rel .pile-ev,.nb.stg-rel .ph-ev,.nb.stg-rel .pile-src,.nb.stg-rel .ph-src{opacity:.5}
+.nb.stg-year .slot-y:not(:has(.slip)),.nb.stg-src .slot-s:not(.ok),.nb.stg-rel .rel-slot:not(.ok){border-color:#b04a3a;background:#fff4dc;box-shadow:0 0 0 3px #f0c67466}
+.nb.stg-year .pile-ev,.nb.stg-src .pile-src,.nb.stg-rel .pile-rel{padding:6px;margin:0 -6px 14px;border-radius:4px;background:#fff4dc;box-shadow:0 0 0 2px #f0c674}
+.nb.stg-done .nb-steps li{color:#3f6b4a}
+@media (max-width:760px){
+  .desk-nb{position:relative;right:auto;bottom:auto;align-self:flex-end;width:96px;margin:10px 8px 0}
+  .nb-steps{flex-wrap:wrap;padding:8px 10px}
+  .nb-steps li{font-size:12px;padding:3px 9px}
+}
+
+/* 場景裡的角色台詞放在底列按鈕之間（桌機）或底列上方（手機），不蓋住「提示」「先離開」 */
+@media (min-width:761px){.panel.arc-panel .arc .arc-bar{position:relative}}
+.panel.arc-panel .arc .arc-bar .bar-say{inset:4px 120px 4px 280px;min-height:0;padding:6px 16px;font-size:clamp(14px,1.2vw,17px);line-height:1.4}
+.panel.arc-panel .arc .arc-bar .bar-say.has-por{padding-left:16px}
+.panel.arc-panel .arc .arc-bar .bar-say .por.por-art{width:42px;height:42px}
+@media (max-width:760px){
+  .panel.arc-panel .arc .arc-bar .bar-say{inset:auto 0 calc(100% + 2px) 0;padding:10px 12px}
+}
+
+/* ---------- 五、A02 地圖櫃近景：和 A01 同一套檔案櫃＋桌面；封套從抽屜升起，攤在地圖桌上讀 ---------- */
+.arc-ov.scene.cabinet.mr-cabov{display:block;background:linear-gradient(#1c0f0bb0,#1c0f0b70),url(../assets/img/maproom.svg) 6% 80%/300% auto no-repeat,#5c361f}
+.mr-cab-scene .drw-row.is-open .drw-in .env{flex:1 1 0;max-width:220px;width:auto;height:92%;min-height:0;border-radius:3px 3px 0 0;animation:cardrise .32s cubic-bezier(.2,.8,.3,1.1) backwards}
+.mr-cab-scene .drw-row.is-open .drw-in .env:nth-child(2){animation-delay:.06s}
+.mr-cab-scene .drw-row.is-open .drw-in .env:nth-child(3){animation-delay:.12s}
+.mr-cab-scene .drw-row.is-open .drw-in .env:hover,.mr-cab-scene .drw-row.is-open .drw-in .env:focus-visible{transform:translateY(-10px)}
+.mr-cab-scene .drw-row.is-open .drw-in .env.lifted{opacity:.35;transform:translateY(-30%)}
+.mr-cab-scene .drw-in .mr-empty{color:#f2e4c6;align-self:center}
+.mr-envdesk .env-big{position:relative;left:auto;top:auto;transform:rotate(-1deg);width:min(500px,88%);max-height:94%;overflow:auto;z-index:2}
+.mr-envdesk .env-big.pull{animation:laydown .28s cubic-bezier(.2,.8,.3,1.1)}
+.mr-envdesk .env-paper{box-shadow:0 2px 0 #c9a066,0 18px 28px -6px #2a140cb0}
+.mr-loupe{position:absolute;right:6%;bottom:8%;width:min(90px,12%);aspect-ratio:1;border-radius:50%;border:8px solid #b8893f;background:radial-gradient(circle at 35% 30%,#ffffff66,#ffffff10 60%);box-shadow:3px 5px 0 #0004;pointer-events:none}
+.mr-loupe::after{content:"";position:absolute;right:-46%;bottom:-46%;width:60%;height:14%;background:#4e2d19;border-radius:4px;transform:rotate(45deg);transform-origin:left center}
+@media (max-width:760px){
+  .arc-ov.scene.cabinet.mr-cabov{background:linear-gradient(#1c0f0bc4,#1c0f0b99),url(../assets/img/maproom.svg) 6% 80%/auto 160% no-repeat,#5c361f}
+  .mr-envdesk .env-big{position:relative;width:100%;transform:none;z-index:2}
+  .mr-loupe{width:56px;border-width:6px}
+}
+@media (prefers-reduced-motion:reduce){.mr-cab-scene .drw-in .env,.mr-envdesk .env-big.pull{animation:none !important}}
+
+/* A02 地圖桌：地圖是主角，圖資細節收合 */
+.mr-sheet-h{position:relative}
+.mh-line{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin:0}
+.mh-sum{display:inline-flex;align-items:center;gap:8px}
+.mh-sum b{font:700 16px var(--serif,serif);color:var(--ink,#3f261e)}
+.mh-sum i.wait{font:600 12px var(--kai,serif);font-style:normal;padding:1px 7px;border:1px solid #b07a1f;color:#7a4f0c;background:#f6dea2;border-radius:2px}
+.mr-info{position:absolute;right:0;top:0;z-index:5;max-width:min(560px,70%)}
+.mr-info>summary{list-style:none;cursor:pointer;padding:2px 10px;font:600 12px var(--kai,serif);color:#4e2618;background:#efe0bd;border:1px solid #c9ad72;border-radius:3px;text-align:right;width:max-content;margin-left:auto}
+.mr-info>summary::-webkit-details-marker{display:none}
+.mr-info>summary::before{content:"▸ "}
+.mr-info[open]>summary::before{content:"▾ "}
+.mr-info[open]{padding:6px 10px 8px;background:#fbf2dcf7;border:1px solid #c9ad72;box-shadow:0 8px 18px #0004}
+.mr-info[open] .mh{margin-top:6px}
+/* 地圖室的底列：有「收進調查資料夾」鈕時，台詞框讓開 */
+@media (min-width:761px){.panel.arc-panel .mr .arc-bar:has(#mr-done:not([hidden])) .bar-say{right:360px}}
+@media (max-width:760px){
+  .mr-info{position:static;max-width:none;margin-top:4px}
+  .mr-info>summary{margin-left:0}
+}
+.mh-sum i.wait{white-space:nowrap}
+@media (max-width:760px){.mh-sum{flex-wrap:wrap;gap:2px 8px}.mh-sum b{font-size:15px}}
+
+/* ---------- 完成回饋 ---------- */
+/* A01：年表蓋章 → 筆記本闔上 → 索引卡落進資料袋 */
+/* 闔上：只用 2D 的縮小、下移、淡出（不用 3D 旋轉，避免停在半途變成傾斜的半透明紙片） */
+.nb.closing{transform-origin:center bottom;animation:nbclose .34s ease-in forwards}
+@keyframes nbclose{to{transform:translateY(18px) scale(.92);opacity:0}}
+.nb[data-state=closed],.nb[data-state=completed]{visibility:hidden}
+/* 完成章蓋在筆記本頂端空白處，不壓住年表與結論 */
+.nb:not(.mr-paper) .arc-stamp{top:4px;right:18px;bottom:auto;font-size:18px;padding:4px 12px;z-index:3}
+/* A02：圖釘＋判讀紙 → 收進調查資料夾 */
+.mr-get .get-card{gap:8px}
+.mr-get .get-pin{position:absolute;left:12px;top:-10px;width:20px;height:20px;border-radius:50% 50% 50% 0;background:radial-gradient(circle at 35% 35%,#e86a5a,#a8261c);transform:rotate(-45deg);box-shadow:2px 3px 0 #0004}
+.bag.folder{width:min(150px,22%);aspect-ratio:3/2;border-radius:3px 10px 4px 4px;background:linear-gradient(#d9a95a,#b07f36);border-color:#6b4a1c;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+.bag.folder::before{content:"";position:absolute;left:-2px;top:-12px;width:45%;height:14px;border-radius:5px 5px 0 0;background:#d9a95a;border:2px solid #6b4a1c;border-bottom:0}
+.bag.folder span{font:700 12px var(--kai,serif);color:#4e2f18;letter-spacing:.1em}
+.mr-get .get-card{animation-duration:1.2s}
+@media (prefers-reduced-motion:reduce){.nb.closing{animation:none}}
+.arc-get.soft{background:#2c191726}
