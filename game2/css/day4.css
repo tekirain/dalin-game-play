@@ -6,6 +6,7 @@
 body.in-day{overflow:hidden}
 .tag[data-for]{border-radius:0;display:block}   /* 房間物件名牌（scene.css）不受 cards.css 的 .tag 影響 */
 #modal{z-index:1250}
+@media (min-width:761px){ #modal{padding-top:72px} #modal .sheet{max-height:calc(100vh - 84px)} }   /* R3.1 階段 3：桌機頂端固定的 HUD 按鈕（z 1500）不再蓋住長文件的關閉鈕 */
 .dev{z-index:2000}
 .hud-bar .hud-title{display:flex}
 .hud-place{font:400 14px var(--serif);letter-spacing:.08em;opacity:.85}
@@ -21,6 +22,8 @@ body.talking .toolbar{opacity:0;pointer-events:none}
 .tool.cue{animation:toolcue 1.3s ease-in-out infinite;border-color:#f0c674}
 @keyframes toolcue{50%{box-shadow:0 0 0 3px #f0c674,0 0 16px #f0c674}}
 .tool.cue::after{content:"用這個";position:absolute;left:50%;top:-20px;transform:translateX(-50%);white-space:nowrap;font:400 11px var(--sans);color:#2c1917;background:#f0c674;padding:0 6px;border-radius:8px}
+/* R3.1-05：手機工具列可橫向捲動，上方會裁切 → 「用這個」改放在按鈕內上緣 */
+@media (max-width:760px){.tool.cue::after{top:2px;font-size:10.5px;line-height:15px;z-index:1}}
 
 /* 場景轉場：房間之間淡出淡入（減少動畫時直接切換） */
 .d4-fade{position:fixed;inset:0;z-index:1450;background:#1c0f0b;animation:fadein .38s ease-in both;pointer-events:none}
@@ -81,7 +84,7 @@ ul.found li{padding:4px 10px;border:1px dashed #c8ad86;border-radius:6px;color:#
 ul.found li.on{border-style:solid;border-color:var(--rose);color:#4c3028;background:#fff4e6}
 .pad{display:grid;grid-template-columns:repeat(3,48px);gap:6px;justify-content:center}
 .gauge{margin:8px 0}
-.gauge .bar{position:relative;height:24px;background:#e9dcc4;border-radius:12px;overflow:hidden;border:2px solid #c8ad86}
+.gauge .bar.bar{display:block;padding:0;margin:0;gap:0;box-shadow:none;font:inherit;color:inherit;position:relative;height:24px;background:#e9dcc4;border-radius:12px;overflow:hidden;border:2px solid #c8ad86}
 .gauge .fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,#f08a5d,#ff5a3c);transition:width calc(1.4s * var(--motion,1)) ease-out}
 .gauge .mark{position:absolute;top:-4px;bottom:-4px;left:66.667%;width:3px;background:var(--tea)}
 .gauge .mkrow{position:relative;height:16px}.gauge .mk{position:absolute;left:66.667%;transform:translateX(-50%);font-size:12px;color:var(--tea);white-space:nowrap}
@@ -89,7 +92,7 @@ ul.found li.on{border-style:solid;border-color:var(--rose);color:#4c3028;backgro
 .gauge.pass .num b{color:var(--rose)}
 .choice{display:grid;gap:8px}.choice button{text-align:left}
 .choice button.sel{border-color:var(--rose);background:#fdeee6;box-shadow:0 0 0 3px #ad454c44}
-.reveal{opacity:0;transition:opacity calc(.8s * var(--motion,1)) ease}.reveal.on{opacity:1}
+#rv .reveal{opacity:0;transition:opacity calc(.8s * var(--motion,1)) ease}#rv .reveal.on{opacity:1}   /* 限定 #rv：原本的全域 .reveal 會把事務所「顯示可調查的物件」(.room.reveal) 整個變透明（2026-12-09） */
 .film-row{display:flex;gap:12px;flex-wrap:wrap}
 .film-env{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1 1 140px;padding:12px!important}
 .film-env.got{opacity:.55}
@@ -118,6 +121,7 @@ table.led{border-collapse:collapse;width:100%;font-size:15px;background:#fffaf0}
 .letter-copy p{font-size:19px;letter-spacing:.06em;line-height:1.8}
 .letter-copy .late-note{color:#5d4a7a;font-style:italic}
 .letter-copy small{display:block;font-size:12px;font-style:normal;color:#8a6a58}
+.letter-copy .letter-sign{text-align:right;font-size:15px;letter-spacing:.12em;color:#6b4a33;margin-top:6px}
 .letter-wrap{display:flex;gap:16px;align-items:flex-start}
 .letter-art{flex:0 0 38%;width:38%;height:auto;filter:drop-shadow(0 4px 8px #2a140b44);transform:rotate(-2deg)}
 .letter-wrap .letter-copy{flex:1 1 auto;min-width:0}
@@ -163,6 +167,8 @@ table.led{border-collapse:collapse;width:100%;font-size:15px;background:#fffaf0}
 /* 今日目標（左上，點開筆記本；不提示下一步） */
 .d4-goal{position:fixed;left:20px;top:64px;z-index:850;max-width:min(420px,60vw);text-align:left;padding:6px 14px 7px;border:1px solid #c99a5e99;border-radius:4px;background:#2c1917d0;color:#ffe9bf;font:400 14px/1.45 var(--serif);letter-spacing:.06em;cursor:pointer;box-shadow:0 3px 10px #0006}
 .d4-goal small{display:block;font:400 11px var(--sans);letter-spacing:.2em;color:#f0c674}
+.d4-goal .goal-next{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed #c99a5e66;font:400 13px/1.5 var(--sans);color:#f6dcae}
+.d4-goal .goal-next b{margin-right:.5em;font-weight:700;color:#f0c674;letter-spacing:.1em}
 .d4-goal:hover{background:#4a2a20e6}
 body.talking .d4-goal{visibility:hidden}
 /* 問小蘭：第二、三級提示短暫標出物件／工具（不持續發亮） */
@@ -318,3 +324,64 @@ html[data-motion="reduce"] .m2 .m2-drawer{transition:none}
 .seal-i.on img{filter:none}
 .seal-i b{flex:1}
 html[data-motion="reduce"] .dr-tray,html[data-motion="reduce"] .dr-items{animation:none}
+/* ---------- R3.1 共用場景（js/scene.js）：地圖室 V2 抽屜差分、拾取物、觀察場景 ---------- */
+.mr2-open{position:absolute;z-index:3;pointer-events:none;display:block;animation:mr2-in calc(.24s * var(--motion,1)) ease-out both}
+@keyframes mr2-in{from{opacity:0;transform:translateY(-1.2%)}to{opacity:1;transform:none}}
+.m2 .mr2-drawer{transform:none!important;z-index:4}
+.m2 .mr2-drawer.open{z-index:6;box-shadow:none;filter:none}
+.m2 .mr2-drawer[disabled]{pointer-events:none;cursor:default;background:none!important;z-index:1}
+.m2 .mr2-drawer.seen::before{content:"✓";position:absolute;right:30%;top:50%;transform:translateY(-50%);font:700 clamp(9px,1cqw,14px) var(--serif);color:#7a3a22;text-shadow:0 0 3px #fbefd3}
+.m2 .mr2-drawer.open::before{display:none}
+.sc-pick{z-index:5;background:none}
+.sc-pick img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px #2a140b88);pointer-events:none}
+.sc-pick:hover img,.sc-pick:focus-visible img{filter:drop-shadow(0 0 6px #ffe3a6) drop-shadow(0 3px 3px #2a140b88)}
+.sc-observe{animation:hintflash 1.3s ease-in-out 2!important}
+html[data-motion="reduce"] .mr2-open{animation:none}
+html[data-motion="reduce"] .sc-observe{animation:none!important;box-shadow:0 0 0 3px #ffe3a6!important}
+.mr2-dr{position:absolute;inset:0;pointer-events:none;z-index:3}
+.mr2-dr>button{pointer-events:auto}
+.dr-tool{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:8px 10px;border:1px dashed #b98a55;border-radius:6px;background:#fbf0da99}
+.dr-tool img{width:72px;height:48px;object-fit:contain;filter:drop-shadow(0 2px 2px #2a140b66)}
+/* R3.1 UX02 目標面板外框（可收合）＋UX01 觀察場景 */
+.goal-wrap{position:fixed;left:20px;top:64px;z-index:850;display:flex;align-items:flex-start;gap:6px;max-width:min(480px,66vw)}
+.goal-wrap .d4-goal{position:static;max-width:none;z-index:auto}
+.d4-goal.min{padding-bottom:6px;font-size:0}
+.d4-goal.min .goal-next{display:none}
+.goal-ops{display:flex;flex-direction:column;gap:4px}
+.goal-op{min-height:32px;padding:2px 10px;border:1px solid #c99a5e99;border-radius:4px;background:#2c1917c0;color:#f6dcae;font:400 12px/1.2 var(--sans);cursor:pointer;white-space:nowrap}
+.goal-op:hover,.goal-op:focus-visible{background:#4a2a20e6;outline:2px solid #f0c67488;outline-offset:1px}
+body.talking .goal-wrap{visibility:hidden}
+@media (max-width:760px){
+  .goal-wrap{position:static;z-index:auto;max-width:none;margin:8px 12px 0}
+  .goal-wrap .d4-goal{margin:0;width:auto;flex:1}
+  .goal-ops{flex-direction:column}
+  .goal-op{min-height:44px}
+}
+/* 工作台、推理板開著時只留今日目標（收合鈕、觀察、快速移動在房間畫面才需要），避免蓋住工作台的分頁 */
+body:has(.d4-workwrap) .goal-ops{display:none}
+/* 2026-12-10 試玩修正：量尺的 .bar 與 v5.1 頂端狀態列 .bar 同名（opening.css body.at-menu .bar{display:none}、proto／taisho／cards 的 .bar），上面用 .bar.bar 提高權重隔離 */
+/* 工具工作區（調查桌、透視鏡、燈箱）開著時收起左上角今日目標：右側說明欄已有當下步驟，避免遮住燈箱上方美術 */
+body:has(.d4-work:not(.k-work)) .goal-wrap{display:none}   /* 只限第四日；第一日推理板原本就隱藏，第二、三日（.k-work）不變 */
+/* 4C／N8：描圖步驟的地類圖例 */
+.d4-legend{display:flex;flex-direction:column;gap:4px;margin:8px 0;padding:6px 8px;border:1px solid #d9bf96;border-radius:6px;background:#fff8ea;font-size:13px;line-height:1.5}
+.d4-legend span{display:flex;align-items:center;gap:6px}.d4-legend b{min-width:2.5em}
+.d4-legend .lg{flex:none;width:18px;height:14px;border:1px solid #3a2a1e}
+/* R3.1 F5：手帖「名詞」分頁與「新」小標（可選入口，不強制開啟） */
+.hud-btns #b-note{position:relative;top:0;right:0}   /* .hud-set 帶 fixed 用的 top/right，改 relative 時要歸零 */
+.hud-btns .nb-new{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#b8432f;color:#fff4dd;font-size:12px;line-height:20px;box-shadow:0 0 0 2px #fff4dd;pointer-events:none}
+.gloss{display:grid;gap:10px;margin:.4em 0}
+.gl-it{background:rgba(255,248,232,.7);border:1px solid rgba(122,84,58,.3);border-radius:8px;padding:10px 12px}
+.gl-it b{font-size:1.05em}
+.gl-it p{margin:.3em 0}
+.gl-it small{color:#7a5a44;line-height:1.5}
+.gl-new{background:#b8432f;color:#fff4dd;border-color:#b8432f}
+
+/* U2b 描圖筆：紅線群組用 transform 定位（吸附 120ms 緩動）、鍵盤焦點外框、交界亮一下 300ms */
+#desk .d4-cut{transition:transform calc(.12s * var(--motion,1)) ease-out}
+#desk .d4-cut.dragging{transition:none}
+#desk .d4-cut.pen{cursor:ew-resize;outline:none}
+#desk .d4-cut.pen:focus-visible line{stroke:#ffd23f;stroke-width:2.2}
+#desk .d4-cut.pen:focus-visible circle{stroke:#ffd23f;stroke-width:1.6}
+#desk .d4-edgeflash{pointer-events:none;opacity:0;animation:d4-flash .3s ease-out 1}
+@keyframes d4-flash{0%{opacity:.95}100%{opacity:0}}
+html[data-motion="reduce"] #desk .d4-cut{transition:none}

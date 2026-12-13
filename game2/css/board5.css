@@ -1,0 +1,145 @@
+/* 第五日最終推理板 C＋（UR-031 ①）：黑板、便條、照片、圖釘、粉筆、紅線。只用 CSS，不需新美術；樣式沿用推理板原型，範圍限定 .b5 */
+.b5{--ink:#3a2a20;--paper:#f6ecd6;--red:#a5281c;--chalk:#f2efe2;--wood:#6b4128;--kai:'Hina Mincho','Noto Serif TC',serif;--mo:1;
+  position:fixed;inset:0;z-index:800;overflow-y:auto;padding:64px 16px 18px;color:var(--ink);background:#2b1a12 radial-gradient(ellipse at 50% 0,#5a3826,#24140d 70%);
+  display:grid;grid-template-columns:minmax(0,1fr) 290px;grid-template-areas:"bar bar" "board talk" "tray tray";gap:12px;align-content:start}
+@media (prefers-reduced-motion:reduce){.b5{--mo:0}}
+body.in-day.b5-on .toolbar{display:none}
+.b5 button{font:inherit;color:inherit;cursor:pointer}
+.b5-bar{grid-area:bar;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;color:#f3e3c4}
+.b5-ttl{font:700 22px var(--kai);letter-spacing:.16em}.b5-ttl small{margin-left:12px;font-size:15px;font-weight:400;letter-spacing:.06em;opacity:.85}
+.b5-acts{display:flex;flex-wrap:wrap;gap:8px}
+.b5 .chalk-btn{min-height:44px;padding:6px 16px;border:2px solid var(--chalk);border-radius:3px;background:transparent;color:var(--chalk);font-family:var(--kai);font-size:16px;letter-spacing:.06em}
+.b5 .chalk-btn:hover{background:rgba(255,255,255,.1)}.b5 .chalk-btn[disabled]{opacity:.4;cursor:default}
+.b5 .chalk-btn.ghost{border-style:dashed}.b5 .chalk-btn.red{border-color:#f09a8a;color:#ffe0d6;background:rgba(165,40,28,.55)}
+
+.b5-board{grid-area:board;position:relative;min-width:0;padding:18px 20px 22px;border:14px solid var(--wood);border-image:linear-gradient(135deg,#8a5a34,#5a341f 40%,#7b4a2b 70%,#4e2c19) 1;
+  background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.07),transparent 55%),repeating-linear-gradient(17deg,rgba(255,255,255,.012) 0 3px,transparent 3px 7px),#2f4a3a;box-shadow:inset 0 0 60px rgba(0,0,0,.55),0 10px 30px rgba(0,0,0,.5);color:var(--chalk)}
+.b5 .pb-strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;overflow:visible}
+.b5-notes{display:grid;grid-template-columns:repeat(3,1fr) .85fr;gap:14px;margin-bottom:40px}
+.b5 .qnote{position:relative;text-align:left;padding:16px 12px 12px;min-height:150px;background:#f5e7b8;color:var(--ink);box-shadow:2px 4px 10px rgba(0,0,0,.45);transform:rotate(-1.2deg);cursor:pointer;transition:transform calc(.18s * var(--mo))}
+.b5 .qnote:nth-child(2){transform:rotate(1deg);background:#f1dfc0}.b5 .qnote:nth-child(3){transform:rotate(-.6deg);background:#e9e2c8}
+.b5 .qnote.ref{transform:rotate(1.4deg);background:#d9cfb8;border:2px dashed #8a7a5a}
+.b5 .qnote.ref.drop{outline:2px dashed rgba(242,210,122,.7);outline-offset:3px}
+.b5 .qnote:hover,.b5 .qnote.act{transform:rotate(0) translateY(-3px)}
+.b5 .qnote.act{outline:3px solid #f2d27a;outline-offset:4px;box-shadow:0 0 0 8px rgba(242,210,122,.18),3px 8px 16px rgba(0,0,0,.5)}
+.b5 .qnote.flag,.b5 .cand.flag{animation:b5-flag calc(.5s * var(--mo)) ease-in-out 3;outline:3px solid #ff8a70;outline-offset:4px}
+@keyframes b5-flag{50%{transform:translateX(-4px)}}
+.b5 .qnote small{display:block;color:#8a5a34;font-size:12px;letter-spacing:.1em}
+.b5 .qnote b{display:block;font:700 16px/1.5 var(--kai);margin:4px 0}
+.b5 .qnote .rule{display:block;font-size:13px;color:#6a4a32;border-top:1px dashed #b89a6a;padding-top:4px}
+.b5 .slot{display:block;margin-top:8px;padding:6px;border:1.5px dashed #a58a5a;font-size:13px;text-align:center;color:#8a6a40}
+.b5 .slot.filled{display:flex;align-items:center;justify-content:space-between;gap:6px;border-style:solid;border-color:var(--red);color:var(--red);background:#fff6e0;font-weight:700;animation:b5-drop calc(.4s * var(--mo)) ease-out}
+.b5 .unpin{min-height:32px;padding:2px 8px;border:1px solid #b89a6a;background:#f6ecd6;color:#6a4a32;font-size:12px;font-weight:400}
+.b5 .rl-tip{display:block;margin-top:6px;font-size:12px;color:#7a2a1a}
+.b5 .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.b5 .chip{min-height:32px;padding:2px 8px;border:1px solid #9a8a6a;background:#f6ecd6;font-size:12px}
+.b5 .tape{position:absolute;top:-9px;left:50%;width:58px;height:18px;margin-left:-29px;background:rgba(240,226,190,.75);box-shadow:0 1px 2px rgba(0,0,0,.2);transform:rotate(-3deg)}
+
+.b5-cands{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;justify-items:center}
+.b5 .cand{position:relative;width:min(100%,200px);padding:10px 10px 12px;border:0;background:#fbf6ea;color:var(--ink);box-shadow:3px 6px 14px rgba(0,0,0,.5);transform:rotate(1.5deg);transition:transform calc(.2s * var(--mo)),filter calc(.3s * var(--mo))}
+.b5 .cand:nth-child(2){transform:rotate(-1.8deg)}.b5 .cand:nth-child(3){transform:rotate(.8deg)}
+.b5 .cand:hover{transform:rotate(0) translateY(-4px)}
+.b5 .cand.aim{cursor:crosshair;animation:b5-breathe calc(2.4s * var(--mo)) ease-in-out infinite}
+@keyframes b5-breathe{50%{box-shadow:3px 6px 14px rgba(0,0,0,.5),0 0 0 4px rgba(242,210,122,.5)}}
+.b5 .cand .mini{display:block;width:100%;aspect-ratio:1}
+.b5 .cand b{display:block;font:700 30px/1 var(--kai);margin-top:6px;color:var(--red)}
+.b5 .cand small{font-size:12px;color:#7a5a40}
+.b5 .cand .pin{position:absolute;top:-8px;left:50%;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a70,#b02818 60%,#6a1208);box-shadow:0 3px 3px rgba(0,0,0,.45);z-index:2}
+.b5 .cand .hunch{position:absolute;top:8px;right:-10px;padding:2px 8px;background:#f2d27a;font-size:12px;transform:rotate(8deg);box-shadow:0 2px 4px rgba(0,0,0,.3)}
+.b5 .cand .why-out{display:block;margin-top:4px;font-size:12px;color:var(--red)}
+.b5 .cand.out{filter:grayscale(.6) brightness(.82)}
+.b5 .chalk-x,.b5 .chalk-o{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none;fill:none;stroke-linecap:round;opacity:0}
+.b5 .chalk-x path{stroke:#f4f1e4;stroke-width:7;stroke-dasharray:300;stroke-dashoffset:300;filter:drop-shadow(0 0 1px #fff)}
+.b5 .cand.x .chalk-x{opacity:.92}.b5 .cand.x .chalk-x path{stroke-dashoffset:0;transition:stroke-dashoffset calc(.35s * var(--mo)) ease-out}
+.b5 .cand.out .chalk-x path{stroke:var(--red)}
+.b5 .chalk-o ellipse{stroke:#f2d27a;stroke-width:5;stroke-dasharray:320;stroke-dashoffset:320}
+.b5 .cand.circ .chalk-o{opacity:1}.b5 .cand.circ .chalk-o ellipse{stroke-dashoffset:0;transition:stroke-dashoffset calc(.6s * var(--mo)) ease-out}
+@keyframes b5-drop{from{transform:translateY(-14px) scale(1.06);opacity:0}}
+
+.b5-pop{position:absolute;left:50%;bottom:16px;z-index:6;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:94%;padding:10px 12px;background:var(--paper);color:var(--ink);border:1px solid #c9a978;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+.b5-pop b{font-family:var(--kai);margin-right:4px}
+.b5-pop button{min-height:44px;padding:4px 14px;border:1px solid #8a5a34;border-radius:4px;background:#fff8e8}.b5-pop button.ghost{border-style:dashed}
+
+.b5 .sort{margin-top:26px}.b5 .chalk-sub{margin:0 0 8px;font:700 19px var(--kai);letter-spacing:.06em}
+.b5 .sort-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.b5 .sort-col{min-height:92px;padding:8px;border:2px dashed rgba(242,239,226,.55);border-radius:4px;cursor:pointer}
+.b5 .sort-col b{display:block;text-align:center;font-family:var(--kai);margin-bottom:4px}
+.b5 .sort-col .later{display:block;margin-top:6px;font-size:12px;opacity:.8;text-align:center}
+.b5 .slips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.b5 .slip{display:block;padding:8px 10px;border:0;background:#fbf6ea;color:var(--ink);font-size:14px;line-height:1.5;text-align:left;box-shadow:1px 3px 6px rgba(0,0,0,.4);max-width:330px}
+.b5 .slip.ok{margin-top:6px;font-size:13px;background:#f5e7b8}.b5 .slip.held{outline:3px solid #f2d27a;transform:translateY(-4px)}
+
+.b5-talk{grid-area:talk;align-self:start;position:sticky;top:0;display:flex;gap:10px;align-items:flex-end;padding:14px;background:var(--paper);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.45);border:1px solid #c9a978;min-width:0}
+.b5-talk img{width:80px;height:auto;flex:none}
+.b5-talk b{display:block;color:var(--red);letter-spacing:.2em;margin-bottom:4px}.b5-talk p{margin:0;font-size:16px;line-height:1.75}
+.b5-talk.pop{animation:b5-pop calc(.35s * var(--mo)) ease-out}@keyframes b5-pop{from{transform:translateY(6px);opacity:.4}}
+
+.b5-tray{grid-area:tray;min-width:0;padding:10px 14px 12px;background:linear-gradient(#5b3522,#4a2b1c);border-radius:6px;box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+.b5 .tray-h{margin:0 0 6px;color:#f3e3c4;letter-spacing:.15em}.b5 .tray-h small{margin-left:10px;font-size:13px;opacity:.75;letter-spacing:.04em}
+.b5 .tray-row{display:flex;gap:14px;overflow-x:auto;padding:12px 4px 6px}.b5 .tray-empty{color:#f3e3c4;opacity:.8;margin:6px}
+.b5 .ev{position:relative;flex:0 0 210px;text-align:left;padding:14px 12px 10px;border:0;background:var(--paper);box-shadow:2px 4px 10px rgba(0,0,0,.45);transition:transform calc(.18s * var(--mo));touch-action:none}
+.b5 .ev img{position:absolute;right:6px;top:6px;width:50px;opacity:.9}
+.b5 .ev b{display:block;font:700 16px var(--kai);padding-right:52px}.b5 .ev small{display:block;font-size:12px;color:#8a5a34;padding-right:52px}
+.b5 .ev ul{margin:8px 0 0;padding:0;list-style:none;font-size:13px;line-height:1.6}.b5 .ev li em{font-style:normal;font-weight:700;color:var(--red);margin-right:6px}
+.b5 .ev.soft{background:#ece2cf}.b5 .ev .quote-mark{position:absolute;right:12px;top:0;font-size:46px;color:#b89a6a}
+.b5 .ev:hover{transform:translateY(-4px) rotate(-1deg)}
+.b5 .ev.held{transform:translateY(-10px) rotate(-2deg);box-shadow:4px 12px 20px rgba(0,0,0,.55),0 0 0 3px #f2d27a}.b5 .ev.dragging{opacity:.3}
+.ghost-drag{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;width:210px;opacity:.9}
+.b5 .str{fill:none;stroke-width:2.8;stroke-linecap:round;filter:drop-shadow(0 2px 1px rgba(0,0,0,.45))}.b5 .str.out{stroke:#d23a2a}
+.b5 .str.bad{stroke:#ffb35a;stroke-dasharray:.02 .015;stroke-width:3.6}
+.b5 .str.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:b5-str calc(.7s * var(--mo)) ease-out forwards}@keyframes b5-str{to{stroke-dashoffset:0}}
+.b5 .tack{fill:#c9a24a;stroke:#5a3a1a;stroke-width:1}
+
+/* 手機直式：對話條固定在上、黑板單欄、證據托盤固定在下方橫向捲動（不需要來回捲整頁找卡片） */
+@media (max-width:760px){
+  .b5{grid-template-columns:minmax(0,1fr);grid-template-areas:"bar" "talk" "board" "tray";padding:60px 8px 0;gap:8px}
+  .b5-ttl{font-size:18px}.b5-ttl small{display:block;margin-left:0}
+  .b5-acts{width:100%}.b5-acts .chalk-btn{flex:1 1 auto;padding:4px 8px;font-size:14px}
+  .b5-talk{z-index:20;gap:8px;padding:6px 10px;align-items:center}.b5-talk img{width:40px}.b5-talk b{display:none}.b5-talk p{font-size:14px;line-height:1.5}
+  .b5-board{padding:12px 8px 16px;border-width:9px}
+  .b5-notes{grid-template-columns:1fr 1fr;gap:12px;margin-bottom:26px}.b5 .qnote{min-height:0;padding:12px 8px 8px}.b5 .qnote b{font-size:14px}.b5 .qnote .rule{font-size:12px}
+  .b5-cands{gap:8px}.b5 .cand{padding:6px 6px 8px}.b5 .cand b{font-size:22px}.b5 .cand small{display:none}
+  .b5 .sort-cols{grid-template-columns:1fr}
+  .b5-tray{position:sticky;bottom:0;z-index:15;border-radius:6px 6px 0 0;padding:6px 8px 8px}.b5 .tray-h small{display:none}.b5 .tray-row{padding-top:8px}
+  .b5 .ev{flex-basis:178px;padding:10px 8px 8px}.b5 .ev ul{font-size:12px}
+}
+/* 手機橫式（矮螢幕）：對話與黑板並排、托盤縮短 */
+@media (max-height:560px) and (min-width:600px){
+  .b5{grid-template-columns:minmax(0,1fr) 220px;padding-top:58px}.b5-talk img{width:44px}.b5-talk p{font-size:14px;line-height:1.5}
+  .b5 .qnote{min-height:0}.b5-notes{margin-bottom:26px}.b5 .cand{width:min(100%,140px)}
+  .b5-tray{position:sticky;bottom:0;z-index:15}.b5 .ev{flex-basis:180px}
+}
+/* 版面修正（12-13 實測）：黑板容器從頂列下方開始；動作列固定在上方，「提出推理」「問小蘭」隨時按得到 */
+.b5{top:var(--b5-top,60px);padding-top:0}
+.b5-bar{position:sticky;top:0;z-index:30;margin:0 -16px;padding:8px 16px;background:linear-gradient(#3a2116,#2e1a10);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.b5-talk{top:68px}
+@media (max-width:760px){
+  .b5-bar{margin:0 -8px;padding:6px 8px;gap:4px}.b5-ttl{display:none}
+  .b5-acts{flex-wrap:nowrap;gap:4px}.b5-acts .chalk-btn{min-width:0;padding:2px 4px;font-size:13px;letter-spacing:0}
+  .b5-talk{position:sticky;top:56px}
+}
+@media (max-height:560px) and (min-width:600px){.b5-talk{top:60px}}
+/* 遊戲內 game2.css 的 .ev（證據清單列）是 flex 排版：推理板卡片改回直排，避免文字被擠成直行 */
+.b5 .ev{display:block;justify-content:normal;border-radius:0;font-size:inherit}
+.b5 .ev em{padding:0;border-radius:0;font-size:inherit;background:none;white-space:normal}
+@media (max-width:760px){
+  .b5 .tray-h{margin:0;font-size:14px}.b5 .tray-row{gap:10px;padding:8px 2px 4px}
+  .b5 .ev{flex-basis:168px;padding:8px 8px 6px}.b5 .ev img{width:34px;right:4px;top:4px}.b5 .ev .quote-mark{font-size:30px;right:6px}
+  .b5 .ev b{font-size:14px;padding-right:36px}.b5 .ev small{font-size:11px;padding-right:36px}.b5 .ev ul{margin-top:4px;font-size:12px;line-height:1.45}
+  .b5 .tape{width:40px;height:12px;margin-left:-20px;top:-6px}
+  .b5 .qnote .slot.filled{padding:4px 6px}.b5 .unpin{min-height:30px;padding:0 6px}
+}
+/* UR-033 ①：托盤收合鈕（桌機也可用）；手機拿著卡時托盤自動收成一條 */
+.b5 .tray-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.b5 .tray-fold{margin-left:auto;min-height:36px;padding:2px 14px;border:1px solid #c9a673;border-radius:4px;background:#f3e3c4;color:#4a2b1c;font:inherit;font-size:14px;letter-spacing:.08em}
+.b5 .tray-held{flex:1 1 100%;order:3;color:#ffe2a2;font-size:13px;letter-spacing:.02em}
+.b5-tray.fold .tray-row{display:none}
+.b5-tray.fold .tray-h small{display:none}
+/* UR-034 ③ 手機推理板：上方只留一列動作鈕（頂列的「問小蘭」由黑板自己的取代）、提示不黏頂、托盤改成橫向小卡條；拿著卡時托盤收成一條並顯示這張卡的數值 */
+.b5 .tray-rows{display:block;margin-top:2px;color:#f3e3c4;font-size:12px;line-height:1.45}.b5 .tray-rows em{font-style:normal;color:#ffb37a;margin-right:3px}
+@media (max-width:760px){
+  body:has(.b5) #b-hint{display:none}
+  .b5-acts .chalk-btn{min-height:40px}
+  .b5-talk{position:relative;top:auto}
+  .b5 .ev{flex-basis:128px;min-height:0}.b5 .ev ul{display:none}.b5 .ev small{display:block;margin-top:2px}
+  .b5 .tray-row{padding:6px 2px 2px}
+}

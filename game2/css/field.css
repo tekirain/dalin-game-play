@@ -124,3 +124,22 @@ body:has(.ov-layer) #vn{z-index:1760 !important}   /* talk.css 以 !important �
 .fx-idx{margin:8px 0;padding:10px 12px 8px;background:#fffaf0;border:1px solid #c9a578;border-top:4px solid #8aa07a;border-radius:3px;box-shadow:0 2px 6px #2a140b33;font:400 15px/1.6 var(--kai)}
 .fx-idx b{display:block;margin-bottom:4px;color:#4c3028}
 .fx-idx dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0 0 6px}.fx-idx dt{color:#7a5544}.fx-idx dd{margin:0}
+/* R3.1 4D：沒有觀察點時隱藏「現場可以看的地方」 */
+.fx-dock[hidden]{display:none}
+/* R3.1 4E：換鏡頭淡入、深度調查步驟清單 */
+.fx-bg.fade{animation:fx-patch-in calc(.45s * var(--motion,1)) ease-out both}
+.fx-steps{margin:.2em 0 .5em;padding-left:1.4em;line-height:1.7}
+.fx-steps li{color:var(--ink-soft,#7a6450)}
+.fx-steps li.done{color:var(--ink,#3b2a1f)}
+.fx-steps li.now{color:var(--ink,#3b2a1f);font-weight:700}
+/* R3.1-05：共用平移縮放（G2Pan）——拖曳／單指平移、＋／－／全圖；控制列在圖片下方 */
+.ov-art{flex-direction:column;gap:8px}
+.pz-in{position:relative;will-change:transform}
+.ov-pic.pz-on{overflow:hidden;cursor:grab}
+.ov-pic.pz-drag{cursor:grabbing}
+.ov-art.zoom .pz-in{position:absolute;inset:0}
+.ov-art.zoom .ov-pic img{transform:none;transition:none}
+.pz-ctl{display:flex;align-items:center;gap:6px;line-height:1.2}
+.pz-ctl button{min-width:44px;min-height:40px;padding:0 10px;font:400 16px var(--serif)}
+.pz-ctl button:disabled{opacity:.45}
+.pz-tip{font:400 13px var(--kai);color:#7a5544;margin-left:4px}

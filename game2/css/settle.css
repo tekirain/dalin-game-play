@@ -89,3 +89,88 @@ body.talking .st-ctl{z-index:1400}
 .real-find ul{margin:0;padding:0;list-style:none}.real-find li{margin:4px 0;font-size:14px}.real-find li small{display:block;font:400 12px/1.5 var(--sans);color:var(--ink2)}
 .real-find .rk{display:inline-block;margin-right:6px;padding:0 6px;border-radius:3px;font:400 11.5px var(--sans);color:#fff;background:#888}
 .real-find .rk.real{background:#416963}.real-find .rk.obs{background:#8a6a2f}.real-find .rk.practice{background:#9c4337}
+
+/* ===== ART-I08 夜晚書桌結算（2026-12-13）=====
+   版面：書桌背景（NIGHT-DESK）→ 晚報（NEWS，1086×1448 原圖量測的欄位 %）＋右側便條（NOTE-REAL）、信封、紙籤按鈕。
+   報上文字全部由程式排（cqw 隨紙張縮放）；三個圓框＝三枚印記；今天的印記在報紙落定後蓋下。 */
+.st-vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 70% at 46% 48%,#0000 55%,#0b0503b0 100%)}
+.st-sum{background:none;padding:clamp(12px,3vh,36px) 16px 24px;justify-content:center}
+.st-desk{display:flex;align-items:center;justify-content:center;gap:clamp(14px,2.4vw,36px);width:100%;min-height:calc(100vh - 60px)}
+.st-sum .news.np{position:relative;flex:0 0 auto;max-width:none;width:min(calc((100vh - 70px) * .75),52vw,620px);aspect-ratio:1086/1448;padding:0;margin:0;background:none;border:0;box-shadow:none;border-radius:0;
+  container-type:inline-size;transform:rotate(-1.4deg);filter:drop-shadow(0 14px 18px #0b050399)}
+.np-paper{position:absolute;inset:0;width:100%;height:100%;display:block}
+.np-mast{position:absolute;left:26%;top:12.4%;width:48%;height:6.4%;margin:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;font:600 5.6cqw/1 var(--serif);letter-spacing:.06em;word-spacing:.12em;color:#6d2a22;text-shadow:0 1px 0 #fff3dc}
+.np-main>.np-date{margin:0 0 .5em;text-align:left;font:400 2.3cqw/1 var(--serif);letter-spacing:.2em;color:#8a5a3c}
+.np-fic{position:absolute;right:9%;bottom:5.4%;margin:0;font:400 2.2cqw/1 var(--serif);letter-spacing:.12em;color:#9a7458}
+.np-main{position:absolute;left:6.4%;top:25.6%;width:49.4%;height:65%;overflow-y:auto;scrollbar-width:thin;color:#3a2418}
+.np-main h3{margin:0 0 .5em;font:600 4.6cqw/1.3 var(--serif);letter-spacing:.06em;color:#4c1f18;border-bottom:1px solid #a9785088;padding-bottom:.35em}
+.np-body p,.np-main>p{margin:0 0 .6em;font:400 3cqw/1.75 var(--serif);text-align:justify}
+.np-main .stale{font-size:2.6cqw;color:#8c2f26;border:1px dashed #8c2f2688;padding:.3em .5em}
+.np-main .tmpnote{font-size:2.4cqw;color:#7a5a44}
+.np-pic{position:absolute;left:61.4%;top:25.6%;width:31.8%;height:20.6%;display:grid;place-items:center;overflow:hidden}
+.np-pic img{max-width:92%;max-height:92%;object-fit:contain;filter:sepia(.75) saturate(.65) contrast(.95) brightness(1.02);mix-blend-mode:multiply;opacity:.92}
+.np-seals .np-seal{position:absolute;top:55.2%;width:8.6%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%}
+.np-seal.s1{left:61.7%}.np-seal.s2{left:72.7%}.np-seal.s3{left:84.0%}
+.np-seal b{width:82%;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;border:.5cqw double #b8392f;color:#b8392f;font:700 3cqw/1 var(--serif);letter-spacing:-.05em;writing-mode:vertical-rl;
+  background:radial-gradient(circle,#b8392f14,#b8392f05 70%);transform:rotate(-8deg);opacity:.9;mix-blend-mode:multiply}
+.np-got{position:absolute;left:61.4%;top:69.4%;width:31.8%;height:15%;overflow-y:auto;scrollbar-width:none;color:#3a2418}
+.np-got h4{margin:0 0 .3em;font:600 2.8cqw/1.2 var(--serif);letter-spacing:.2em;color:#6d2a22}
+.np-got ul{list-style:none;margin:0;padding:0}
+.np-got li{display:flex;align-items:center;gap:.4em;margin:.2em 0;font:400 2.3cqw/1.35 var(--serif)}
+.np-got li img{width:5.4cqw;height:3.6cqw;object-fit:contain;flex:0 0 auto}
+.np-dot{flex:0 0 auto;width:1.2cqw;height:1.2cqw;border-radius:50%;background:#a9785a}
+.np-none{margin:0;font:400 2.3cqw/1.4 var(--serif);color:#8a6a58}
+.np-today{position:absolute;right:0;bottom:-3.2em;margin:0;font:400 2.2cqw/1 var(--serif);color:#b8392f;letter-spacing:.2em}
+.st-side{flex:0 1 auto;width:min(380px,30vw);display:flex;flex-direction:column;align-items:center;gap:14px}
+.note{position:relative;width:100%;aspect-ratio:1422/1106;transform:rotate(2.4deg);filter:drop-shadow(0 8px 10px #0b050388);container-type:inline-size;margin:0;padding:0;border:0;background:none}
+.note-paper{position:absolute;inset:0;width:100%;height:100%}
+.note-txt{position:absolute;left:10.5%;top:16.6%;width:79%;height:69%;overflow-y:auto;scrollbar-width:none;color:#22343a}
+.note-txt h4{margin:0;height:8.4cqw;font:600 5.4cqw/8.4cqw var(--kai);letter-spacing:.14em;color:#2f4d57}
+.note-txt ul{list-style:none;margin:0;padding:0}
+.note-txt li{margin:0;font:400 3.8cqw/6.6cqw var(--kai)}
+.note-txt li small{display:block;font:400 3.1cqw/6.6cqw var(--kai);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#4b5e63}
+.note-txt .small{margin:0;font:400 3.1cqw/6.6cqw var(--kai);color:#4b5e63}
+.note-txt .rk{display:inline;margin-right:.4em;padding:0;background:none;border-radius:0;font:600 3.4cqw/1 var(--kai);color:#8c2f26;border-bottom:1px solid currentColor}
+.note-txt .rk.real{color:#2f6b5e}.note-txt .rk.obs{color:#8a6a2f}.note-txt .rk.practice{color:#9c4337}.note-txt .rk.pending{color:#6d6a66}
+/* 信封：按下後信封往下讓開、信紙浮出，逐字顯影（沿用原本的逐字顯示） */
+.st-env{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.st-sum .env-btn{position:relative;padding:0;min-height:0;width:min(120px,40%);aspect-ratio:.78;border:0;cursor:pointer;color:transparent;font-size:0;background:url(../art/tools/envelope.webp) center/contain no-repeat;filter:drop-shadow(0 6px 8px #0b050388);transform:rotate(-3deg);transition:transform calc(.3s * var(--motion,1)),width calc(.4s * var(--motion,1))}
+.st-sum .env-btn::after{content:"拆開信封";position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;font:400 15px var(--serif);letter-spacing:.2em;color:#ffe9bd;text-shadow:0 1px 3px #000}
+.st-sum .env-btn:hover:not(:disabled),.st-sum .env-btn:focus-visible{transform:rotate(-1deg) translateY(-4px)}
+.st-sum .st-env.open .env-btn{width:min(120px,36%);transform:rotate(-8deg) translate(-40%,6px);opacity:.75}
+.st-sum .st-env.open .env-btn::after{content:none}
+.st-sum .letter{max-width:none;width:100%;box-sizing:border-box;margin:0;padding:14px 16px;min-height:3em;border:0;border-radius:2px;background:#f6ead0 linear-gradient(#0000 calc(1.8em - 1px),#c9b08a55 0) 0 .6em/100% 1.8em;color:#4a2318;
+  font:400 18px/1.8 var(--kai);letter-spacing:.08em;box-shadow:0 8px 14px #0b050366;transform:rotate(-1deg);animation:letter-up calc(.5s * var(--motion,1)) ease-out both}
+@keyframes letter-up{from{opacity:0;transform:translateY(16px) rotate(-3deg)}to{opacity:1;transform:rotate(-1deg)}}
+.letter-fic{margin:22px 0 0;font:400 12px var(--sans);color:#d9c4a3;opacity:.8}
+/* 紙籤按鈕（取代一排網頁按鈕） */
+.st-tags{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.st-sum .tag-btn{min-height:44px;padding:0 18px;font:400 16px var(--serif);letter-spacing:.1em;color:#4a2a20;background:#f4e4c1;border:1px solid #b88a5a;border-radius:3px;box-shadow:inset 0 0 0 3px #fbf1dc,0 3px 6px #0b050366;cursor:pointer;transform:rotate(-1deg)}
+.st-sum .tag-btn:nth-child(2n){transform:rotate(1deg)}
+.st-sum .tag-btn.primary{background:#8c2f26;color:#fff1d8;border-color:#5a1a14;box-shadow:inset 0 0 0 3px #a8473c,0 3px 6px #0b050388}
+.st-sum .tag-btn:hover:not(:disabled){filter:brightness(1.06);translate:0 -2px}
+/* 出現：晚報從右上滑到桌上落定 → 便條夾上 → 信封 → 今天的印記蓋下；只在第一次進入時播 */
+.st-sum.anim .np{animation:np-in calc(.9s * var(--motion,1)) cubic-bezier(.2,.8,.25,1) both}
+.st-sum.anim .note{animation:note-in calc(.6s * var(--motion,1)) cubic-bezier(.2,.8,.3,1) calc(.75s * var(--motion,1)) both}
+.st-sum.anim .st-env,.st-sum.anim .st-tags{animation:fade-up calc(.5s * var(--motion,1)) ease-out calc(1.05s * var(--motion,1)) both}
+.st-sum.anim .np-seal.today b{animation:seal-hit calc(.5s * var(--motion,1)) cubic-bezier(.5,0,.7,1.4) calc(1.4s * var(--motion,1)) both}
+@keyframes np-in{from{opacity:0;transform:translate(18vw,-14vh) rotate(9deg) scale(1.06)}to{opacity:1;transform:rotate(-1.4deg)}}
+@keyframes note-in{from{opacity:0;transform:translate(40px,-20px) rotate(10deg)}to{opacity:1;transform:rotate(2.4deg)}}
+@keyframes fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes seal-hit{0%{opacity:0;transform:scale(1.9) rotate(-20deg)}70%{opacity:1;transform:scale(.94) rotate(-8deg)}100%{opacity:.9;transform:rotate(-8deg)}}
+/* 下一日：桌燈熄滅——夜色先蓋住，再在下一章（章名卡）上方淡出 */
+.st-nightfx{position:fixed;inset:0;z-index:5000;pointer-events:none;background:#070302;animation:st-night 1.4s ease-in-out both}
+@keyframes st-night{0%{opacity:0}30%{opacity:1}100%{opacity:0}}
+html[data-motion="reduce"] .st-sum *{animation:none!important}
+@media (max-width:760px){
+  .st-sum{padding:60px 10px 24px}
+  .st-desk{flex-direction:column;min-height:0;gap:18px}
+  .st-sum .news.np{width:min(96vw,520px);transform:rotate(-.8deg)}
+  .np-body p,.np-main>p{font-size:max(3cqw,12.5px)}
+  .np-main h3{font-size:max(4.6cqw,16px)}
+  .np-got li,.np-none{font-size:max(2.3cqw,11px)}
+  .st-side{width:min(92vw,440px)}
+  .note-txt li{font-size:max(3.8cqw,12px)}
+}
+
+.st-env.open .letter-fic{margin-top:0}

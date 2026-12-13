@@ -103,3 +103,15 @@ html[data-motion="reduce"] *{animation:none !important;transition:none !importan
 .front-menu .sub{border-radius:9px}
 .op-paper .paper-kicker{font-family:var(--kai);line-height:normal}
 .op-modal .op-x{padding:1px 6px;min-height:0}
+/* R3.1 UX04 黃昏手帖 */
+.nb-people{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.nb-card{padding:8px 10px;border:1px solid #c8ad86;border-radius:6px;background:#fff8ea}
+.nb-card small{display:block;color:#8a6a4a;font-size:12px}
+.nb-card p{margin:4px 0 0;font-size:14px}
+.nb-obs{display:block;color:#6d5440;font-size:12px}
+.nb-mark{min-width:32px;min-height:32px;margin-right:4px;border:1px solid #c8ad86;border-radius:50%;background:#fff8ea;color:#c8ad86;cursor:pointer;line-height:1}
+.nb-mark.on{color:#b8862b;background:#ffecc2;border-color:#b8862b}
+.nb-note{display:block;margin-top:12px}
+.nb-note span{display:block;font-size:13px;color:#6d5440;margin-bottom:4px}
+.nb-note textarea{width:100%;box-sizing:border-box;font:400 15px/1.5 var(--sans);padding:6px 8px;border:1px solid #c8ad86;border-radius:4px;background:#fffdf6;resize:vertical}
+/* UR-032 曾把對話框固定為至少三行；UR-033 改成立繪只錨定在一行高的對話框上緣（vn.js place），短句不再佔畫面 */

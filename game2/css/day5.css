@@ -1,0 +1,66 @@
+/* 第五日（UR-029）：製圖工作區（由 proto/map 移植，限定在 .d5-map 內，不污染其他畫面） */
+.d5-map{--kai:'Hina Mincho','Noto Serif TC',serif;--ink:#3a2a20;--paper:#f6ecd6;--red:#a5281c;position:fixed;inset:0;z-index:800;overflow:auto;padding:60px 0 104px;box-sizing:border-box;color:var(--ink);background:#2b1a12 radial-gradient(ellipse at 40% 10%,#6a4430,#24140d 75%)}
+.d5-top{box-sizing:border-box;width:100%;max-width:none;margin:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(#4a2b1c,#3a2116);border-bottom:2px solid #8a5a34;color:#f3e3c4}
+.d5-top b{font:700 20px var(--kai);letter-spacing:.2em}.d5-top small{font-size:13px;opacity:.8;flex:1 1 300px}
+.d5-back{min-height:44px;padding:6px 14px;border:1px solid #d9b98a;border-radius:4px;background:transparent;color:#f3e3c4;cursor:pointer}
+.d5-stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;padding:12px 16px;max-width:1600px;margin:0 auto;align-items:start}
+.d5-desk{min-width:0}
+.d5-paper{padding:12px;background:linear-gradient(135deg,#7b4a2b,#5a341f);border-radius:4px;box-shadow:0 12px 30px rgba(0,0,0,.55)}
+#d5-cv{display:block;width:100%;height:auto;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:crosshair}
+.d5-tip{margin:0 2px 8px;color:#e9d6b6;font-size:14px}
+.d5-warn{margin:0 16px 12px;padding:10px 14px;background:#fbe3d6;border:1px solid var(--red);border-radius:4px;color:#6a1a10}
+.d5-side{max-height:calc(100vh - 230px);overflow:auto;position:sticky;top:8px;padding:10px 14px 14px;background:var(--paper);border-radius:6px;border:1px solid #c9a978;box-shadow:0 8px 22px rgba(0,0,0,.45)}
+.d5-side section{padding:8px 0 10px;border-bottom:1px dashed #c9a978}
+.d5-side h3{margin:0 0 6px;font:700 16px var(--kai);letter-spacing:.06em}.d5-side h3 i{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:6px;border-radius:50%;background:var(--red);color:#fff;font-style:normal;font-size:13px}
+.d5-side input:not([type]){width:100%;min-height:44px;padding:6px 10px;border:1px solid #b89a6a;border-radius:3px;background:#fffaf0;font:inherit;font-size:16px;box-sizing:border-box}
+.d5-side .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.d5-side .chip{min-height:40px;padding:4px 10px;border:1px solid #b89a6a;border-radius:20px;background:#fffaf0;color:var(--ink);cursor:pointer;font:inherit;font-size:14px}
+.d5-side .chip.on{background:var(--red);border-color:var(--red);color:#fff6e8}
+.d5-side .chip.sw-ink{font-family:var(--kai)}.d5-side .chip.sw-pencil{border-style:dashed}.d5-side .chip.sw-blue{background:#1f4a72;color:#eef4fb;border-color:#1f4a72}.d5-side .chip.sw-blue.on{outline:3px solid #f2d27a}
+.d5-side .layers{display:grid;gap:6px}
+.d5-side .lay{display:grid;grid-template-columns:24px 1fr;align-items:start;gap:2px 6px;padding:6px 8px;border:1px solid #d9c39a;border-radius:4px;background:#fffaf0;cursor:pointer;min-height:44px}
+.d5-side .lay input{width:20px;height:20px;margin:2px 0 0;grid-row:span 2;accent-color:var(--red)}.d5-side .lay b{font-size:15px}.d5-side .lay small{font-size:12px;color:#7a5a40;line-height:1.4}
+.d5-side .lay.on{border-color:var(--red);background:#fff1e6}.d5-side .lay.na{opacity:.6;cursor:not-allowed}
+.d5-side .small{font-size:14px;margin:4px 0 0;color:#5a4636}
+.d5-side .acts{display:grid;gap:8px;margin-top:12px}
+.d5-side .acts button{min-height:46px;border:1px solid #8a5a34;border-radius:4px;background:#fffaf0;color:var(--ink);cursor:pointer;font:inherit}
+.d5-side .acts .primary{background:var(--red);border-color:var(--red);color:#fff6e8;font-weight:700;letter-spacing:.06em}.d5-side .acts .ghost{border-style:dashed;background:transparent}
+.d5-nb img{width:100%;box-shadow:0 3px 10px rgba(0,0,0,.35)}
+@media (max-width:900px){
+  .d5-stage{grid-template-columns:minmax(0,1fr);padding:8px;gap:10px}
+  .d5-side{position:static;max-height:none}
+  .d5-top small{display:none}
+  .d5-desk{position:sticky;top:0;z-index:5;margin:0 -8px;padding:6px 8px;background:linear-gradient(#2b1a12 85%,rgba(43,26,18,0))}
+  .d5-tip{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.4}
+  .d5-paper{padding:4px}
+  .d5-stage.zoom .d5-desk{position:static}
+  .d5-stage.zoom .d5-paper{overflow-x:auto;-webkit-overflow-scrolling:touch}.d5-stage.zoom #d5-cv{width:880px;max-width:none}
+}
+/* 手機橫放：矮螢幕時側欄不黏住，整頁捲動 */
+@media (max-height:560px) and (min-width:761px){ .d5-side{position:static;max-height:none} .d5-stage{grid-template-columns:minmax(0,1fr) 300px} }
+/* 木箱特寫：亮起的凹槽（疊在 BOX-01 上；同 roomfx 的黃銅光） */
+#ov .pz-in{position:relative}
+.d5-sock{position:absolute;width:15.6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:.9;
+  background:radial-gradient(circle at 50% 50%,#ffe7a488 0,#f7c76a44 38%,#0000 58%,#ffd97aaa 63%,#fff0c0 67.5%,#ffd97aaa 71%,#0000 77%)}
+.d5-sock.new{animation:d5-sock calc(1.4s * var(--motion,1)) ease-out 3}
+@keyframes d5-sock{0%{opacity:0;transform:translate(-50%,-50%) scale(.85)}40%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}100%{opacity:.9;transform:translate(-50%,-50%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.d5-sock.new{animation:none}}
+/* UR-032：同一人換表情時的淡入（不位移；新舊圖完全重疊） */
+.vn .por.por-art img.por-swap{animation:por-swap calc(.28s * var(--motion,1)) ease-out both}
+@keyframes por-swap{from{opacity:0}}
+/* UR-031 ③：第五日事務所的林以安（現有透明立繪；站在書桌右端與門框之間的前景，不擋木箱、門板、製圖桌、推理板） */
+.d5-office .d5-yian{position:absolute;left:63.4%;top:41%;height:56%;aspect-ratio:2/3;pointer-events:none;z-index:2;transform-origin:50% 100%;animation:yian-in calc(.7s * var(--motion,1)) ease-out both,yian-breathe calc(4.6s * var(--motion,1)) ease-in-out 1s infinite}
+.d5-office .d5-yian img{position:absolute;inset:0;height:100%;width:auto;filter:drop-shadow(0 6px 10px rgba(40,18,10,.35)) saturate(.96)}
+.d5-office .d5-yian-sh{position:absolute;left:28%;right:28%;bottom:-1.2%;height:4%;border-radius:50%;background:radial-gradient(ellipse,rgba(40,18,10,.42),transparent 70%)}
+.d5-office .d5-yian-hot{z-index:3}
+@keyframes yian-in{from{opacity:0;transform:translateY(1.2%)}}
+@keyframes yian-breathe{50%{transform:scaleY(1.006)}}
+@media (prefers-reduced-motion:reduce){.d5-office .d5-yian{animation:none}}
+.talk-layer .por img.por-swap{animation:por-swap calc(.28s * var(--motion,1)) ease-out both}
+/* 林以安說話時（對話立繪出現），場景裡的她淡出，畫面上不會同時出現兩個人 */
+.d5-office .d5-yian{transition:opacity calc(.25s * var(--motion,1))}
+body:has(#vn[data-who=yian]:not([hidden])) .d5-office .d5-yian{opacity:0}
+.d5-office [hidden]{display:none!important}
+/* UR-033 ①：手機製圖「放大地圖」鈕（桌機不需要） */
+.d5-zoom{display:none;flex:none;margin-left:auto;min-height:36px;padding:2px 12px;border:1px solid #d9b98a;border-radius:4px;background:#f3e3c4;color:#4a2b1c;font:inherit;font-size:13px}
+@media (max-width:900px){.d5-zoom{display:inline-block}}

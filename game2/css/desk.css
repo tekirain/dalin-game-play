@@ -114,3 +114,6 @@ html[data-motion=reduce] .gd-side{transition:none}
    talk.css 以 !important 把 #vn 固定在 1300，做法同 field.css 的物件檢視。物件檢視（1700）開著時仍由 field.css 的規則處理。 */
 body:has(.gd) .talk-layer{z-index:1680}
 body:has(.gd) #vn{z-index:1690 !important}
+/* R3.1 UX07：情境工具列；本次用不到的工具收在「工具箱」，展開才顯示 */
+.gd-tools .gd-extra{display:none}
+.gd.gd-full .gd-tools .gd-extra{display:flex;opacity:.7}

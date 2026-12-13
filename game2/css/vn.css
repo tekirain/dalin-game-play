@@ -36,3 +36,17 @@
   .vn{--lh:1.7em}
   .vn::before{background-position:0 calc(22px - 11px + .35em)}
 }
+/* 3F-3 對話控制：自動、快轉已讀、對話紀錄（右上角；點按鈕不會往下一句） */
+.vn .vn-ops{position:absolute;top:0;right:5%;transform:translateY(-50%);z-index:2;display:flex;gap:6px}
+.vn .vn-op{min-height:30px;min-width:0;margin:0;padding:3px 11px;border:1px solid #c9a676;border-radius:999px;background:#fff8ea;color:#5a2f20;font:500 13px var(--sans);box-shadow:0 1px 3px #0003;cursor:pointer}
+.vn .vn-op.on{background:#8a3b2e;color:#fff3df;border-color:#8a3b2e}
+.vn .vn-op:disabled{opacity:.45;cursor:default}
+.vn .vn-op:focus-visible{outline:2px solid #b3584a;outline-offset:2px}
+.vn-log{position:fixed;z-index:1800;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 24px),640px);max-height:min(76vh,620px);display:flex;flex-direction:column;background:#fbf3e2;border:1px solid #b48a5a;border-radius:10px;box-shadow:0 10px 40px #0007;color:#3a2418}
+.vn-log[hidden]{display:none}
+.vn-log-hd{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #d9bf96;font-size:17px}
+.vn-log-x{min-width:44px;min-height:44px;margin:0;border:1px solid #c9a676;border-radius:8px;background:#fff8ea;font-size:20px;cursor:pointer}
+.vn-log ol{list-style:none;margin:0;padding:10px 16px;overflow:auto}
+.vn-log li{padding:6px 0;border-bottom:1px dashed #e1cba6;line-height:1.6}
+.vn-log li b{display:block;font-size:13px;color:#8a3b2e}
+@media (max-width:760px){ .vn .vn-ops{right:8px;gap:4px} .vn .vn-op{font-size:13px;padding:2px 9px;min-height:44px} }

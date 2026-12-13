@@ -1,0 +1,88 @@
+/* 黃昏事務所 2.0｜序章與第一日（R3.1 階段 3）：資料室、年表、圖資目錄、座標卡、第一日推理板。沿用 day4.css／kday.css 的房間與紙張樣式與色票 */
+.room .d1-comic{right:auto;left:2.4%;width:auto}
+@media (max-width:760px){ .room .d1-comic{display:none} }
+.d1-arc .arc-hot.seen{outline:1px dashed #f0c67466}
+.d1-quote{margin:.5em 0;padding:.5em .8em;border-left:3px solid #b98a55;background:#fbf0da;font-family:var(--kai,serif)}
+.d1-legend{padding:.6em .8em;border:1px solid #b98a55;border-radius:6px;background:#f6ecd5}
+.d1-idx,.d1-cards{display:flex;flex-wrap:wrap;gap:8px;margin:.6em 0}
+.d1-idx button,.d1-card{min-height:44px;padding:6px 12px;border:1px solid #b98a55;border-radius:6px;background:#fbf0da;color:#3b2414;font:400 15px var(--sans);cursor:pointer;text-align:left}
+.d1-idx button.on{background:#e1a75d}
+.d1-card small{display:block;color:#86513b;font-size:12px}
+.d1-card:hover,.d1-card:focus-visible,.d1-idx button:hover{background:#f3dcae}
+.d1-tl{display:flex;flex-direction:column;gap:6px;margin:.6em 0;padding:.6em;border-left:3px solid #ad454c;background:#fbf0da88}
+.d1-slot b{display:inline-block;width:1.6em;color:#ad454c}
+.d1-maps{display:flex;flex-direction:column;gap:6px}
+.d1-map{padding:6px 10px;border:1px solid #d6b98e;border-radius:6px;background:#fbf0da}
+.d1-map small{display:block;color:#6d5440}
+.d1-attr{width:100%;border-collapse:collapse;font-size:14px;margin:.4em 0}
+.d1-attr th,.d1-attr td{border:1px solid #d6b98e;padding:4px 6px;text-align:left}
+.d1-attr th{background:#f3dcae}
+.d1-cc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:.6em 0 .8em}
+/* ART-I07 座標卡：紙卡圖＋程式疊字（位置依原圖空白欄量測，%）；字級隨卡寬（cqw） */
+.cc-card{position:relative;margin:0;container-type:inline-size;aspect-ratio:1030/640;filter:drop-shadow(0 6px 8px #3b241433);animation:cc-in calc(.55s * var(--motion,1)) cubic-bezier(.2,.8,.3,1) both}
+.cc-card img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cc-a{transform:rotate(-2.2deg)} .cc-b{transform:rotate(1.6deg);animation-delay:calc(.12s * var(--motion,1))}
+.cc-title{position:absolute;left:12.6%;top:14.8%;width:35%;height:14%;display:flex;align-items:center;justify-content:center;gap:.5em;font:600 5.2cqw/1 "Noto Serif TC",serif;color:#5a2f20;white-space:nowrap}
+.cc-b .cc-title{left:10.7%;width:34.5%;color:#2f4b3e}
+.cc-title b{font-size:.78em;padding:.08em .4em;border-radius:.3em;background:#ad454c;color:#fff7e6}
+.cc-b .cc-title b{background:#4c7461}
+.cc-row{position:absolute;left:12.5%;width:75%;height:17%;display:flex;align-items:center;gap:.8em;padding:0 .4em}
+.cc-b .cc-row{left:12%;width:77%}
+.cc-r1{top:33.6%} .cc-r2{top:54.7%}
+.cc-row small{flex:0 0 auto;font:600 4cqw/1 "Noto Serif TC",serif;color:#8a5a3c;min-width:2.4em}
+.cc-b .cc-row small{color:#4c7461}
+.cc-row span{font:500 6cqw/1 ui-monospace,Consolas,monospace;color:#2e1a10;letter-spacing:.02em;white-space:nowrap}
+.cc-foot{position:absolute;left:13%;bottom:12%;margin:0;font:400 3.6cqw/1.2 "Noto Serif TC",serif;color:#7a5a44;font-style:italic}
+.cc-b .cc-foot{color:#4f6a5c}
+@keyframes cc-in{from{opacity:0;translate:0 18px;rotate:-4deg}to{opacity:1;translate:0 0;rotate:0deg}}
+.d1-pins .pin-hit{animation:pin-in calc(.7s * var(--motion,1)) cubic-bezier(.3,1.4,.5,1) both}
+@keyframes pin-in{from{transform:translate(46px,-28px);opacity:.3}to{transform:none;opacity:1}}
+html[data-motion="reduce"] .cc-card,html[data-motion="reduce"] .d1-pins .pin-hit{animation:none}
+.d1-pins{width:100%;max-width:360px;display:block;margin:.4em auto}
+.d1-board .d1-steps{margin:0 0 .8em;font-size:14px;line-height:1.7}
+.d1-claim{margin:0 0 10px;padding:8px 10px;border:1px solid #d6b98e;border-radius:8px;background:#fbf0da}
+.d1-claim.good{border-color:#5b8a5a;background:#eef3e2}
+.d1-claim.bad{border-color:#ad454c}
+.d1-claim p{margin:0 0 6px}
+.d1-pick{display:flex;flex-wrap:wrap;gap:6px}
+.d1-pick button{min-height:44px;padding:4px 10px;border:1px solid #b98a55;border-radius:6px;background:#fff8ea;color:#3b2414;font:400 14px var(--sans);cursor:pointer}
+.d1-pick button.on{background:#e1a75d}
+.d1-pick button:disabled{opacity:.5;cursor:not-allowed}
+@media (max-width:760px){ .d1-cc{grid-template-columns:1fr;gap:10px;max-width:420px;margin-inline:auto} }
+/* 純文字的檢視視窗（沒有圖片）：單欄，不留空白圖欄 */
+.ov-box.ov-noart{grid-template-columns:1fr;width:min(720px,100%)}
+.ov-noart .ov-art{display:none}
+.ov-art .d1-pins{max-width:100%}
+/* 第一日推理板：單欄紙張，不用第四日的雙欄格線；開啟時收起目標面板 */
+.d4-work.d1-board{display:block;overflow:auto;width:min(860px,calc(100% - 32px));padding:0 20px 18px;background:#f6ecd5;border:2px solid #b98a55;border-radius:12px;box-sizing:border-box;color:#3b2414}
+.d1-board .top{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:0 -20px 10px;padding:10px 20px;background:#f6ecd5;border-bottom:1px solid #d6b98e}
+.d1-board .top h2{margin:0;color:#5a2f20;font-size:20px}
+body:has(#d1-reason) .goal-wrap{display:none}
+@media (max-width:760px){ .d4-work.d1-board{left:12px;right:12px;width:auto;transform:none} }
+/* 第一日外勤：舊式車票（PR-11A 正面／PR-11B 背面）。文字只放在空白處：正面在天空區與右側票根，背面在主框中央（2026-12-09 試玩修正） */
+.ov-label:has(.fx-ticket){left:0;right:0;top:0;bottom:0;height:auto;display:block}
+.fx-ticket{position:absolute;inset:0;color:#5a2f20;line-height:1.25}
+.fx-ticket>*{position:absolute;display:block;text-align:center}
+.tk-route{left:8%;width:66%;top:27%;font:700 clamp(12px,1.45vw,19px) var(--serif);letter-spacing:.08em;white-space:nowrap}
+.tk-class{left:79%;width:17%;top:44%;font:400 clamp(12px,1.3vw,16px) var(--kai,serif);letter-spacing:.3em}
+.tk-title{left:8%;width:64%;top:36%;font:700 clamp(16px,2.2vw,26px) var(--serif);letter-spacing:.2em}
+.tk-sub{left:8%;width:64%;top:55%;font:400 clamp(12px,1.3vw,16px) var(--kai,serif);letter-spacing:.12em}
+/* 手繪圖檢視：圖為主體；點圖放大 */
+.sk-h{margin:0 0 8px}
+.sk-solo{max-width:min(900px,100%);margin:0 auto;cursor:zoom-in;border-radius:4px}
+.sk-solo:focus-visible{outline:2px solid #b3584a;outline-offset:3px}
+.sk-solo .kmap svg{min-height:min(60vh,560px)}
+.sk-solo.big{max-width:none;cursor:zoom-out}
+.sk-solo.big .kmap svg{min-height:78vh}
+.sk-tip{margin:6px 0 0;text-align:center;font-size:12px;color:#86513b}
+/* 舊信裡的附件（手繪圖） */
+.d1-attach{display:flex;align-items:center;gap:8px;margin:10px auto 4px;min-height:44px;padding:8px 16px;border:1px dashed #b3584a;border-radius:8px;background:#fbf0da;color:#5a2f20;font:400 15px var(--sans);cursor:pointer}
+.d1-attach span{font-size:20px;color:#b3584a}
+@media (max-width:760px){ .sk-solo .kmap svg{min-height:44vh} .sk-solo.big{overflow:auto} .sk-solo.big .kmap{width:190%} .sk-solo.big .kmap svg{min-height:70vh} }
+/* 手機：車票檢視的關閉鈕（右上 40px）不壓票根 → 票圖整體下移（2026-12-10 試玩修正） */
+@media (max-width:760px){ .ov-box:has(.fx-ticket){padding-top:60px} .tk-route{font-size:13px;letter-spacing:.04em} }
+/* 3F-2 推理板：證據卡區、整體回饋 */
+.d1-ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+.d1-evc{padding:6px 9px;border:1px solid #c9a676;border-radius:8px;background:#fff8ea;font-size:13px;line-height:1.5}
+.d1-evc b{display:block;color:#5a2f20}.d1-evc small{color:#6b4a33}.d1-evc.locked{opacity:.55}
+.d1-fb{margin:4px 0 10px;padding:6px 10px;border-left:3px solid #ad454c;background:#fbe9e2;color:#5a2f20;font-size:14px}

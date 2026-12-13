@@ -1,0 +1,30 @@
+/* 共用分層漫畫播放器（js/comic.js）；版面與動畫移植自 Dalin-Opening-Comic.html */
+.comic{position:fixed;inset:0;z-index:1900;display:grid;place-items:center;background:#221613}
+.comic-art{position:relative;width:min(100vw,calc(100dvh * 1.3773));max-height:100dvh}
+.comic-panel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:comic-slide calc(.42s * var(--motion,1)) ease-out both}
+.comic-panel.stamp{transform-origin:31% 50%;animation:comic-stamp calc(.46s * var(--motion,1)) cubic-bezier(.22,.65,.32,1) both}
+@keyframes comic-slide{from{opacity:0;transform:translateY(var(--comic-offset,9%))}to{opacity:1;transform:none}}
+@keyframes comic-stamp{0%{opacity:0;transform:translateY(-10px) scale(1.4) rotate(-9deg)}23%{opacity:1;transform:translateX(-5px) scale(.94) rotate(6deg)}41%{transform:translateX(4px) scale(1.09) rotate(-5deg)}58%{transform:translateX(-3px) scale(.99) rotate(3deg)}74%{transform:translateX(2px) scale(1.03) rotate(-2deg)}100%{opacity:1;transform:none}}
+html[data-motion="reduce"] .comic-panel{animation:none}
+@media (prefers-reduced-motion:reduce){.comic-panel{animation:none}}
+.comic-advance{position:absolute;inset:0;background:none;border:0;color:#f6ddb1;cursor:pointer}
+.comic-advance span{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;padding:.3em .8em;background:#422b24eb;border:1px solid #c19462;border-radius:8px;white-space:nowrap;font:400 16px/1.4 var(--serif,serif)}
+.comic-advance:focus-visible span{outline:2px solid #ffe5a7;outline-offset:3px}
+.comic-skip{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));z-index:2;min-width:64px;min-height:44px;padding:.3em .9em;border:1px solid #c19462;border-radius:8px;background:#2c1917d9;color:#f6ddb1;font:400 15px/1 var(--sans,sans-serif);cursor:pointer}
+.comic-skip:focus-visible{outline:2px solid #ffe5a7;outline-offset:2px}
+.comic-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* 隔離全域按鈕樣式（2026-12-09 試玩修正）：cards.css 的 button:hover 權重 (0,1,1) 會把覆蓋全畫面的「下一格」按鈕塗成不透明底色，滑鼠移入時漫畫被蓋住 */
+.comic .comic-advance,.comic .comic-advance:hover,.comic .comic-advance:active,.comic .comic-advance:focus{background:none;box-shadow:none}
+.comic .comic-skip:hover,.comic .comic-skip:focus-visible{background:#4a2a20f0;color:#ffe9bf}
+/* 隔離 v5.1 css/opening.css：它的 .comic-panel{visibility:hidden} 只靠 data-n 逐格顯示；2.0 播放器用 hidden 屬性控制，沒有 data-n → 第 2 格以後永遠看不到（2026-12-10 試玩修正） */
+.comic .comic-panel{visibility:visible;background:none}
+.comic .comic-panel[hidden]{display:none}
+/* 3F-3：看得見的字幕與進度（原本只有螢幕閱讀器字幕） */
+.comic-cap{position:absolute;left:50%;width:max-content;translate:-50% 0;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 52px);z-index:1;max-width:min(92vw,720px);margin:0;padding:.45em 1em;background:#2a1a15e6;border:1px solid #c1946288;border-radius:8px;color:#fbead0;font:400 17px/1.6 var(--serif,serif);text-align:center;pointer-events:none}
+.comic-cap:empty{display:none}
+.comic-prog{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));z-index:2;padding:.35em .8em;background:#2a1a15cc;border:1px solid #c1946288;border-radius:8px;color:#f6ddb1;font:400 14px var(--sans);pointer-events:none}
+@media (max-width:760px) and (orientation:portrait){ .comic-cap{font-size:16px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 56px)} }
+/* R3.1 待決 4：手機直式單格放大閱讀（js/comic.js fit()）；桌機與橫式 .comic-view 不產生方框 */
+.comic-view{display:contents}
+.comic.solo .comic-view{display:block;position:relative;overflow:hidden;margin-top:-40px;border:2px solid #c19462;border-radius:6px;background:#f3e6cf;box-shadow:0 6px 24px #0008}
+.comic.solo .comic-art{position:absolute;max-height:none;transition:left calc(.45s * var(--motion,1)) ease,top calc(.45s * var(--motion,1)) ease,width calc(.45s * var(--motion,1)) ease}

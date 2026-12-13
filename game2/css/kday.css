@@ -12,6 +12,7 @@
 .kmap .hit{cursor:pointer}
 .kmap .sk-t{font:500 6.2px 'Hina Mincho','Noto Serif TC',serif;fill:#4a2a1e}.kmap .sk-t.faint{fill:#8a7a66}.kmap .sk-t.red{fill:#ad454c;font-weight:700}
 .kmap .sk-x{font:700 8px sans-serif;fill:#ad454c}
+.kmap .sk-note text{font:500 4.6px 'Hina Mincho','Noto Serif TC',serif;fill:#6b4a33;opacity:.92}.kmap .sk-note .sign{font-size:5.2px;fill:#5a3a22}
 .kmap .kmark{cursor:pointer}.kmap .kmark.sel circle{stroke:#e1a75d}
 .kmap .kseg{cursor:pointer}
 .k-tabs{display:flex;gap:6px;margin-bottom:8px}
@@ -37,3 +38,17 @@
 .k-reg{margin-top:10px;padding:8px 10px;border:1px dashed #b68c5e;border-radius:4px;background:#fbf3e2}
 .k-reg label{display:block;font:400 13px var(--sans,'Noto Sans TC',sans-serif);color:#5a3a2e}
 .k-reg input[type=range]{width:100%;accent-color:#9c4337}
+/* 3F-2／N11：推理板證據卡從上方排起（不垂直置中留白）；推理時收起今日目標，不擋卡片 */
+.d4-work .board:has(> .rboard){align-items:stretch;justify-content:flex-start;overflow:auto}
+body:has(.d4-work[data-step="reason"]) .goal-wrap{display:none}
+/* 4A：逐點殘差表、偏移距離 */
+.k-res{margin:8px 0 0;font-size:13px}.k-res summary{cursor:pointer;font-weight:600;color:#5a2f20}
+.k-res table{width:100%;border-collapse:collapse;margin:6px 0}.k-res th,.k-res td{padding:3px 6px;border-bottom:1px solid #e1cba6;text-align:left}
+.k-res td:last-child,.k-res th:last-child{text-align:right;font-variant-numeric:tabular-nums}.k-res tr.ck td{background:#f6ead2}
+.kmap .kt.off{font-size:11px;fill:#ad454c;paint-order:stroke;stroke:#fbf3e2;stroke-width:3px}
+.k-off{margin:4px 0;padding-left:1.2em;font-size:14px}
+/* 4B／F8：桌機上第二、三日工作台往下讓出今日目標面板，不再蓋住地圖標題（收合時讓得少） */
+@media (min-width:761px){
+  body:has(.k-work:not([data-step="reason"])) .d4-work.k-work{top:150px}
+  body:has(.k-work:not([data-step="reason"])):has(#d4-goal.min) .d4-work.k-work{top:112px}
+}
