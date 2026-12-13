@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 140"><!-- 調查日誌內頁（由 assets/img/journal.svg 拆出；封面在 JRN-C.svg） -->
+<path d="M44 12L174 10l11 94-25 24-150-2v-17z" fill="#eed5a8" stroke="#713e2b" stroke-width="4" stroke-linejoin="round"/><path d="M12 116l149 1 22-18M15 121l143 1" fill="none" stroke="#bb895e" stroke-width="2"/>
+<path d="M41 10l134-2 9 90-24 14-149 2z" fill="#f6e8cc"/><path d="M62 30l92-1M60 44l96-1M58 58l98-1M56 72l84-1M54 86l70-1" stroke="#c9a684" stroke-width="1.6" stroke-linecap="round"/><path d="M41 10l-30 104" stroke="#c49a70" stroke-width="3"/>
+</svg>
