@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>第五日最終推理 C＋ 試玩｜黃昏事務所 2.0</title>
+<link rel="stylesheet" href="../../../fonts/fonts.css">
+<link rel="stylesheet" href="../../css/board5.css">
+<style>
+  body{margin:0;font-family:'ThenKhung','Noto Serif TC',serif;background:#24140d}
+  .trial{position:fixed;top:0;left:0;right:0;z-index:900;display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:52px;padding:6px 14px;background:#3a2116;border-bottom:2px solid #8a5a34;color:#f3e3c4;font-size:14px}
+  .trial b{letter-spacing:.15em}@media (max-width:760px){.trial>span:not(.done){display:none}.trial a,.trial button{min-height:36px;padding:2px 8px;font-size:13px}}.trial a,.trial button{min-height:40px;padding:4px 12px;border:1px solid #b48452;border-radius:4px;background:#5b3522;color:#f3e3c4;text-decoration:none;font:inherit;display:inline-flex;align-items:center;cursor:pointer}
+  .trial .done{margin-left:auto;color:#f2d27a}
+</style>
+</head>
+<body>
+<div class="trial"><b>C＋ 試玩</b><span>正式遊戲同一支程式（js/day5/board5.js）；資料由遊戲引擎計算，不寫存檔</span>
+  <a href="index.html?mode=A">比較 A</a><a href="index.html?mode=B">比較 B</a><button type="button" id="again">重來</button><span class="done" id="done"></span></div>
+<section class="b5" id="b5" aria-label="最終推理板（試玩）"></section>
+<script src="../../js/gis/gislib.js"></script>
+<script src="../../js/gis/casedata.js"></script>
+<script src="../../js/day4/logic.js"></script>
+<script src="../../js/sfx.js"></script>
+<script src="../shared/facts.js"></script>
+<script>
+  // 試玩頁：用引擎算出的標準結果組成一份「已完成前四日」的資料，交給正式推理板。不讀寫存檔。
+  window.G2Evidence = { status: () => '有效', closureStatus: () => '有效' };
+</script>
+<script src="../../js/day5/board5.js"></script>
+<script>
+  // UR-034 ①：偏差與正式遊戲同一套算法——用 6 組控制點做仿射配準後，量手繪記號到最近候選點的距離（公尺）。原本誤用手繪圖的設計雜訊（mm）
+  function offE05(id) { const C = window.CASE, G = window.GIS, sk = C.sketch.sites.find(s => s.id === id);
+    const fit = G.fitAffine(C.sketch.landmarks.map(l => ({ id: l.id, src: l.uv, dst: C.landmarks.find(x => x.id === l.id).ref })));
+    const pred = G.applyAffine(fit.params, sk.uv); return Math.min(...C.sites.map(x => G.dist(pred, x.ref))); }
+</script>
+<script>
+(function () {
+  const P = window.ProtoFacts, C = window.CASE;
+  const S = { evidence: { results: {
+      E08: { result: { detail: P.buf } },
+      E09: { result: { detail: P.walk.map(w => Object.assign({}, w, { pass: w.reachable && w.length <= C.letter.walkMax + 1e-6 })) } },
+      E05: { result: { offsets: P.ids.map(id => ({ id, offset: +offE05(id).toFixed(1) })) } } } },
+    closure: { place: P.answer, ending: 'solved', zones: Object.fromEntries(P.ids.filter(id => P.ratio(id) !== null).map(id => [id, { ratio: P.ratio(id) }])) } };
+  let B = null;
+  function start() { if (B) B.destroy(); const st = window.G2Board5.FRESH(); document.querySelector('#done').textContent = '';
+    B = window.G2Board5.mount(document.querySelector('#b5'), { facts: window.G2Board5.facts(S), st, art: '../../art/', face: '../../../assets/art/characters/', sfx: n => window.Sfx && Sfx.play(n),
+      done: r => { document.querySelector('#done').textContent = `完成（試玩不寫入 E17）：${r.card.rows[0][1]}；提出 ${r.tries} 次`; } }); window.__b5 = { st, B, S }; }
+  const fit = () => document.querySelector("#b5").style.setProperty("--b5-top", document.querySelector(".trial").offsetHeight + "px"); addEventListener("resize", fit); fit();
+  document.querySelector('#again').onclick = start; start();
+})();
+</script>
+</body>
+</html>

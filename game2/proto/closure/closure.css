@@ -1,0 +1,66 @@
+/* 結案原型：事務所夜景、漫畫分格（下方字幕）、報告書紙張、真實調查筆記、名單捲動、熄燈 → END-C */
+:root{--serif:'ThenKhung','Noto Serif TC',serif;--kai:'Hina Mincho','Noto Serif TC',serif;--ink:#3a2a20;--paper:#f6ecd6;--red:#a5281c;--motion:1}
+@media (prefers-reduced-motion:reduce){:root{--motion:0}}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:var(--serif);color:var(--ink);min-height:100vh;background:#1c110b}
+button{font:inherit;color:inherit;cursor:pointer}
+.cl-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 14px;background:rgba(40,22,14,.92);color:#f3e3c4;border-bottom:1px solid #8a5a34}
+.cl-top b{font:700 20px var(--kai);letter-spacing:.2em}.cl-top small{display:block;font-size:12px;opacity:.75}
+.cl-jump{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}.cl-jump button{min-height:36px;padding:4px 10px;border:1px solid #8a5a34;border-radius:3px;background:transparent;color:#f3e3c4;font-size:13px}
+body[data-sec=talk] [data-go=talk],body[data-sec=comicA] [data-go=comicA],body[data-sec=comicB] [data-go=comicB],body[data-sec=report] [data-go=report],body[data-sec=real] [data-go=real],body[data-sec=credits] [data-go=credits],body[data-sec=night] [data-go=night]{background:#f3e3c4;color:#4a2b1c}
+main{min-height:calc(100vh - 54px)}
+section{min-height:calc(100vh - 54px);display:grid;place-items:center;padding:16px;animation:fade calc(.5s * var(--motion)) ease}@keyframes fade{from{opacity:0}}
+/* 對話 */
+.office{background:url(../../art/scenes/OFFICE-1.webp) center/cover;position:relative;align-items:end}
+.vn{width:min(900px,96vw);display:flex;gap:14px;align-items:flex-end;padding:16px 18px;background:var(--paper);border:1px solid #c9a978;border-radius:6px;box-shadow:0 10px 24px rgba(0,0,0,.55);cursor:pointer;position:relative;margin-bottom:4vh}
+.vn img{width:110px;flex:none}.vn b{color:var(--red);letter-spacing:.2em}.vn p{margin:6px 0 0;font-size:19px;line-height:1.75}
+.vn .more{position:absolute;right:14px;bottom:8px;color:var(--red);animation:blink 1s infinite}@keyframes blink{50%{opacity:.2}}
+.stamp{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%) rotate(-8deg);padding:14px 30px;border:5px double var(--red);color:var(--red);font:700 46px var(--kai);letter-spacing:.3em;background:rgba(246,236,214,.85);animation:stamp calc(.5s * var(--motion)) cubic-bezier(.3,1.6,.5,1)}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-8deg) scale(2.2);opacity:0}}
+/* 漫畫：分格本身沒有字，字幕在下方 */
+.comic{background:#140c08;align-content:center;gap:10px}
+.c-t{margin:0;color:#e9cf9a;font:700 18px var(--kai);letter-spacing:.2em}
+.panel{margin:0;width:min(1100px,96vw);cursor:pointer}.panel img{width:100%;display:block;animation:pan calc(.8s * var(--motion)) ease}@keyframes pan{from{opacity:0;transform:translateX(16px)}}
+.panel figcaption{margin-top:12px;text-align:center;color:#f6ecd6;font:400 21px/1.7 var(--kai);letter-spacing:.06em;min-height:2em}
+.c-nav{display:flex;gap:10px;align-items:center;color:#c9b08a}.c-nav button{min-height:44px;padding:6px 20px;border:1px solid #e9cf9a;border-radius:4px;background:#5b3522;color:#f3e3c4}.c-nav .ghost{background:transparent;opacity:.75}
+/* 報告書 */
+.report{background:#2a1a10 url(../../art/settle/NIGHT-DESK.webp) center/cover;align-content:center;gap:12px}
+.paper{width:min(1180px,96vw);padding:22px 26px;background:#f4e9cf;border:1px solid #b89a6a;box-shadow:0 14px 30px rgba(0,0,0,.6);animation:pan calc(.6s * var(--motion)) ease}
+.paper header{border-bottom:2px solid #8a5a34;margin-bottom:12px}.paper header small{letter-spacing:.3em;color:#8a5a34}.paper h2{margin:2px 0;font:700 32px var(--kai);letter-spacing:.2em}.paper header p{margin:4px 0 8px;font-size:14px;color:#6a4a32}
+.r-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px}
+.r-map{margin:0}.r-map img{width:100%;border:1px solid #b89a6a;display:block}.r-map figcaption{text-align:center;font-size:13px;color:#6a4a32;margin-top:4px}
+.r-nomap{aspect-ratio:16/11;display:grid;place-content:center;gap:6px;border:2px dashed #b89a6a;color:#8a6a4a;padding:20px;text-align:center}
+.r-side h3{margin:10px 0 6px;font:700 17px var(--kai);color:#5a3a22;border-left:4px solid var(--red);padding-left:8px}
+.days{list-style:none;margin:0;padding:0}.days li{display:grid;grid-template-columns:4.2em 1fr auto;column-gap:8px;align-items:center;padding:4px 0;border-bottom:1px dotted #c9a978}
+.days b{font-size:14px;color:var(--red)}.days span{font-family:var(--kai)}.days small{grid-column:2;font-size:12px;color:#7a5a40}.days img{grid-row:1/span 2;grid-column:3;width:36px}
+.seals{display:flex;gap:12px}.seals figure{margin:0;text-align:center;font-size:12px}.seals img{width:64px}
+.col{margin:0;padding-left:1.2em;font-size:14px;line-height:1.8}.demo{display:inline-block;padding:0 6px;background:#e6d3a8;color:#7a4a20;font-size:11px;border-radius:2px;vertical-align:middle}
+.r-note{font-size:12px;color:#7a5a40}
+.r-next{min-height:46px;padding:8px 24px;border:0;border-radius:4px;background:var(--red);color:#fff6e8;font-weight:700;letter-spacing:.08em}
+/* 真實調查 */
+.real{background:#2a1a10 url(../../art/settle/NIGHT-DESK.webp) center/cover;align-content:center;gap:12px}
+.note{position:relative;width:min(760px,94vw);container-type:inline-size}.note>img{width:100%;display:block;filter:drop-shadow(0 12px 20px rgba(0,0,0,.55))}
+.n-t{position:absolute;inset:12% 11% 9% 17%;overflow:auto;font-size:max(13px,2.1cqw);line-height:1.6}.n-t h3{margin:0;font:700 max(18px,3.4cqw) var(--kai)}.n-sub{margin:.3em 0 .6em;font-size:max(12px,1.8cqw);color:#6a4a32}
+.n-t h4{margin:.5em 0 .2em;color:var(--red);font-size:max(13px,2cqw)}.n-t ul{margin:0;padding-left:1em}.n-t li{margin:.15em 0}.n-t em{font-style:normal;display:inline-block;width:3em;color:#2f6f4f;font-weight:700}.n-t li small{margin-left:.6em;color:#9a7a5a;font-size:.8em}
+/* 名單 */
+.credits{background:#120a06;color:#f3e3c4;overflow:hidden;align-content:center;gap:16px}
+.roll{width:min(720px,92vw);text-align:center;max-height:62vh;overflow:hidden;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+.roll p{margin:0 0 22px;font:400 18px/1.6 var(--kai)}.roll small{display:block;color:#c9a978;font-size:13px;letter-spacing:.2em}
+.roll.run p{animation:roll calc(14s * var(--motion)) linear both}@keyframes roll{from{transform:translateY(40vh)}to{transform:translateY(-6vh)}}
+/* 熄燈 → END-C */
+.night{position:relative;padding:0;overflow:hidden}.night .room{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.night .lamp{position:absolute;inset:0;background:radial-gradient(circle at 70% 40%,rgba(255,210,130,.35),transparent 40%)}
+.night .dark{position:absolute;inset:0;background:#05030a;opacity:0;transition:opacity calc(1.6s * var(--motion)) ease}.night .dark.on{opacity:.82}
+.endc{position:relative;width:min(1000px,94vw);opacity:0;transform:translateY(16px);transition:all calc(1.2s * var(--motion)) ease;container-type:inline-size}.endc.on{opacity:1;transform:none}
+.endc>img{width:100%;display:block;border-radius:6px;box-shadow:0 14px 34px rgba(0,0,0,.7)}
+.ec-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff6e8;text-shadow:0 2px 8px rgba(0,0,0,.85);background:linear-gradient(transparent,rgba(10,5,2,.35) 30%,rgba(10,5,2,.55));border-radius:6px;padding:4%}
+.ec-t small{letter-spacing:.4em;font-size:max(12px,1.6cqw)}.ec-t h2{margin:.1em 0;font:700 max(26px,5.4cqw) var(--kai);letter-spacing:.25em}.ec-t p{font:400 max(13px,2cqw)/1.7 var(--kai)}.ec-t b{letter-spacing:.3em;font-size:max(13px,1.8cqw)}
+.ec-t nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:2%}.ec-t nav button{min-height:44px;padding:6px 14px;border:1px solid #f3e3c4;border-radius:4px;background:rgba(40,20,10,.65);color:#fff6e8;font-size:max(13px,1.6cqw)}
+@media (max-width:760px){
+  .cl-jump{width:100%;margin:0;overflow-x:auto;flex-wrap:nowrap}.cl-jump button{flex:none}
+  .vn img{width:64px}.vn p{font-size:16px}.stamp{font-size:30px;padding:10px 18px}
+  .panel figcaption{font-size:16px}
+  .paper{padding:14px}.paper h2{font-size:24px}.r-grid{grid-template-columns:minmax(0,1fr)}
+  .note>img{display:none}.n-t{position:static;inset:auto;overflow:visible;padding:18px 16px;background:#e6eef0;border:1px solid #8aa2aa;border-radius:4px;box-shadow:0 10px 20px rgba(0,0,0,.5)}
+  .night{align-content:center}.endc{width:96vw}.endc>img{aspect-ratio:3/4;object-fit:cover}
+}
