@@ -1,6 +1,6 @@
 /* 美術原型整合（2026-11-29）：字型、主選單、四格漫畫、書桌近景與委託信、劇情對話框。素材在 assets/art/。 */
 @font-face{font-family:"ThenKhung";src:url("../fonts/proto/ThenKhung-subset.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Ming A";src:url("../fonts/proto/MingA-subset.woff2") format("woff2");font-weight:400;font-display:swap}
+/* 字型未上傳（授權未確認）：改用系統字型 */
 :root{--motion:1;--op-ink:#4c3028}
 body{font-family:"Ming A","Noto Serif TC","Songti TC","PMingLiU",serif}
 h1,h2,h3,.front-title,.panel-h h2,.op-paper h2{font-family:"ThenKhung","Noto Serif TC","Songti TC",serif;font-weight:400}

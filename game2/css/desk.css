@@ -95,8 +95,8 @@
   .gd{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto 22px;grid-template-areas:"top" "map" "tools" "foot"}
   .gd-top{flex-wrap:wrap;gap:4px 8px;padding:6px 10px}.gd-entry-art{width:28px;height:28px}.gd-entry b{font-size:16px}
   .gd-goal{order:5;flex-basis:100%;white-space:normal;font-size:13px}
-  .gd-tools{flex-direction:row;justify-content:space-around;padding:5px 3px;border-right:0;border-top:1px solid #e1a75d44}
-  .gd-tools button{width:auto;flex:1 1 0;min-height:46px}.gd-tools [data-tool=back]{margin-top:0}
+  .gd-tools{flex-direction:row;justify-content:space-around;gap:3px;padding:5px 3px;border-right:0;border-top:1px solid #e1a75d44;overflow-x:auto}
+  .gd-tools button{width:auto;flex:1 1 0;min-width:0;min-height:46px;font-size:11px}.gd-tools [data-tool=back]{margin-top:0}
   .gd-side{position:fixed;left:0;right:0;bottom:76px;z-index:1100;width:auto!important;max-height:52vh;transform:translateY(calc(100% + 100px));transition:transform .25s;border-left:0;border-top:2px solid var(--tea);box-shadow:0 -8px 24px #0007}
   .gd.panel-open .gd-side{transform:none}
   .gd-tabs{flex-direction:row!important}.gd-tabs button{writing-mode:horizontal-tb!important;flex:1 1 0;padding:6px 0!important}
