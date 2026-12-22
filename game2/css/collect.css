@@ -1,0 +1,119 @@
+/* 黃昏收藏室（js/finale/finale.js rCollect；UR-034 ⑩／UR-037 ⑤／UR-040 第五批 C 組）
+   美術：C1 COLLECT-01（房間＋空展示櫃）、C2 FRAME-01（展示畫框）。
+   兩種版面：
+   ① 寬螢幕「房間模式」（桌機、平板橫放）：整張房間圖等比縮放（container 單位 cqw），展示櫃裡三層（外勤／木箱／工具），
+      右側矮櫃上擺三枚印記，牆上掛地圖畫框。座標是 COLLECT-01（1672×941）上的百分比。
+   ② 其他「捲動模式」（手機、平板直放、矮螢幕）：房間圖當背景，櫃子改成可捲動的層架。 */
+.fn6[data-stage=collect]{background:#1d100a url(../art/finale/COLLECT-01.webp) 30% 50%/cover}
+.fn6[data-stage=collect]::before{background:linear-gradient(rgba(36,16,9,.62),rgba(24,11,7,.8))}
+.fn6[data-stage=collect] .fn-stage{display:block;padding:0}
+.collect{--wal:#5a3320;--brass:#c9a25a;position:relative;max-width:1180px;margin:0 auto;padding:4px 8px 24px;color:#f6ecd6}
+.cl-hd{display:flex;align-items:center;flex-wrap:wrap;gap:10px 18px;margin:0 4px 12px}
+.cl-ttl small{display:block;color:#e8c98c;font-size:13px;letter-spacing:.3em}.cl-ttl h2{margin:0;font:700 30px/1.2 var(--kai);letter-spacing:.18em;color:#fff3d6;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.cl-n{margin:0;color:#f3e3c4;font-size:15px}.cl-n b{font-size:22px;color:#ffd88a}
+.cl-jump{display:flex;gap:6px;margin-left:auto}
+.fn6 .collect .cl-jump button,.fn6 .collect .cl-back{min-height:44px;padding:6px 14px;border:1px solid #c9a25a99;border-radius:3px;background:linear-gradient(#4a2a18,#2f1a0f);color:#f3e3c4;font:700 15px var(--kai);letter-spacing:.1em;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.fn6 .collect .cl-jump button:is(:hover,:focus-visible){background:linear-gradient(#6b3f25,#4a2a18);color:#ffe7b0}
+.fn6 .collect .cl-back{background:linear-gradient(#f6ead0,#e2cc9c);color:#4a2b1c;border-color:#8a5a34}
+.fn6 .collect .cl-back:is(:hover,:focus-visible){background:linear-gradient(#fff6de,#ecd8aa)}
+.cl-body{display:grid;grid-template-columns:1fr;gap:14px}
+/* 展示櫃（捲動模式）：胡桃木框，內面是櫃子的木背板色 */
+.cl-cab,.cl-side{position:relative;padding:12px 14px 8px;border:12px solid var(--wal);border-image:linear-gradient(170deg,#9a6238,#5a3320 45%,#7a4a2a) 1;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 2px,transparent 2px 38px),linear-gradient(#6b3a1f,#4f2a16);box-shadow:0 14px 30px rgba(0,0,0,.6),inset 0 0 34px rgba(0,0,0,.55)}
+.cl-shelf{position:relative;margin-bottom:12px;scroll-margin-top:70px}
+.cl-shelf h3{display:inline-flex;align-items:baseline;gap:8px;margin:0 0 6px;padding:2px 12px;border-radius:2px;background:linear-gradient(#e2c27a,#a9813e);color:#3a2412;font:700 14px/1.4 var(--kai);letter-spacing:.14em;box-shadow:0 1px 2px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,240,200,.45)}
+.cl-shelf h3 small{font:400 12px var(--sans,system-ui);letter-spacing:0;color:#5a3a1a}
+/* 層板畫在每一格的底部（欄距 0，同一列的層板連成一條；折行時每一列各有層板） */
+.cl-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px 0;padding:6px 0 0}
+.fn6 .collect .cl-it,.fn6 .collect .cl-it:is(:hover,:focus,:active){display:flex;flex-direction:column;align-items:center;gap:2px;min-height:44px;margin:0;padding:4px 4px 20px;border:0;border-radius:0;box-shadow:none;color:inherit;
+  background:linear-gradient(transparent calc(100% - 14px),#8a5530 calc(100% - 14px),#5a3320 calc(100% - 3px),rgba(0,0,0,.5) 100%)}
+.cl-pic{position:relative;display:grid;place-items:end center;width:100%;height:92px;transition:transform calc(.18s * var(--motion)) ease-out}
+.cl-pic img{max-width:92%;max-height:88px;object-fit:contain;filter:drop-shadow(0 5px 5px rgba(0,0,0,.6));transition:filter calc(.18s * var(--motion))}
+.cl-nm{max-width:100%;padding:1px 6px;border-radius:2px;background:linear-gradient(#efdcae,#d9bd82);color:#3a2412;font-size:12px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.fn6 .collect .cl-it.got:is(:hover,:focus-visible) .cl-pic{transform:translateY(-4px)}
+.fn6 .collect .cl-it.got:is(:hover,:focus-visible) .cl-pic img{filter:drop-shadow(0 0 6px rgba(255,214,140,.85)) drop-shadow(0 6px 6px rgba(0,0,0,.6))}
+.cl-it:focus-visible{outline:2px solid #ffd88a;outline-offset:2px}
+/* 未取得：剪影＋深色問號名牌 */
+.cl-it.lock .cl-pic img{filter:brightness(0) opacity(.45) drop-shadow(0 0 1px rgba(255,220,160,.5))}
+.cl-it.lock .cl-nm{background:#4a2c1a;color:#e8c98c}
+/* 牆上畫框（C2 FRAME-01：中央羊皮紙，玩家地圖疊在內框裡） */
+.cl-wall{display:flex;flex-direction:column;align-items:center;gap:6px;scroll-margin-top:70px}
+.fn6 .collect .cl-frame{position:relative;display:block;width:min(100%,480px);aspect-ratio:1338/1081;margin:0;padding:0;border:0;border-radius:0;background:url(../art/finale/FRAME-01.webp) 0 0/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+.cl-frame img{position:absolute;left:13%;top:21%;width:75%;height:63%;object-fit:contain}
+.cl-frame i{position:absolute;inset:21% 12% 16% 13%;display:grid;place-items:center;color:#9a7a5a;font:400 15px var(--kai);font-style:normal;letter-spacing:.2em}
+.fn6 .collect .cl-frame.got:is(:hover,:focus-visible){filter:drop-shadow(0 0 8px rgba(255,214,140,.7)) drop-shadow(0 10px 14px rgba(0,0,0,.55));outline:none}
+.cl-cap{margin:0;padding:3px 12px;border-radius:2px;background:linear-gradient(#e2c27a,#a9813e);color:#3a2412;font:700 13px/1.5 var(--kai);letter-spacing:.06em;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.55)}
+/* 詳細卡 */
+.fn6 .m-coll .cl-card{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center;width:min(900px,94vw);padding:22px;border-radius:6px;background:radial-gradient(ellipse at 30% 20%,rgba(255,255,255,.5),transparent 60%),linear-gradient(#f8efda,#ecdcb8);border:1px solid #c9a25a;outline:6px solid rgba(90,51,32,.85);color:#3a2a20;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.fn6 .m-coll figure{position:relative;margin:0;display:grid;place-items:center;min-height:220px}
+.fn6 .m-coll figure img{max-width:100%;max-height:min(56vh,460px);object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.fn6 .m-coll figure.map{width:min(100%,calc((100vh - 120px) * 1.238));justify-self:center;aspect-ratio:1338/1081;min-height:0;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.fn6 .m-coll figure.map .cl-fr{position:absolute;inset:0;background:url(../art/finale/FRAME-01.webp) 0 0/100% 100% no-repeat}
+.fn6 .m-coll figure.map img{position:absolute;left:13%;top:21%;width:75%;height:63%;max-height:none;object-fit:contain;filter:none}
+.fn6 .m-coll figure em{position:absolute;left:15%;right:15%;top:44%;font:700 22px/1.2 var(--kai);font-style:normal;text-align:center;color:#4a2b1c}
+.fn6 .m-coll figure.sil img{filter:brightness(0) opacity(.3)}
+.fn6 .m-coll .cl-txt h3{margin:0 0 6px;font:700 24px/1.3 var(--kai);color:#5a3a22}
+.fn6 .m-coll .cl-txt p{margin:0 0 .7em;line-height:1.8}.fn6 .m-coll .from{color:#8a5a3a;font-size:14px}.fn6 .m-coll .sub{color:#7a6a5a;font-size:13px}
+.fn6 .m-coll .tag{margin-left:8px;padding:0 6px;border:1px solid #b08a5a;border-radius:3px;font-size:12px;color:#7a5a2a}
+.fn6 .m-coll .cl-card.lock .cl-txt h3{color:#7a6a5a}
+
+/* ① 房間模式：桌機、平板橫放（夠寬也夠高） */
+@media (min-width:900px) and (min-height:560px) and (min-aspect-ratio:5/4){
+  .fn6[data-stage=collect]::before{background:linear-gradient(rgba(20,9,5,.82),rgba(14,6,3,.9))}
+  .collect{max-width:none;width:100%;box-sizing:border-box;padding:0 12px 10px}
+  .cl-hd{width:min(100%,calc((100vh - 142px) * 1672 / 941));margin:0 auto 8px;padding:0 2px}
+  .cl-jump{display:none}.fn6 .collect .cl-back{margin-left:auto}
+  .cl-body{display:block;position:relative;width:min(100%,calc((100vh - 142px) * 1672 / 941));aspect-ratio:1672/941;margin:0 auto;background:url(../art/finale/COLLECT-01.webp) 0 0/100% 100% no-repeat;
+    border-radius:4px;box-shadow:0 18px 40px rgba(0,0,0,.7),0 0 0 1px rgba(201,162,90,.35);container-type:inline-size}
+  /* 展示櫃內面：x 10.2–55.9%、y 18.6–74.4% */
+  .cl-cab{position:absolute;left:10.4%;top:19.2%;width:45.4%;height:55%;padding:0;border:0;background:none;box-shadow:inset 0 0 3cqw rgba(30,12,4,.45);display:flex;flex-direction:column}
+  .cl-cab .cl-shelf{flex:1;display:flex;flex-direction:column;margin:0;min-height:0}
+  .cl-cab .cl-shelf:not(:last-child)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1cqw;background:linear-gradient(#a86b3c,#6b3f22 55%,#3e2212);box-shadow:0 .35cqw .5cqw rgba(0,0,0,.45)}
+  .cl-shelf h3{position:absolute;left:.7cqw;top:.6cqw;z-index:1;margin:0;padding:.1cqw .7cqw;font-size:max(13px,.78cqw);gap:.4cqw}
+  .cl-shelf h3 small{font-size:max(12px,.66cqw)}
+  .cl-row{flex:1;display:flex;justify-content:center;align-items:flex-end;gap:0;padding:0 .4cqw 1cqw}
+  .fn6 .collect .cl-row .cl-it,.fn6 .collect .cl-row .cl-it:is(:hover,:focus,:active){flex:0 0 10.8%;min-width:0;min-height:0;padding:0 .15cqw .3cqw;background:none;gap:.2cqw}
+  .cl-pic{height:6.6cqw}.cl-pic img{max-height:6.3cqw;max-width:96%;filter:drop-shadow(0 .4cqw .35cqw rgba(0,0,0,.55))}
+  .cl-nm{font-size:max(12px,.74cqw);padding:0 .4cqw;max-width:104%}
+  /* 房間較窄（平板橫放、1280 筆電）：已取得的名牌改成懸停才出現，避免被截成兩個字；點一下仍會開詳細卡 */
+  .fn6 .collect .cl-row .cl-it{position:relative}
+  @container (max-width:1300px){
+    .cl-cab .cl-it.got .cl-nm{position:absolute;left:50%;bottom:calc(100% + .3cqw);transform:translateX(-50%);max-width:none;font-size:12px;padding:1px 8px;opacity:0;pointer-events:none;z-index:4;transition:opacity calc(.15s * var(--motion))}
+    .fn6 .collect .cl-cab .cl-it.got:is(:hover,:focus-visible) .cl-nm{opacity:1}
+    .cl-cab .cl-row{padding-bottom:1.4cqw}
+  }
+  /* 右側矮櫃頂（y≈66.7%）：三枚印記 */
+  .cl-side{position:absolute;left:65%;width:28.5%;bottom:33.6%;height:12.5cqw;padding:0;border:0;background:none;box-shadow:none}
+  .cl-side .cl-shelf{height:100%;margin:0;display:flex;flex-direction:column}
+  .cl-side .cl-shelf h3{left:50%;top:auto;bottom:-3.4cqw;transform:translateX(-50%);white-space:nowrap}
+  .cl-side .cl-row{padding:0}
+  .fn6 .collect .cl-side .cl-row .cl-it,.fn6 .collect .cl-side .cl-row .cl-it:is(:hover,:focus,:active){flex-basis:30%}
+  .cl-side .cl-pic{height:7.4cqw}.cl-side .cl-pic img{max-height:7cqw}
+  /* 牆面（x 63.7–86.7%、y 6–62%）：畫框＋名牌 */
+  .cl-wall{position:absolute;left:64.3%;top:7.6%;width:21.8%;gap:.8cqw}
+  .fn6 .collect .cl-frame{width:100%}
+  .cl-frame i{font-size:max(12px,.9cqw)}
+  .cl-cap{font-size:max(13px,.8cqw);padding:.25cqw .9cqw;max-width:120%}
+}
+/* ② 捲動模式：手機直式 */
+@media (max-width:760px){
+  .collect{padding:0 2px 20px}
+  .cl-hd{position:sticky;top:0;z-index:3;margin:0 -2px 8px;padding:6px 8px;background:rgba(30,15,9,.95);gap:4px 10px}
+  .cl-ttl h2{font-size:20px}.cl-ttl small{display:none}.cl-n{font-size:13px}.cl-n b{font-size:17px}
+  .cl-jump{order:3;width:100%;margin:0;overflow-x:auto}.fn6 .collect .cl-jump button{flex:1 0 auto;padding:4px 8px;font-size:14px}
+  .fn6 .collect .cl-back{margin-left:auto;padding:4px 10px}
+  .cl-cab,.cl-side{padding:10px 6px 4px;border-width:8px}
+  .cl-row{grid-template-columns:repeat(3,1fr);gap:6px 0}
+  .cl-pic{height:78px}.cl-pic img{max-height:74px}
+  .cl-shelf,.cl-wall{scroll-margin-top:175px}
+  .fn6 .m-coll .cl-card{grid-template-columns:1fr;gap:10px;padding:16px;max-height:calc(100vh - 140px);overflow:auto}
+  .fn6 .m-coll figure{min-height:0}.fn6 .m-coll figure img{max-height:38vh}
+}
+/* 手機橫式／矮螢幕：兩欄（左櫃、右印記與畫框） */
+@media (max-height:520px) and (orientation:landscape){
+  .cl-ttl small{display:none}.cl-ttl h2{font-size:20px}.cl-hd{margin-bottom:6px}
+  .cl-body{grid-template-columns:minmax(0,1fr) 240px;align-items:start}.cl-cab{grid-row:span 2}
+  .cl-row{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}.cl-pic{height:62px}.cl-pic img{max-height:58px}
+  .fn6 .m-coll .cl-card{max-height:calc(100vh - 100px);overflow:auto;grid-template-columns:1fr 1fr;padding:14px}.fn6 .m-coll figure img{max-height:60vh}
+  .fn6 .m-coll figure.map{width:min(100%,calc((100vh - 150px) * 1.238))}
+}

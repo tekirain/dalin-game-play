@@ -50,3 +50,39 @@
 .vn-log li{padding:6px 0;border-bottom:1px dashed #e1cba6;line-height:1.6}
 .vn-log li b{display:block;font-size:13px;color:#8a3b2e}
 @media (max-width:760px){ .vn .vn-ops{right:8px;gap:4px} .vn .vn-op{font-size:13px;padding:2px 9px;min-height:44px} }
+
+/* UR-034 ④ 人物構圖（vn.js place()）：立繪只露出上方 --fr 的比例（膝上／半身／胸像），下緣淡出接到對話框 */
+.talk-layer .por.crop{overflow:hidden;aspect-ratio:auto;-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
+.talk-layer .por.crop img{top:0;bottom:auto;height:calc(100% / var(--fr,1))}
+/* UR-048 A（P1-4）：對話中點了場景按鈕 → 對話框閃一下並提示「先看完這段對話」 */
+.vn.vn-nudge{animation:vn-nudge calc(.5s * var(--motion,1)) ease-out}
+@keyframes vn-nudge{0%{box-shadow:0 0 0 0 #ffd78acc}35%{box-shadow:0 0 0 6px #ffd78a99;translate:0 -3px}100%{box-shadow:0 0 0 0 #ffd78a00;translate:0 0}}
+.vn .nx[data-tip]{font-size:0}
+.vn .nx[data-tip]::after{content:attr(data-tip) " ▸";font-size:13px;font-weight:700;color:#7a2a1c}
+
+/* UR-048 B 共用規則：工作畫面中的操作說明／結果對話＝「小蘭便條」（vn.js WORK）。
+   上方、縮小，立繪改成框內頭像徽章；工作區與結果保持看得見。劇情對話（story）與房間對話不變。 */
+.vn.vn-note{top:28px;bottom:auto;width:min(620px,calc(100vw - 380px));min-width:min(360px,calc(100vw - 24px));padding:16px 18px 10px;font-size:16px;z-index:1300}
+.vn.vn-note.has-face{padding-left:86px}
+.vn.vn-note.has-face::before{content:"";position:absolute;left:16px;top:50%;width:58px;height:58px;translate:0 -50%;border-radius:50%;border:2px solid #b98a55;box-shadow:0 0 0 2px #f6e6c4,0 2px 6px #2a140b66;
+  background:#f3e2bf var(--face) 50% 6%/170% auto no-repeat}
+.vn.vn-note .who{top:-14px}
+.vn.vn-wait{opacity:0;pointer-events:none}
+.vn.vn-note:not(.vn-wait){animation:vn-note-in calc(.22s * var(--motion,1)) ease-out}
+@keyframes vn-note-in{from{opacity:0;translate:0 -8px}}
+@media (max-width:760px){@keyframes vn-note-in{from{opacity:0;translate:0 8px}}}
+body.talk-keep:has(.vn-note) .talk-veil{background:transparent}
+@media (max-width:760px){
+  /* 手機直式：工作畫面是「地圖在上、面板在下」→ 便條留在底部（不蓋地圖），只縮小、改用頭像 */
+  .vn.vn-note{top:auto;bottom:calc(env(safe-area-inset-bottom) + 8px);left:8px;right:8px;width:auto;min-width:0;transform:none;padding:14px 12px 8px;font-size:15px;line-height:1.6}
+  .vn.vn-note.has-face{padding-left:70px}
+  .vn.vn-note.has-face::before{left:10px;width:50px;height:50px}
+}
+/* 矮螢幕（手機橫放、平板橫放的矮視窗）：便條更小、貼左上角（標題列），不蓋 HUD 與面板的關閉鈕 */
+@media (min-width:761px) and (max-height:520px){
+  .vn.vn-note{top:30px;left:8px;right:auto;transform:none;width:min(560px,62vw);min-width:0;padding:8px 12px 4px;font-size:15px;line-height:1.5}
+  .vn.vn-note.has-face{padding-left:58px}
+  .vn.vn-note.has-face::before{left:8px;width:42px;height:42px}
+  .vn.vn-note .who{top:-12px;font-size:12px}
+}
+#vn.vn-note{z-index:1510 !important}   /* 便條在 HUD（1500，對話時已變淡、不可點）之上，文字不被按鈕疊住 */

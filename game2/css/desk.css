@@ -73,7 +73,7 @@
 .gd-alert-row button.primary,.gd-btn.primary{background:var(--btn);color:#fff5e3;border-color:#7a2f26}
 .lg-pt{display:inline-block;width:9px;height:9px;margin-right:4px;border-radius:50%;background:#f3d29a;border:2px solid #7a2f26}
 .lg-ln{display:inline-block;width:18px;height:0;margin-right:4px;border-top:3px solid #3b2416;vertical-align:middle}
-.gd .tag{display:inline-block;margin-right:4px;padding:0 5px;border-radius:3px;font:400 11px var(--sans);color:#fff;font-style:normal}
+.gd .tag{display:inline-block;margin-right:4px;padding:0 5px;border-radius:3px;font:400 12px var(--sans);color:#fff;font-style:normal}
 .gd .tag.real{background:#416963}.gd .tag.obs{background:#8a6a2f}.gd .tag.practice,.gd .tag.demo{background:var(--btn)}.gd .tag.pending{background:#888}
 /* 圖資讀不到：遊戲紙張對話卡 */
 .gd-alert{position:absolute;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:16px;background:#2a160e66}
@@ -97,7 +97,7 @@
   .gd-goal{order:5;flex-basis:100%;white-space:normal;font-size:13px}
   .gd-tools{flex-direction:row;justify-content:space-around;gap:3px;padding:5px 3px;border-right:0;border-top:1px solid #e1a75d44;overflow-x:auto}
   .gd-tools button{width:auto;flex:1 1 0;min-width:0;min-height:46px;font-size:11px}.gd-tools [data-tool=back]{margin-top:0}
-  .gd-side{position:fixed;left:0;right:0;bottom:76px;z-index:1100;width:auto!important;max-height:52vh;transform:translateY(calc(100% + 100px));transition:transform .25s;border-left:0;border-top:2px solid var(--tea);box-shadow:0 -8px 24px #0007}
+  .gd-side{position:fixed;left:0;right:0;bottom:76px;z-index:1100;width:auto!important;max-height:40vh;transform:translateY(calc(100% + 100px));transition:transform .25s;border-left:0;border-top:2px solid var(--tea);box-shadow:0 -8px 24px #0007}
   .gd.panel-open .gd-side{transform:none}
   .gd-tabs{flex-direction:row!important}.gd-tabs button{writing-mode:horizontal-tb!important;flex:1 1 0;padding:6px 0!important}
   .gd-tabs .gd-fold{display:block!important;flex:0 0 36px!important}
@@ -117,3 +117,16 @@ body:has(.gd) #vn{z-index:1690 !important}
 /* R3.1 UX07：情境工具列；本次用不到的工具收在「工具箱」，展開才顯示 */
 .gd-tools .gd-extra{display:none}
 .gd.gd-full .gd-tools .gd-extra{display:flex;opacity:.7}
+
+/* UR-048 C：任務卡「要找／為什麼」、自選提示、回到調查區域、圖釘草稿、圖資載入提示 */
+.gd-why{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:6px 0;padding:6px 8px;border-left:3px solid #b98a55;background:#f7ecd4;font-size:13px}
+.gd-why dt{font-weight:700;color:#7a2a1c}.gd-why dd{margin:0}
+.gd-askhint{margin:4px 0;font-size:13px;min-height:44px}
+.gd-chip{position:absolute;z-index:600;left:50%;top:10px;translate:-50% 0;padding:6px 14px;border:1px solid #b98a55;border-radius:16px;background:#fbefd3;color:#4a2a20;font:700 14px var(--sans);box-shadow:0 2px 8px #2a140b55;cursor:pointer;min-height:44px}
+.gd-pinbar{position:absolute;z-index:600;left:50%;bottom:16px;translate:-50% 0;display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #b98a55;border-radius:8px;background:#fbefd3ee;box-shadow:0 3px 10px #2a140b55;font-size:13px;white-space:nowrap}
+.gd-pinbar .gd-btn{min-height:44px}
+.gd-pinmk.draft{color:#e07a2f}.gd-pinmk.draft svg{width:36px;height:36px;fill:#fff6dc;filter:drop-shadow(0 0 5px #ffd36b) drop-shadow(0 2px 2px #2a140b)}
+.gd-load[hidden],.gd-pinbar[hidden],.gd-chip[hidden]{display:none}
+.gd-load{position:absolute;z-index:550;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:#2a160ecc;color:#f6e6c4;font:700 16px var(--serif);pointer-events:none}
+.gd-load img{width:64px;animation:gd-load-sway calc(1.6s * var(--motion,1)) ease-in-out infinite}.gd-load small{font:400 12px var(--sans);opacity:.8}
+@keyframes gd-load-sway{50%{rotate:8deg}}

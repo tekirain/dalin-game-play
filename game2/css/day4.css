@@ -12,13 +12,15 @@ body.in-day{overflow:hidden}
 .hud-place{font:400 14px var(--serif);letter-spacing:.08em;opacity:.85}
 .hud-btns{position:fixed;right:20px;top:14px;z-index:1500;display:flex;gap:8px}
 .hud-btns .hud-set{position:static;min-height:0}
-body.talking .hud-btns{visibility:hidden}
+body.talking .hud-btns{opacity:.45;pointer-events:none}   /* UR-048 B：對話時變淡、不可點，不再整塊消失（避免版面跳動） */
 
 /* 工具列：桌機在畫面下方中央，深色半透明托盤；說話時收起 */
 .toolbar{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:1000;max-width:calc(100% - 40px);display:flex;gap:6px;padding:6px 8px;background:#2c1917d9;border:1px solid #c99a5e88;border-radius:12px;box-shadow:0 6px 18px #0007;overflow-x:auto;transition:opacity .2s}
-body.talking .toolbar{opacity:0;pointer-events:none}
+body.talking .toolbar{opacity:.4;pointer-events:none}   /* UR-048 B：同上 */
 .tool{position:relative;cursor:pointer}
 .tool:hover:not(.locked){filter:brightness(1.06);transform:translateY(-2px)}
+.tool.fresh{animation:toolfresh calc(1.2s * var(--motion,1)) ease-in-out 3;border-color:#f0c674}   /* UR-048 A（P2-8） */
+@keyframes toolfresh{0%,100%{box-shadow:0 0 0 0 #f0c67400}50%{box-shadow:0 0 0 5px #f0c674aa,0 0 16px #f0c674}}
 .tool.cue{animation:toolcue 1.3s ease-in-out infinite;border-color:#f0c674}
 @keyframes toolcue{50%{box-shadow:0 0 0 3px #f0c674,0 0 16px #f0c674}}
 .tool.cue::after{content:"用這個";position:absolute;left:50%;top:-20px;transform:translateX(-50%);white-space:nowrap;font:400 11px var(--sans);color:#2c1917;background:#f0c674;padding:0 6px;border-radius:8px}
@@ -69,7 +71,8 @@ body.talking .d4-back,.d4-map:has(.zoom) .d4-back{visibility:hidden}
 .d4-work button.mini{min-height:32px;padding:2px 10px;font-size:13px}
 .d4-work button.big{font-size:20px;padding:8px 22px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
-.small{font-size:13.5px;color:#7a5544;line-height:1.6}
+.small{font-size:14px;color:#6a4636;line-height:1.6}
+#side p.small,.ov-front p.small,.k-plain p{font-size:var(--fs-min);line-height:var(--lh-body)}   /* UR-050：長段說明（年表、配準、檢核）以內文字級顯示 */
 .fic{display:inline-block;background:#e1a75d;color:#3b2414;border-radius:3px;font:400 12px var(--sans);padding:0 6px;vertical-align:1px;letter-spacing:0}
 .hintline{background:#fff6df;border-left:4px solid #e1a75d;padding:6px 10px}
 .stale{color:var(--rose);font-size:14px}
@@ -170,7 +173,7 @@ table.led{border-collapse:collapse;width:100%;font-size:15px;background:#fffaf0}
 .d4-goal .goal-next{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed #c99a5e66;font:400 13px/1.5 var(--sans);color:#f6dcae}
 .d4-goal .goal-next b{margin-right:.5em;font-weight:700;color:#f0c674;letter-spacing:.1em}
 .d4-goal:hover{background:#4a2a20e6}
-body.talking .d4-goal{visibility:hidden}
+body.talking .d4-goal{opacity:.55;pointer-events:none}
 /* 問小蘭：第二、三級提示短暫標出物件／工具（不持續發亮） */
 .hint-flash{animation:hintflash 1.3s ease-in-out 4!important;z-index:6}
 @keyframes hintflash{50%{box-shadow:0 0 0 3px #ffe3a6,0 0 26px 10px #ffd89acc;background:#ffe3a62e}}
@@ -196,7 +199,7 @@ body.talking .d4-goal{visibility:hidden}
 .m2 .m2-pile i{width:clamp(18px,2.4vw,34px);aspect-ratio:4/3;border:1px solid #2b1d12;box-shadow:1px 2px 0 #0005;transform:rotate(-6deg);background:repeating-linear-gradient(90deg,#c9a676 0 5px,#8a6a44 5px 6px)}
 .m2 .m2-pile i.late{background:repeating-linear-gradient(90deg,#9fb6c9 0 5px,#5d7790 5px 6px);transform:rotate(4deg)}
 /* 抽屜內容面板 */
-.drawer-kick .dr-tag{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid #b27e55;border-radius:3px;font-size:11px;letter-spacing:.06em}
+.drawer-kick .dr-tag{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid #b27e55;border-radius:3px;font-size:12px;letter-spacing:.06em}
 .drawer-in{animation:drawerin calc(.32s * var(--motion,1)) ease-out both;transform-origin:top;padding:10px 12px;margin:6px 0;background:linear-gradient(#6b3f26,#4d2c1b);border:3px solid #3a2114;box-shadow:inset 0 6px 12px #0008;border-radius:2px}
 .drawer-in>*{background:#fbf3e2;border-radius:2px}
 .drawer-in>p.small,.drawer-in>.row{background:none;color:#f3dfbd}
@@ -266,7 +269,7 @@ html[data-motion="reduce"] .m2 .m2-drawer{transition:none}
 .sleeve{position:relative;display:inline-block;width:64px;line-height:0}
 .sleeve img{width:100%;height:auto;filter:drop-shadow(0 3px 4px #2a140b55)}
 .sl-lbl{position:absolute;left:18%;right:18%;top:52%;height:17%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font:700 11px var(--serif);color:#3b2416;letter-spacing:.1em}
-.sl-lbl small{font:400 7.5px var(--kai);letter-spacing:0;color:#6d4a3a}
+.sl-lbl small{font:400 10px var(--kai);letter-spacing:0;color:#6d4a3a}
 .d4-work .film-env .sleeve{width:58px}
 /* MR-03 抽屜內部＋內容物（依抽屜類型由程式放入） */
 .drawer-in.has-tray{background:none;border:0;box-shadow:none;padding:0;animation:none}
@@ -291,8 +294,8 @@ html[data-motion="reduce"] .m2 .m2-drawer{transition:none}
 .drawer-in .dr-tray .film-env{position:relative;flex:0 0 19%;width:19%;display:block;padding:0!important;min-height:0;min-width:0;background:none;border:0;box-shadow:none;border-radius:0}
 .dr-tray .film-env .sleeve{display:block;width:100%;transition:transform calc(.45s * var(--motion,1)) ease-in,opacity calc(.45s * var(--motion,1))}
 .dr-tray .film-env small{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);white-space:nowrap;font:400 12px var(--kai);color:#fbe9c8;background:#4a2a20d9;padding:0 6px;border-radius:2px;line-height:18px}
-.dr-tray .sl-lbl{font-size:clamp(8px,1.1vw,12px)}
-.dr-tray .sl-lbl small{font-size:clamp(6px,.65vw,8px)}
+.dr-tray .sl-lbl{font-size:clamp(11px,1.1vw,13px)}
+.dr-tray .sl-lbl small{font-size:clamp(9px,.8vw,11px)}
 .dr-tray .film-env:hover .sleeve,.dr-tray .film-env:focus-visible .sleeve{transform:translateY(-6%)}
 .dr-tray .film-env.taking .sleeve{transform:translateY(-45%) rotate(-5deg);opacity:.35}
 .dr-tray .film-env.got{opacity:.6}
@@ -342,6 +345,9 @@ html[data-motion="reduce"] .sc-observe{animation:none!important;box-shadow:0 0 0
 .mr2-dr>button{pointer-events:auto}
 .dr-tool{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:8px 10px;border:1px dashed #b98a55;border-radius:6px;background:#fbf0da99}
 .dr-tool img{width:72px;height:48px;object-fit:contain;filter:drop-shadow(0 2px 2px #2a140b66)}
+.dr-tool button{min-height:44px}
+button.dr-tool{width:100%;min-height:44px;text-align:left;cursor:pointer;font:inherit;color:inherit}   /* UR-048 A（P2-6）：圖片和文字整列都可點，同一件工具只有一種反應 */
+button.dr-tool small{display:block;font-size:12px;color:#7a5a3a}   /* UR-044：超寬螢幕時按鈕高度只剩 21px，補到一般觸控／點擊大小 */
 /* R3.1 UX02 目標面板外框（可收合）＋UX01 觀察場景 */
 .goal-wrap{position:fixed;left:20px;top:64px;z-index:850;display:flex;align-items:flex-start;gap:6px;max-width:min(480px,66vw)}
 .goal-wrap .d4-goal{position:static;max-width:none;z-index:auto}
@@ -350,7 +356,7 @@ html[data-motion="reduce"] .sc-observe{animation:none!important;box-shadow:0 0 0
 .goal-ops{display:flex;flex-direction:column;gap:4px}
 .goal-op{min-height:32px;padding:2px 10px;border:1px solid #c99a5e99;border-radius:4px;background:#2c1917c0;color:#f6dcae;font:400 12px/1.2 var(--sans);cursor:pointer;white-space:nowrap}
 .goal-op:hover,.goal-op:focus-visible{background:#4a2a20e6;outline:2px solid #f0c67488;outline-offset:1px}
-body.talking .goal-wrap{visibility:hidden}
+body.talking .goal-wrap{opacity:.55;pointer-events:none}   /* UR-048 B：手機對話時便箋區不再整塊空白 */
 @media (max-width:760px){
   .goal-wrap{position:static;z-index:auto;max-width:none;margin:8px 12px 0}
   .goal-wrap .d4-goal{margin:0;width:auto;flex:1}
@@ -385,3 +391,16 @@ body:has(.d4-work:not(.k-work)) .goal-wrap{display:none}   /* 只限第四日；
 #desk .d4-edgeflash{pointer-events:none;opacity:0;animation:d4-flash .3s ease-out 1}
 @keyframes d4-flash{0%{opacity:.95}100%{opacity:0}}
 html[data-motion="reduce"] #desk .d4-cut{transition:none}
+
+/* UR-048 C：燈箱十字接近時變綠；手機方向鍵加大；透視鏡輔助按鈕 */
+.film.late.near path,.film.late.near circle{stroke:#7dff8a}
+#lbox{cursor:move}
+.lens-aid{gap:8px;flex-wrap:wrap}.lens-aid button{min-height:44px}
+@media (max-width:760px){.pad{grid-template-columns:repeat(3,58px)}.pad button{min-height:52px;font-size:20px}}
+
+/* UR-048 D：推理板退件條（第二～四日；紙條＋朱色退件章，沿用推理板色票） */
+.rslip{position:relative;margin:10px 0 4px;padding:8px 12px 8px 14px;background:#fbf1dc;border:1px solid #c9a27a;border-left:4px solid #ad454c;box-shadow:0 2px 6px #2a140b33;color:#4a2a20;font-size:14px;rotate:-.6deg}
+.rslip b{display:block;font-size:13px;color:#7a2a1c;margin-right:56px}.rslip p{margin:4px 0 0;line-height:1.55}
+.rslip-st{position:absolute;right:8px;top:6px;padding:1px 6px;border:2px solid #b8432f;border-radius:4px;color:#b8432f;font:700 14px var(--serif);letter-spacing:.15em;rotate:8deg;opacity:.85}
+.rslip{scroll-margin:16px 0 120px;animation:rslip-in calc(.35s * var(--motion,1)) ease-out}
+@keyframes rslip-in{from{opacity:0;translate:0 -6px}}

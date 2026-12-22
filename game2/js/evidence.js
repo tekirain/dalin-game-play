@@ -15,7 +15,7 @@
     E05: { name: '新舊圖疊合比對', day: 2, deps: ['E04'] },
     E06: { name: '候選地點圖釘', day: 2, deps: ['E04', 'in_pins'] },
     E07: { name: '鐵道路線', day: 3, deps: ['E02', 'in_rail'] },
-    E08: { name: '雙環域篩選', day: 3, deps: ['E06', 'E07', 'in_buf'] },
+    E08: { name: '距離圈篩選', day: 3, deps: ['E06', 'E07', 'in_buf'] },
     E09: { name: '年代路網', day: 3, deps: ['E06', 'in_network'] },
     E10: { name: '兩期影像', day: 4, deps: ['in_image'] },
     E11: { name: '土地利用分類', day: 4, deps: ['E10', 'in_landuse'] },

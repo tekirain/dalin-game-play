@@ -59,10 +59,11 @@
     // 三枚印記美術：R3.1 4D 換成新版木柄印章 SE-S1～S3（舊 SE-01～03 檔案保留）；蓋章流程與印痕不變；名稱對不上時退回原本的通用印記圖
     const SEAL_ART = { '歷史之印': ART + 'props/SE-S1.webp', '地景之印': ART + 'props/SE-S2.webp', '變遷之印': ART + 'props/SE-S3.webp' };
     async function seal(my) {
-      dim(true); sfx('stamp');
+      dim(true);
       stage().innerHTML = `<div class="st-seal" id="st-sealbox"><span class="st-stamp"><img src="${SEAL_ART[data.seal.name] || ART + 'tools/seal.webp'}" alt=""><i class="st-ink" aria-hidden="true"></i></span><p class="st-kick">今天的調查，留下了一枚印記</p><h2>${esc(data.seal.name)}</h2>
         <p class="small">${esc(data.seal.why || '')}</p></div><button type="button" class="st-go" id="st-go">繼續</button>`;
       await wait(30); document.getElementById('st-sealbox').classList.add('on');
+      setTimeout(() => { if (document.getElementById('st-sealbox')) sfx('stamp'); }, reduced() ? 0 : 560);   // 印章落下（延遲 .15s＋過渡 .5s 的著地點）時才出聲
       await cont('繼續', my); dim(false);
     }
     async function tool(id, my) {
@@ -101,17 +102,18 @@
         <article class="news np" aria-label="糖鄉夜話報">
           <img class="np-paper" src="${ART}settle/NEWS.webp" alt="" aria-hidden="true">
           <h2 class="np-mast">糖 鄉 夜 話 報</h2><p class="np-fic">本報為虛構</p>
-          <div class="np-main"><p class="np-date">${D ? esc(D.label) + '・' : ''}晚報</p>${data.stale ? `<p class="stale">${esc(n.staleNote)}</p>` : ''}<h3>${esc(n.head)}</h3><div class="np-body"><p>${n.body}</p></div>${n.note ? `<p class="tmpnote">${n.note}</p>` : ''}</div>
+          <div class="np-main"><p class="np-date">${D ? esc(D.label) + '・' : ''}晚報・本地新聞</p>${data.stale ? `<p class="stale">${esc(n.staleNote)}</p>` : ''}<h3>${esc(n.head)}</h3><div class="np-body"><p>${n.body}</p></div>${n.note ? `<p class="tmpnote">${n.note}</p>` : ''}</div>
           <div class="np-pic">${pic ? `<img src="${pic}" alt="">` : ''}</div>
           <div class="np-seals" aria-label="印記">${seals.map((x, i) => `<span class="np-seal s${i + 1} ${x.on ? 'on' : ''} ${x.name === today ? 'today' : ''}" title="${esc(x.name)}">${x.on ? `<b>${esc(x.name.slice(0, 2))}</b>` : ''}</span>`).join('')}</div>
           <div class="np-got">${gots.length ? `<h4>今日收穫</h4><ul>${gots.join('')}</ul>` : '<h4>今日收穫</h4><p class="np-none">今天沒有新的道具。</p>'}${today ? `<p class="np-today">${esc(today)}</p>` : ''}</div>
         </article>
         <div class="st-side">
-          ${data.research && data.research.length ? `<section class="real-find note" id="st-real" aria-label="今日真實發現"><img class="note-paper" src="${ART}settle/NOTE-REAL.webp" alt="" aria-hidden="true"><div class="note-txt"><h4>今日真實發現</h4><ul>${data.research.map(r => `<li><span class="rk ${r.label.k}">${esc(r.label.t)}</span><b>${esc(r.name)}</b>${r.obs ? `<small>${esc(r.obs)}</small>` : ''}</li>`).join('')}</ul>${data.research.some(r => r.label.k === 'pending') ? '<p class="small">還沒做的，之後可以到地圖室的 GIS 調查台補做。</p>' : ''}</div></section>` : ''}
+          ${data.research && data.research.length ? `<section class="real-find note" id="st-real" aria-label="你的調查成果（真實圖資）"><img class="note-paper" src="${ART}settle/NOTE-REAL.webp" alt="" aria-hidden="true"><div class="note-txt"><h4>你的調查成果</h4>${(() => { const did = data.research.filter(r => r.label.k !== 'pending'), todo = data.research.filter(r => r.label.k === 'pending');   // UR-048 A（P2-5）：只把玩家實際做過的列成「成果」；沒做的另列一行，不寫內容（#44）
+            return `${did.length ? `<ul>${did.map(r => `<li><span class="rk ${r.label.k}">${esc(r.label.t)}</span><b>${esc(r.name)}</b>${r.obs ? `<small>${esc(r.obs)}</small>` : ''}</li>`).join('')}</ul>` : '<p class="small">今天沒有做真實圖資調查（選做）。</p>'}${todo.length ? `<p class="small st-todo">尚未調查（選做）：${todo.map(r => esc(r.name)).join('、')}。之後可以到地圖室的 GIS 調查台補做。</p>` : ''}`; })()}</div></section>` : ''}
           ${data.letter ? `<div class="st-env"><button type="button" class="env-btn" id="b-letter">信件顯影</button><div class="letter" id="letter" aria-live="polite" hidden></div><button type="button" class="tag-btn" id="b-letter-read" hidden>讀完了</button><p class="letter-fic">信件內容為虛構故事</p></div>` : ''}
           <div class="row st-tags">${data.stale ? '<button type="button" class="tag-btn" id="b-redo">重新推理</button>' : ''}<button type="button" class="tag-btn ghost" id="b-replay">重看今天的演出</button><button type="button" class="tag-btn primary" id="b-next">${esc(opt.nextLabel)}</button></div>
         </div></div></div>`;
-      if (anim) { sfx('paper'); setTimeout(() => { const g = stage(); if (g && g.querySelector('.np-seal.today')) sfx('stamp'); }, 1500); }
+      if (anim) { sfx('paper'); setTimeout(() => { const g = stage(); if (g && g.querySelector('.np-seal.today')) sfx('stamp'); }, 1700); }   // 報紙上今天的印記：動畫延遲 1.4s＋著地約 .3s
       const bl = document.getElementById('b-letter');
       // 3F-3：顯影後先讓玩家讀，按「讀完了」才接小蘭的話（F15：顯影過就記在 flags.letterShown，讀檔後直接顯示，不重播）
       S.flags.letterShown = S.flags.letterShown || {};

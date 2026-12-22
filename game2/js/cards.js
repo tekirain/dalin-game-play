@@ -1,5 +1,15 @@
 /* 黃昏事務所 2.0｜工具收藏卡元件（由 prototypes/cards/cards.js 改寫：成果改讀證據，不再使用示意數字）
    狀態：locked（未取得）／owned（已取得）／used（首次成功使用後：揭曉術語、「已使用」印、可翻面）。 */
+/** UR-044 D2：重畫畫面時保留玩家的閱讀位置。記下畫面上所有已捲動的容器（含外勤等掛在 body 的圖層）（依 id／class 路徑找回），重畫後還原。 */
+window.G2KeepScroll = function (fn) {
+  const path = el => { const a = []; for (let n = el; n && n !== document.body; n = n.parentElement) { a.unshift(n.id ? '#' + n.id : n.tagName.toLowerCase() + (n.classList[0] ? '.' + n.classList[0] : '')); if (n.id) break; } return a.join('>'); };
+  const keep = [...document.querySelectorAll('body *')].filter(n => n.scrollTop > 0 || n.scrollLeft > 0).map(n => [path(n), n.scrollTop, n.scrollLeft]), wy = window.scrollY;
+  const r = fn();
+  const put = () => { keep.forEach(([p, t, l]) => { let n = null; try { n = document.querySelector(p); } catch (e) { } if (n) { n.scrollTop = t; n.scrollLeft = l; } }); if (wy) window.scrollTo(0, wy); };
+  put(); requestAnimationFrame(put);
+  return r;
+};
+
 (function () {
   'use strict';
   const EV = window.G2Evidence, ART = 'art/tools/';
@@ -12,7 +22,9 @@
   function evKey(S, t) { const R = S.evidence.results, p = R[t.ev]; if (t.alt && R[t.alt] && !R[t.alt].stub && (!p || p.stub)) return t.alt; return t.ev; }
   /** R2.1：學習文案跟著「實際顯示的成果」走（例如第四日用透視鏡做的是影像判讀，不是地理配準），不拿暫代關卡的內容充當玩家學過的東西 */
   function lesson(S, t) {
-    const k = evKey(S, t), L = t.lessons && t.lessons[k];
+    let k = evKey(S, t);
+    if (t.altUntilDay && k === t.ev && !S.evidence.results[t.ev] && t.lessons && t.lessons[t.alt] && (S.day || 0) <= t.altUntilDay) k = t.alt;   // UR-044：還在第三日、主要用法還沒學到時，說明跟著當天實際的用法
+    const L = t.lessons && t.lessons[k];
     if (!L && t.partial && t.partial.when(S)) { const P = t.partial; return { ev: k, focus: P.focus, learn: P.learn, tip: P.tip, review: P.review || t.use.replace(/。$/, '') }; }
     return { ev: k, focus: L ? L.focus : '', learn: L ? L.learn : t.learn, tip: L ? L.tip : t.tip, review: L ? L.review : t.use.replace(/。$/, '') };
   }

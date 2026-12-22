@@ -32,7 +32,7 @@
 .cc-row small{flex:0 0 auto;font:600 4cqw/1 "Noto Serif TC",serif;color:#8a5a3c;min-width:2.4em}
 .cc-b .cc-row small{color:#4c7461}
 .cc-row span{font:500 6cqw/1 ui-monospace,Consolas,monospace;color:#2e1a10;letter-spacing:.02em;white-space:nowrap}
-.cc-foot{position:absolute;left:13%;bottom:12%;margin:0;font:400 3.6cqw/1.2 "Noto Serif TC",serif;color:#7a5a44;font-style:italic}
+.cc-foot{position:absolute;left:13%;bottom:12%;margin:0;font:400 max(12px,3.6cqw)/1.2 "Noto Serif TC",serif;color:#7a5a44;font-style:italic}
 .cc-b .cc-foot{color:#4f6a5c}
 @keyframes cc-in{from{opacity:0;translate:0 18px;rotate:-4deg}to{opacity:1;translate:0 0;rotate:0deg}}
 .d1-pins .pin-hit{animation:pin-in calc(.7s * var(--motion,1)) cubic-bezier(.3,1.4,.5,1) both}
@@ -84,5 +84,5 @@ body:has(#d1-reason) .goal-wrap{display:none}
 /* 3F-2 推理板：證據卡區、整體回饋 */
 .d1-ev{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 12px}
 .d1-evc{padding:6px 9px;border:1px solid #c9a676;border-radius:8px;background:#fff8ea;font-size:13px;line-height:1.5}
-.d1-evc b{display:block;color:#5a2f20}.d1-evc small{color:#6b4a33}.d1-evc.locked{opacity:.55}
+.d1-evc b{display:block;color:#5a2f20}.d1-evc small{color:#6b4a33;font-size:max(12px,1em)}.d1-evc.locked{opacity:.55}
 .d1-fb{margin:4px 0 10px;padding:6px 10px;border-left:3px solid #ad454c;background:#fbe9e2;color:#5a2f20;font-size:14px}

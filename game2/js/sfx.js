@@ -6,16 +6,27 @@
   let pref = { vol: 0.6, mute: false };
   try { Object.assign(pref, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   let ctx = null, master = null;
+  // UR-041（12-18）音效穩定性：
+  // - 瀏覽器（Chrome、Safari／iOS）要在使用者點擊時才允許出聲：第一次點擊或按鍵就建立並喚醒音訊，
+  //   之後沒在執行（被暫停、分頁在背景）時直接略過，不排進佇列，避免恢復時一次補播一堆舊音效。
+  // - 同一個音效在很短時間內重複觸發只播一次（印章 0.3 秒）。
+  // - 主音量後加一個輕壓縮器，多個音效疊在一起時不爆音。
   function ac() {
     if (!ctx) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
-      ctx = new C(); master = ctx.createGain(); master.connect(ctx.destination);
+      ctx = new C(); master = ctx.createGain();
+      let out = ctx.destination;
+      if (ctx.createDynamicsCompressor) { const k = ctx.createDynamicsCompressor(); k.threshold.value = -14; k.knee.value = 10; k.ratio.value = 6; k.attack.value = 0.003; k.release.value = 0.2; k.connect(out); out = k; }
+      master.connect(out);
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state === 'suspended' && ctx.resume) ctx.resume().catch(() => {});
     master.gain.value = pref.mute ? 0 : pref.vol * 0.5;
     return ctx;
   }
-  function noise(len) { const b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * len), ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+  function unlock() { try { ac(); } catch (e) {} if (ctx && ctx.state === 'running') ['pointerdown', 'touchend', 'keydown'].forEach(t => window.removeEventListener(t, unlock, true)); }
+  ['pointerdown', 'touchend', 'keydown'].forEach(t => window.addEventListener(t, unlock, true));
+  const bufs = {};
+  function noise(len) { const n = Math.ceil(ctx.sampleRate * len); if (bufs[n]) return bufs[n]; const b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return (bufs[n] = b); }
   /** 一段濾波噪音：type 濾波種類、f 起訖頻率、t 長度、a 音量 */
   function hiss(type, f0, f1, t, a, at = 0, q = 0.8) {
     const t0 = ctx.currentTime + at, src = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
@@ -36,10 +47,15 @@
     card: () => { hiss('bandpass', 3200, 4200, 0.12, 0.35, 0, 1.2); },
     pencil: () => { for (let i = 0; i < 4; i++) hiss('highpass', 4200, 5200, 0.05, 0.18, i * 0.055, 2); },
     place: () => { hiss('lowpass', 1800, 900, 0.07, 0.35); tone(320, 260, 0.08, 0.12); },
-    stamp: () => { tone(140, 48, 0.28, 0.7); hiss('lowpass', 1200, 300, 0.18, 0.5); },
+    stamp: () => { tone(140, 48, 0.28, 0.6); hiss('lowpass', 1200, 300, 0.18, 0.42); hiss('bandpass', 2600, 1800, 0.06, 0.12, 0.02, 1); },   // 木柄印章落在紙上：低頻「咚」＋紙面摩擦
     item: () => { hiss('bandpass', 2000, 3500, 0.2, 0.3); tone(523, 523, 0.5, 0.06, 0.1, 'triangle'); tone(659, 659, 0.6, 0.05, 0.22, 'triangle'); }
   };
-  function play(name) { if (pref.mute || !pref.vol) return; try { if (!ac()) return; SOUNDS[name] && SOUNDS[name](); } catch (e) { /* 沒有聲音也能玩 */ } }
+  const GAP = { stamp: 300, item: 250, drawer: 200, drawerClose: 200 }, last = {};
+  function play(name) {
+    if (pref.mute || !pref.vol || !SOUNDS[name] || document.hidden) return;
+    const now = Date.now(); if (now - (last[name] || 0) < (GAP[name] || 90)) return;
+    try { if (!ac() || ctx.state !== 'running') return; last[name] = now; SOUNDS[name](); } catch (e) { /* 沒有聲音也能玩 */ }
+  }
   function set(o) { Object.assign(pref, o); try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) {} if (master) master.gain.value = pref.mute ? 0 : pref.vol * 0.5; }
   /** 音量控制：一個靜音鈕＋一條音量滑桿 */
   const ICON = m => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${m ? '<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" fill="none"/>' : '<path d="M16 8.5q2.5 3.5 0 7M18.5 6q4.5 6 0 12" stroke="currentColor" stroke-width="1.8" fill="none"/>'}</svg>`;

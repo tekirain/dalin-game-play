@@ -3,7 +3,7 @@
    - 玩家自由整理：證據可以釘在任一張便條、放進「參考角」、取下、換掉；紅線、粉筆 ✕、圈結論順序不限。
    - 只有「提出推理」時才整體檢查；錯誤一次只說一個，而且說出具體原因（卡上的數字、條件、哪一條線）。
    - 可以撤回上一步、整面擦掉重來；不扣分、不限時；提示三級，不說出答案。
-   資料：全部讀玩家自己的存檔（E08 雙環域、E09 路網、第四日結案快照的土地變遷比例、E05 手繪偏差），本檔不寫死任何答案、幾何或門檻。
+   資料：全部讀玩家自己的存檔（E08 距離圈、E09 路網、第四日結案快照的土地變遷比例、E05 手繪偏差），本檔不寫死任何答案、幾何或門檻。
    判定條件沿用信與紀錄的原始門檻（C.letter：車站／鐵道距離、步行上限、三分之二），結論必須是唯一站得住的地點，且與第四日結案一致。
    介面：G2Board5.facts(S) 算出卡片與條件；G2Board5.mount(el, ctx) 畫出黑板。遊戲（day5.js）與試玩頁（proto/board/cplus.html）共用。 */
 (function (root) {
@@ -33,7 +33,7 @@
     ];
     const worst = off.slice().sort((a, b) => b.offset - a.offset)[0];
     const CARDS = {
-      E08: { t: '雙環域', tool: 'T06', src: '第三日・等距銅規', kind: NOTES[0].kind, rows: b8.map(x => [x.id, `離車站 ${m(x.dStation)}・離鐵道 ${m(x.dRail)}`]) },
+      E08: { t: '距離圈', tool: 'T06', src: '第三日・等距銅規', kind: NOTES[0].kind, rows: b8.map(x => [x.id, `離車站 ${m(x.dStation)}・離鐵道 ${m(x.dRail)}`]) },
       E09: { t: `${L.year} 年路網`, tool: 'T07', src: '第三日・路網紡線', kind: NOTES[1].kind, rows: w9.map(x => [x.id, x.reachable ? `沿舊路 ${m(x.length)}` : '路斷了，走不到']) },
       E13: { t: '土地變遷', tool: 'T08', src: '第四日・時光燈箱', kind: NOTES[2].kind, rows: ids.map(id => [id, ratio(id) === null ? '沒有量（第三日已篩掉）' : `原本的建物 ${pct(ratio(id))} 變成空地`]) },
       E05: { t: '手繪圖的偏差', tool: 'T04', src: '第二日・配準', kind: '她畫得準不準', rows: off.map(o => [o.id, `記號偏了 ${o.offset.toFixed(1)} m`]),
@@ -117,10 +117,13 @@
     const FACE = f => `${ctx.face}Alan_${f}.webp`;
     function say(t, f = 'Normal') { const k = $('#b5-talk'); if (!k) return; $('#b5-talk p').textContent = t; $('#b5-talk img').src = FACE(f); k.classList.remove('pop'); void k.offsetWidth; k.classList.add('pop'); T.last = t;
       // UR-034 ③：手機上小蘭提示不再浮在便條上（不黏頂），新提示出現時若已捲離畫面，就捲回看得到的位置
-      if (root.matchMedia && matchMedia('(max-width:760px)').matches) { const r = k.getBoundingClientRect(), bar = $('.b5-bar'), top = bar ? bar.getBoundingClientRect().bottom : 0; if (r.top < top || r.bottom > innerHeight) k.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+      if (stacked()) { const r = k.getBoundingClientRect(), bar = $('.b5-bar'), top = bar ? bar.getBoundingClientRect().bottom : 0; if (r.top < top || r.bottom > innerHeight) k.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
     const snap = () => { T.hist.push(JSON.stringify(st)); if (T.hist.length > 60) T.hist.shift(); };
     const used = () => Object.values(st.pins).concat(st.loose);
     const N = id => F.NOTES.find(n => n.id === id);
+    // UR-041：只有手機直放用「上下疊」版面（托盤在底部、可收合）；其他尺寸（桌機、平板、手機橫放）小蘭與證據收在右側固定欄
+    const STACK = '(max-width:760px) and (min-height:561px), (max-width:599px)';
+    const stacked = () => !!(root.matchMedia && root.matchMedia(STACK).matches);
 
     const cardHTML = (id, where) => { const c = F.CARDS[id];
       return `<button type="button" class="ev ${c.trap ? 'soft' : ''} ${T.held === id ? 'held' : ''} ${where || ''}" data-ev="${id}" aria-pressed="${T.held === id}" aria-label="${esc(c.t)}（${esc(c.src)}）">
@@ -138,7 +141,7 @@
       return `<button type="button" class="cand ${x ? 'x' : ''} ${lined.length ? 'out' : ''} ${st.circle === id ? 'circ' : ''} ${bad ? 'flag' : ''} ${T.sel ? 'aim' : ''}" data-cand="${id}" aria-label="地點 ${id}${lined.length ? '（有紅線）' : ''}${st.circle === id ? '（結論）' : ''}">
         <i class="pin"></i>${mini(id)}<b>${id}</b><small>手繪圖上的記號 ${id}</small>
         ${st.hunch === id ? '<span class="hunch">一開始的直覺</span>' : ''}${lined.length ? `<span class="why-out">${lined.map(l => esc(F.CARDS[st.pins[l.q]] ? F.CARDS[st.pins[l.q]].t : '？')).join('、')}</span>` : ''}
-        <svg class="chalk-x" viewBox="0 0 100 100" aria-hidden="true"><path d="M14 16 L86 84 M86 14 L16 86"/></svg><svg class="chalk-o" viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="52" rx="44" ry="40"/></svg></button>`; };
+        <i class="chalk-x" aria-hidden="true"></i><i class="chalk-o" aria-hidden="true"></i><i class="chalk-q" aria-hidden="true"></i></button>`; };   // 第五批 CHALK-01：粉筆記號用遮罩圖＋currentColor（動態顏色）
     const SORT = () => [
       { id: 's1', t: F.worst ? `配準後，手繪圖上的 ${F.worst} 偏得最多（${F.CARDS.E05.rows.find(r => r[0] === F.worst)[1]}）` : '配準後，手繪圖有一處偏得特別多', ok: 'geo', why: '這是量得到、別人也能重做一次的結果。' },
       { id: 's2', t: '她可能常去那一帶，記憶把它畫大了', ok: 'guess', why: '說得通，但也可能只是紙不夠大、或那天畫得急——至少兩種解釋都成立，是推測。' },
@@ -147,7 +150,9 @@
 
     function render() {
       el.dataset.stage = st.stage;
+      T.stack = stacked();
       const sortOn = st.stage === 'sort' || st.stage === 'done';
+      const tr0 = el.querySelector('.tray-row'), keep = tr0 ? [tr0.scrollTop, tr0.scrollLeft] : null;   // 重畫時保留托盤捲動位置
       el.innerHTML = `<div class="b5-bar"><b class="b5-ttl">最終推理<small>會合棚，在哪裡？</small></b>
           <span class="b5-acts">${sortOn ? '' : `<button type="button" class="chalk-btn ghost" id="b5-undo" ${T.hist.length ? '' : 'disabled'}>撤回</button><button type="button" class="chalk-btn ghost" id="b5-wipe">擦掉重來</button>`}
           <button type="button" class="chalk-btn" id="b5-hint">問小蘭</button>${sortOn ? '' : '<button type="button" class="chalk-btn red" id="b5-go">提出推理</button>'}${ctx.exit ? '<button type="button" class="chalk-btn ghost" id="b5-exit">回事務所</button>' : ''}</span></div>
@@ -160,10 +165,12 @@
             <div class="sort-cols">${COLS.map(([k, n]) => `<div class="sort-col" data-col="${k}" role="button" tabindex="0"><b>${n}</b>${SORT().filter(s => st.sort[s.id] === k).map(s => `<span class="slip ok">${esc(s.t)}</span>`).join('')}${k === 'heart' && st.sort.s3 ? '<em class="later">（留給她自己的話：開箱之後）</em>' : ''}</div>`).join('')}</div>
             <div class="slips">${SORT().filter(s => !st.sort[s.id]).map(s => `<button type="button" class="slip ${T.held === s.id ? 'held' : ''}" data-slip="${s.id}">${esc(s.t)}</button>`).join('')}</div></div>` : ''}
           ${T.pop ? popHTML(T.pop) : ''}</section>
-        <aside class="b5-talk pb-talk" id="b5-talk" aria-live="polite"><img src="${FACE('Normal')}" alt=""><div><b>小蘭</b><p>${esc(T.last || '')}</p></div></aside>
+        <div class="b5-side"><aside class="b5-talk pb-talk" id="b5-talk" aria-live="polite"><img src="${FACE('Normal')}" alt=""><div><b>小蘭</b><p>${esc(T.last || '')}</p></div></aside>
         ${sortOn ? '' : `<section class="b5-tray ${fold() ? 'fold' : ''}" aria-label="手帖裡的證據"><p class="tray-h">手帖裡的證據<small>點一張拿起來（也可以拖曳），再點便條或參考角</small>
             ${T.held && fold() ? `<span class="tray-held">拿著「${esc(F.CARDS[T.held].t)}」：點便條或參考角放下<span class="tray-rows">${F.CARDS[T.held].rows.map(([k, v]) => `${k ? `<em>${k}</em>` : ''}${esc(v)}`).join('｜')}</span></span>` : ''}<button type="button" class="tray-fold" id="b5-fold" aria-expanded="${!fold()}">${fold() ? (T.held ? '放回' : '展開') : '收起'}</button></p>
-          <div class="tray-row">${Object.keys(F.CARDS).filter(id => !used().includes(id)).map(id => cardHTML(id)).join('') || '<p class="tray-empty">證據都攤在黑板上了。</p>'}</div></section>`}`;
+          <div class="tray-row">${Object.keys(F.CARDS).filter(id => !used().includes(id)).map(id => cardHTML(id)).join('') || '<p class="tray-empty">證據都攤在黑板上了。</p>'}</div></section>`}</div>`;
+      const tr1 = el.querySelector('.tray-row'); if (tr1 && keep) { tr1.scrollTop = keep[0]; tr1.scrollLeft = keep[1]; }
+      const bar = el.querySelector('.b5-bar'); if (bar) el.style.setProperty('--barh', bar.offsetHeight + 'px');
       bind(); requestAnimationFrame(strings);
     }
     function popHTML(id) { const x = st.chalk.includes(id), c = st.circle === id;
@@ -185,7 +192,7 @@
     // ---------- 動作 ----------
     function act(fn, snd) { snap(); fn(); T.flag = null; save(); if (snd) sfx(snd); render(); }
     // UR-033 ①：手機上拿起一張卡時托盤自動收成一條，讓黑板露出來；也可以手動收起／展開
-    function fold() { return !!(T.fold || (T.held && root.matchMedia && root.matchMedia('(max-width:760px)').matches)); }
+    function fold() { return stacked() && !!(T.fold || T.held); }
     function pickCard(id) { T.sel = null; T.pop = null; T.held = T.held === id ? null : id; sfx('card'); render();
       if (T.held) say(`拿起「${F.CARDS[id].t}」。它能回答哪一張便條？不能定位的，放進參考角。`, 'Curious'); }
     function pin(q, id) {
@@ -275,7 +282,7 @@
         document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); }; });
     }
     if (st.stage === 'sort') { st.stage = 'board'; st.sort = {}; save(); }
-    const onResize = () => requestAnimationFrame(strings); root.addEventListener('resize', onResize);
+    const onResize = () => { const bar = el.querySelector('.b5-bar'); if (bar) el.style.setProperty('--barh', bar.offsetHeight + 'px'); if (stacked() !== T.stack) render(); else requestAnimationFrame(strings); };   // 轉向時版面在「上下疊」與「側欄」之間切換 root.addEventListener('resize', onResize);
     render();
     if (st.stage === 'board') say(st.tries || st.lines.length || Object.keys(st.pins).length ? '黑板還是你上次整理的樣子。想到哪裡，就從哪裡接著。' : (ctx.intro || '把四天的證據攤開來。三張便條是信和紀錄留下的條件——證據釘上去，從便條拉紅線到不符合的地點，最後圈出你的結論。順序隨你，想先寫下直覺，就點一個地點。'), 'Curious');
     else say('推理草稿寫好了。', 'Normal');

@@ -2,7 +2,7 @@
 .comic{position:fixed;inset:0;z-index:1900;display:grid;place-items:center;background:#221613}
 .comic-art{position:relative;width:min(100vw,calc(100dvh * 1.3773));max-height:100dvh}
 .comic-panel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;animation:comic-slide calc(.42s * var(--motion,1)) ease-out both}
-.comic-panel.stamp{transform-origin:31% 50%;animation:comic-stamp calc(.46s * var(--motion,1)) cubic-bezier(.22,.65,.32,1) both}
+.comic-panel.comic-bang{transform-origin:31% 50%;animation:comic-stamp calc(.46s * var(--motion,1)) cubic-bezier(.22,.65,.32,1) both}
 @keyframes comic-slide{from{opacity:0;transform:translateY(var(--comic-offset,9%))}to{opacity:1;transform:none}}
 @keyframes comic-stamp{0%{opacity:0;transform:translateY(-10px) scale(1.4) rotate(-9deg)}23%{opacity:1;transform:translateX(-5px) scale(.94) rotate(6deg)}41%{transform:translateX(4px) scale(1.09) rotate(-5deg)}58%{transform:translateX(-3px) scale(.99) rotate(3deg)}74%{transform:translateX(2px) scale(1.03) rotate(-2deg)}100%{opacity:1;transform:none}}
 html[data-motion="reduce"] .comic-panel{animation:none}

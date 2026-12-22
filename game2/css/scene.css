@@ -4,6 +4,7 @@
 /* ===== taisho.css 色票與字型變數（只取變數） ===== */
 :root{--paper:#f2e4c6;--news:#efdcb9;--card:#f8ebcf;--ink:#4c3028;--ink2:#7a5544;--wine:#783c39;--wine2:#2c1917;--stamp:#b8392f;--green:#416963;--brass:#dfab64;--brass2:#e8c88a;
  --tea:#6d3a26;--rose:#ad454c;--gold:#e1a75d;--btn:#9c4337;--btn-h:#a84d3d;
+ --fs-min:15px;--fs-body:16px;--fs-note:12px;--lh-body:1.65;   /* UR-050 文字規範：內文有效字級下限、內文、註記下限、內文行高 */
  --serif:'ThenKhung','Noto Serif TC',serif;--kai:'Hina Mincho','Noto Serif TC',serif;--sans:'Hina Mincho','Noto Serif TC',serif;
  --paper-bg:repeating-linear-gradient(0deg,#ffffff00 0 4px,#9c694211 5px,#ffffff00 6px),radial-gradient(ellipse at 55% 45%,#fff0d4,#f2e4c6 66%,#dfb98a)}
 

@@ -411,7 +411,7 @@
       el.querySelectorAll('[data-q]').forEach(b => b.onclick = C.guard(async () => { const q = QC.find(x => x.id === b.dataset.q); p.asked[q.id] = true; C.save(); sfx('card'); await say([['me', q.q, 'Thinking']].concat(q.a)); C.draw(); }));
       el.querySelectorAll('[data-kw]').forEach(b => b.onclick = C.guard(async () => { const k = b.dataset.kw, first = !p.read['kw_' + k]; p.read['kw_' + k] = true; C.save(); sfx('card');
         if (first && kwRun(p).length === 3) await say([['alan', '三個名字，查到的資料都不一樣！', 'Surprised'], ['me', '同一個地方，不同年代用不同的名字。關鍵字要整組帶著走。', 'Smile']]);
-        C.draw(); }));
+        G2KeepScroll(C.draw); }));   // UR-044 D2：查關鍵字後保留清單的捲動位置
     },
     onSpot: (C, p, sp) => sp.id === 'photo' ? view({ kind: 'photo', img: PH + 'IMG_3112.webp', alt: '寫著「虎尾糖廠 大林工場」的門柱牌（現況照片）', kicker: REAL, title: '門柱牌',
       html: '<p>門柱上的金屬牌寫著「虎尾糖廠　大林工場」。</p><p>這是<b>現在</b>的名稱。</p>', note: '現況照片（2026 年現地拍攝；拍攝位置未確認）。只作觀察，不是案件證據。' }) : null,

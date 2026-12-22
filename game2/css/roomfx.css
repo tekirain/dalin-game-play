@@ -258,7 +258,7 @@ html[data-toolbar=got] .toolbar .tool-rest .env{display:inline-block;width:16px;
 /* C：收成一個工具袋（右下角，避開左下木箱、中下抽屜）；點開才展開已取得的工具；小蘭提示要用的那件會自己露出來 */
 html[data-toolbar=bag] .toolbar{left:auto;right:14px;transform:none;background:#2c1917b3}
 html[data-toolbar=bag] .toolbar .tool.locked{display:none}
-html[data-toolbar=bag] .toolbar:not(.open) .tool:not(.cue){display:none}
+html[data-toolbar=bag] .toolbar:not(.open) .tool:not(.cue):not(.fresh){display:none}
 html[data-toolbar=bag] .toolbar .tbag{display:flex;order:99}
 html[data-toolbar=bag] .toolbar.open .tbag{background:#e9c98c}
 html[data-toolbar=bag] .toolbar.open .tool{animation:tb-in calc(.22s * var(--motion,1)) ease-out both}
@@ -323,3 +323,29 @@ html[data-toolbar=bag] .toolbar.open .tool{animation:tb-in calc(.22s * var(--mot
 /* UR-018：配準結果先白話、技術細節摺疊 */
 .k-plain{margin:8px 0;padding:8px 10px;background:#fff7e6;border-left:3px solid #b27e55;border-radius:2px}.k-plain b{font-family:var(--kai,serif)}.k-plain p{margin:4px 0;font-size:14px;line-height:1.6}
 .k-tech{margin-top:6px}.k-tech>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:13px;color:#7a5a40}
+
+/* UR-037 COVER：桌機房間畫面的目標便箋蓋住窗戶等物件上緣 → 目標剛更新時完整展開（.fresh，9 秒），之後折成只剩「今日目標＋下一步」的小便箋；
+   滑鼠移上或鍵盤聚焦時再完整展開。手機（≤760px）與工作台畫面維持原樣。點便箋開手帖的功能不變 */
+@media (min-width:761px){
+  body:not(:has(.d4-workwrap)):not(:has(.d4-map)) .goal-wrap .d4-goal:not(.fresh):not(.min):not(:hover):not(:focus-visible){font-size:0;max-width:min(300px,34vw);padding:16px 28px 13px 30px}
+  body:not(:has(.d4-workwrap)):not(:has(.d4-map)) .goal-wrap .d4-goal:not(.fresh):not(.min):not(:hover):not(:focus-visible) small{font-size:11px}
+  body:not(:has(.d4-workwrap)):not(:has(.d4-map)) .goal-wrap .d4-goal:not(.fresh):not(.min):not(:hover):not(:focus-visible) .goal-next{font-size:13px;margin-top:2px;padding-top:4px}
+}
+/* ---------- UR-041（12-18）：超寬螢幕（21:9 等，寬高比 ≥ 11:5）----------
+   場景舞台最寬 197.5vh，左右會留出模糊墊底的邊；底部置中的工具列會蓋住閱讀桌抽屜等低處物件。
+   這時把工具列改成直排、放進右側留邊的中央（不是只針對 2560×1080；留邊夠寬的比例都適用）。 */
+@media (min-width:761px) and (min-height:561px) and (min-aspect-ratio:11/5){
+  .toolbar{left:auto;right:max(8px,calc((50vw - 98.75vh - 84px) / 2));top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;max-width:none;max-height:calc(100vh - 200px);overflow-x:hidden;overflow-y:auto}
+  html[data-toolbar=bag] .toolbar{right:max(8px,calc((50vw - 98.75vh - 84px) / 2));transform:translateY(-50%)}
+}
+/* UR-041（12-18）：視窗寬 761～1000px（平板直放、縮小的瀏覽器視窗）時，底部置中的整排工具列會延伸到左下角，
+   蓋住「回事務所」鈕 → 把返回鈕抬到工具列上方（工具袋模式時工具列在右下，不必抬） */
+@media (min-width:761px) and (max-width:1000px) and (min-height:561px){
+  html:not([data-toolbar=bag]) .d4-back{bottom:calc(24px + 84px)}
+}
+/* UR-042（12-18）：手機直放時提示訊息（toast）在頂端會蓋住圖片名牌（例如描圖筆「A 地・後…」）→ 改到底部工具列上方；
+   不攔點擊（pointer-events:none 沿用），由下往上淡入 */
+@media (max-width:760px){
+  .toast{top:auto;bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 32px);transform:translate(-50%,16px);font-size:14px;line-height:1.5;text-align:center}
+  .toast.on{transform:translate(-50%,0)}
+}

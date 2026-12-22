@@ -50,6 +50,11 @@
   .sb-x{right:12px;top:10px}
   .sched2 button{min-height:40px}
 }
+/* UR-044：手機橫放（矮畫面）時，清單不在小框裡自己捲（原本只剩約 56px 高），改成整頁一起捲 */
+@media (max-height:520px) and (min-width:761px){
+  .sb-page{overflow-y:auto;overscroll-behavior:contain}
+  .sb-list,.sb-plan{overflow:visible;flex:none}
+}
 
 /* ---------- 外勤畫面（暫代：沒有專屬場景美術時用紙色底，標「暫代場景」） ---------- */
 .fd-layer{position:fixed;inset:0;z-index:1150;background:#1c0f0b}

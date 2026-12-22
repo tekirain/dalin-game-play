@@ -16,8 +16,8 @@
   async function acquire(S, id, day, opt = {}) {
     if (S.tools[id] && S.tools[id].got) return false;
     const t = tool(id);
-    const r = await root.G2View.open({ kind: 'prop', img: `art/tools/${id}.webp`, alt: t.name, kicker: opt.kicker || '找到調查工具',
-      title: t.name, html: `${opt.lead ? `<p>${opt.lead}</p>` : ''}<p>${esc(t.use)}</p><p class="small tool-later">它的正式名稱，第一次用成功後會記在黃昏手帖裡。</p>`,
+    const r = await root.G2View.open({ kind: 'prop', img: `art/tools/${id}.webp`, alt: t.name, kicker: (opt.kicker || '找到調查工具') + (t.short ? `・${t.short}` : ''),
+      title: t.name, html: `${opt.lead ? `<p>${opt.lead}</p>` : ''}<p>${esc(t.use)}</p><p class="small tool-later">它在 GIS 裡的正式術語，第一次用成功後會記在黃昏手帖裡。</p>`,
       note: opt.note || '收下後，工具會出現在下方的工具列。', actions: [{ id: 'take', label: opt.take || '收下', primary: true }, { id: 'later', label: '先不用' }] });
     if (r !== 'take') return false;
     root.G2State.unlockTool(S, id, day); sfx('item');
@@ -42,6 +42,8 @@
     });
   }
 
+  /** UR-048 A（P2-2）：工具的統一寫法「名稱・用途」 */
+  const toolTag = id => { const t = tool(id); return t ? (t.short ? `${t.name}・${t.short}` : t.name) : id; };
   /** 必要工具保底（R3.1 階段 3）：玩家要做的事需要某件工具、卻還沒取得時——
       第一次：小蘭說明工具在哪裡（不給）；第二次起：小蘭把工具拿來，玩家按「收下」。回傳是否已有工具。
       o：{ where（地點說明）, save, force（直接交付） }。次數記在 S.flags.need_<id>（選填，不改格式）。 */
@@ -49,7 +51,7 @@
     if (S.tools[id] && S.tools[id].got) return true;
     const t = tool(id), k = 'need_' + id, n = S.flags[k] = (S.flags[k] || 0) + 1; if (o.save) o.save();
     const say = l => root.G2Vn.say(l, { kind: 'guide' });
-    if (!o.force && n < 2) { await say([['alan', `這一步要用「${t.name}」。${o.where ? `它在${o.where}。` : ''}找到後點一下，把它收下。`, 'Curious']]); return false; }
+    if (!o.force && n < 2) { await say([['alan', `這一步要用「${t.name}」${t.short ? `（${t.short}）` : ''}。${o.where ? `它在${o.where}。` : ''}找到後點一下，把它收下。`, 'Curious']]); return false; }
     await say([['alan', `${o.where ? `${t.name}在${o.where}——` : ''}我去幫你拿過來！`, 'Surprised']]);
     return acquire(S, id, day, { kicker: '小蘭幫你拿來', lead: o.where ? `小蘭從${o.where}拿來了${t.name}。` : '', save: o.save });
   }
@@ -232,6 +234,11 @@
     document.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') uiYield(e.target.closest ? e.target.closest(YIELD_HOT) : null); });
     document.addEventListener('focusin', e => uiYield(e.target.closest ? e.target.closest(YIELD_HOT) : null));
   }
+  /** UR-048 A（P2-1）：存檔後重畫目前的目標便箋（彈窗、抽屜裡推進時「下一步」也立即更新；P16-R2 #11、#52） */
+  function goalSync(active, fn) {
+    let t = 0;
+    document.addEventListener('g2:saved', () => { clearTimeout(t); t = setTimeout(() => { const w = document.querySelector('#scene #goal-wrap'); try { if (w && active()) fn(); } catch (e) { /* 便箋重畫失敗不影響遊戲 */ } }, 60); });
+  }
   function goalPanel(scene, html, onOpen, moves) {
     if (!scene) return null;
     let w = scene.querySelector('#goal-wrap');
@@ -243,7 +250,8 @@
     let min = false; try { const v = localStorage.getItem('dalin2-goal-min'); min = v === '1' || (v == null && matchMedia('(hover: none) and (max-height: 560px) and (min-width: 761px)').matches); } catch (e) { /* 無痕模式 */ }   // 手機橫放沒有懸停讓位：沒選過就先收起
     const g = w.querySelector('#d4-goal'), tg = w.querySelector('#goal-tg');
     // UR-008：內容一變（下一步更新），便箋輕抖、下一步畫上螢光筆；第一次顯示不播
-    const prev = g.dataset.h; if (prev !== html) { g.innerHTML = html; g.dataset.h = html; if (prev) { g.classList.remove('upd'); void g.offsetWidth; g.classList.add('upd'); clearTimeout(g._u); g._u = setTimeout(() => g.classList.remove('upd'), 1600); } }
+    const prev = g.dataset.h; if (prev !== html) { g.innerHTML = html; g.dataset.h = html; g.classList.add('fresh'); clearTimeout(g._f); g._f = setTimeout(() => g.classList.remove('fresh'), 9000);   // UR-037 COVER：剛更新的目標完整展開 9 秒，之後（桌機房間畫面）折成只剩「下一步」
+      if (prev) { g.classList.remove('upd'); void g.offsetWidth; g.classList.add('upd'); clearTimeout(g._u); g._u = setTimeout(() => g.classList.remove('upd'), 1600); } }
     g.classList.toggle('min', min); g.onclick = onOpen;
     tg.textContent = min ? '目標 ▾' : '▴'; tg.setAttribute('aria-label', min ? '展開今日目標' : '收起今日目標'); tg.setAttribute('aria-expanded', String(!min)); tg.setAttribute('aria-controls', 'd4-goal');
     tg.onclick = () => { try { localStorage.setItem('dalin2-goal-min', min ? '0' : '1'); } catch (e) { /* 無痕模式 */ } goalPanel(scene, html, onOpen, moves); };
@@ -266,5 +274,5 @@
     const it = items.find(x => x.k === k) || { k, name: k };
     return [['me', `請看看這個——「${it.name}」。`, 'Thinking']].concat(react[k] || fallback(it.name));
   }
-  root.G2Scene = { acquire, needTool, picksHtml, bindPicks, MAPROOM, drawersHtml, bindDrawers, observe, breathe, roomFx, objFx, goalPanel, showItems, showHtml, showLines };
+  root.G2Scene = { toolTag, goalSync, acquire, needTool, picksHtml, bindPicks, MAPROOM, drawersHtml, bindDrawers, observe, breathe, roomFx, objFx, goalPanel, showItems, showHtml, showLines };
 })(typeof window !== 'undefined' ? window : globalThis);

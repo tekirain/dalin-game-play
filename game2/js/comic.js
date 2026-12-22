@@ -31,7 +31,7 @@
     const el = document.createElement('section');
     el.className = 'comic'; el.id = 'comic'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', def.label);
     el.innerHTML = `<div class="comic-view"><div class="comic-art" style="aspect-ratio:${def.ratio}" aria-hidden="true">${def.layers.map((l, i) =>
-        `<img class="comic-panel${l.stamp ? ' stamp' : ''}" data-i="${i}" src="${l.src}" alt="" hidden draggable="false"${l.off ? ` style="--comic-offset:${l.off}"` : ''}>`).join('')}</div></div>
+        `<img class="comic-panel${l.stamp ? ' comic-bang' : ''}" data-i="${i}" src="${l.src}" alt="" hidden draggable="false"${l.off ? ` style="--comic-offset:${l.off}"` : ''}>`).join('')}</div></div>
       <p class="comic-sr" aria-live="polite"></p>
       <p class="comic-cap" aria-hidden="true"></p><span class="comic-prog" aria-hidden="true"></span>
       <button type="button" class="comic-advance" aria-label="下一格"><span>繼續…</span></button>

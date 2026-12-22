@@ -1,6 +1,6 @@
 /* 黃昏事務所 2.0｜尚未實作的日子（第一～三日）結束時，產生「暫代」證據，讓第四日可以從正常流程玩到。
    - 標 stub：筆記本與收藏卡顯示「暫代」；終章開箱檢查不承認暫代成果（G2Evidence.finaleReady）。
-   - 候選地點不是寫死的：E08（雙環域）、E09（1966 年路網步行距離）直接用 js/gis 已驗證的運算，從虛構案件圖算出來。
+   - 候選地點不是寫死的：E08（距離圈）、E09（1966 年路網步行距離）直接用 js/gis 已驗證的運算，從虛構案件圖算出來。
    - 各日正式關卡完成後（R3 以後），玩家的實際成果會以 put() 取代暫代成果，相依版本照常傳遞。 */
 (function (root) {
   'use strict';
@@ -19,7 +19,7 @@
   const COMPUTE = {
     E06: () => { const ids = C.sites.map(s => s.id); return { result: { card: { rows: tmp(2).concat([['候選圖釘', ids.join('、')]]) }, pins: ids }, conclusion: { pins: ids } }; },
     E08: () => { const r = candidatesBuffer(), pass = r.filter(x => x.pass).map(x => x.id);
-      return { result: { card: { rows: tmp(3).concat([['雙環域內', pass.join('、') || '無']]) }, detail: r }, conclusion: { pass } }; },
+      return { result: { card: { rows: tmp(3).concat([['距離圈內', pass.join('、') || '無']]) }, detail: r }, conclusion: { pass } }; },
     E09: () => { const r = candidatesWalk(C.sites.map(s => s.id)), pass = r.filter(x => x.pass).map(x => x.id);
       return { result: { card: { rows: tmp(3).concat([['1966 年步行可達', pass.join('、') || '無']]) }, detail: r }, conclusion: { pass } }; },
   };

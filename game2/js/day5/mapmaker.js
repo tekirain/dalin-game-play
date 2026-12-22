@@ -16,7 +16,7 @@
   // 圖層 ↔ 證據：只有該證據有效時才能放上地圖（不讓玩家畫出沒有調查過的東西）
   const LAYERS = [
     { id: 'rail', t: '鐵道', ev: ['E07'], src: '第三日修正後的鐵道', def: true },
-    { id: 'buf', t: '車站與鐵道環域', ev: ['E08'], src: `第三日雙環域：車站 ${L.rStation} m、鐵道 ${L.rRail} m`, proof: true },
+    { id: 'buf', t: '車站與鐵道距離圈', ev: ['E08'], src: `第三日距離圈：車站 ${L.rStation} m、鐵道 ${L.rRail} m`, proof: true },
     { id: 'walk', t: `${YEAR} 年步行路線`, ev: ['E09'], src: '第三日年代路網', proof: true },
     { id: 'change', t: '土地變遷', ev: ['E12', 'E13'], src: '第四日面積比', proof: true },
     { id: 'resid', t: '手繪圖的偏差', ev: ['E05'], src: '第二日配準的偏差；位置偏差是量測結果，原因是推測' },
@@ -47,7 +47,7 @@
     if (!M.sym) return 'sym';
     if (M.sym !== F.answer) return 'wrongsym';
     // 證據鏈（UR-029 §四）：E14 ← E04＋E13。地圖要能說明「為什麼是這裡、不是另外兩處」：
-    //   候選記號（E04）＋土地變遷（E13，分出 A／B）＋車站與鐵道環域或步行路線（E08／E09，排除 C）。只放一層不能完成。
+    //   候選記號（E04）＋土地變遷（E13，分出 A／B）＋車站與鐵道距離圈或步行路線（E08／E09，排除 C）。只放一層不能完成。
     const on = id => M.layers[id] && F.avail[id];
     if (!on('cands')) return 'nocands';
     if (!on('change')) return 'nochange';
@@ -103,7 +103,7 @@
     const leg = [['sq', '車站']];
     if (M.base === '1966') leg.push(['line-soft', `${YEAR} 年道路（案件參考圖）`], ['dash-soft', '高架便道（和路面不相通）']);
     if (on('rail')) leg.push(['rail', '鐵道']);
-    if (on('buf')) leg.push(['wash', `車站 ${L.rStation} m／鐵道 ${L.rRail} m 環域`]);
+    if (on('buf')) leg.push(['wash', `車站 ${L.rStation} m／鐵道 ${L.rRail} m 距離圈`]);
     if (on('walk')) leg.push(['dots', `${YEAR} 年步行路線（車站→候選地塊）`]);
     if (on('change')) leg.push(['red', '建物→空地超過三分之二'], ['grey', '未超過三分之二']);
     if (on('resid')) leg.push(['arrow', '手繪圖偏差（原因是推測）']);

@@ -52,3 +52,33 @@ body:has(.d4-work[data-step="reason"]) .goal-wrap{display:none}
   body:has(.k-work:not([data-step="reason"])) .d4-work.k-work{top:150px}
   body:has(.k-work:not([data-step="reason"])):has(#d4-goal.min) .d4-work.k-work{top:112px}
 }
+/* UR-018：分頁改名「距離圈」後不換行 */
+.k-tabs button{white-space:nowrap;padding-left:14px;padding-right:14px}
+/* UR-044 D1：配準台在窄或矮的畫面（手機直放、橫放、平板直放）一次看一張圖，上方切換；寬畫面不顯示切換鈕，兩張並排照舊 */
+.k-view{display:none}
+@media (max-width:900px),(max-height:520px){
+  .k-work[data-step="k2"] .board{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:6px}
+  .k-view{display:flex;gap:6px;margin:0 0 6px;flex:0 0 auto}
+  @media (max-width:760px){ .k-view{margin-right:52px} }   /* 讓出右上角的關閉鈕，不互相蓋住 */
+  .k-view button{flex:1 1 0;min-height:44px;border:1px solid #b68c5e;border-radius:6px;background:#fbf0da;color:#4c3028;font:400 15px var(--serif,serif);box-shadow:none}
+  .k-view button.on{background:#6d3a26;color:#fbefd3;border-color:#6d3a26}
+  .k-work[data-step="k2"] .k-maps{grid-template-columns:1fr;grid-auto-rows:auto;flex:1 1 auto;min-height:0}
+  .k-work[data-step="k2"] .k-maps[data-view="sketch"] > .kmap:not(.sketch),.k-work[data-step="k2"] .k-maps[data-view="ref"] > .kmap.sketch{display:none}
+  .k-work[data-step="k2"] .k-maps > .kmap{height:100%}
+  .k-work[data-step="k2"] .kmap svg{min-height:0}
+}
+@media (max-width:760px){ .d4-work.k-work[data-step="k2"] .board{height:min(66vh,560px)} }
+@media (max-height:520px) and (min-width:761px){
+  .d4-work.k-work:is([data-step="k2"],[data-step="k3"]){top:56px!important;bottom:64px;grid-template-columns:minmax(0,1fr) 300px}
+  body:has(.k-work:is([data-step="k2"],[data-step="k3"])) .goal-wrap{display:none}
+  /* 第三日（鐵道、距離圈、路網）手機橫放：地圖縮到板面內完整顯示，不被裁掉 */
+  .k-work[data-step="k3"] .board{display:flex;flex-direction:column;min-height:0;padding:6px}
+  .k-work[data-step="k3"] .board > *{flex:0 0 auto}
+  .k-work[data-step="k3"] .board > .k-maps,.k-work[data-step="k3"] .board > .kmap{flex:1 1 auto;min-height:0}
+  .k-work[data-step="k3"] .k-tabs button{min-height:40px;padding:4px 14px}
+  .k-work[data-step="k3"] .kmap{display:flex;flex-direction:column;min-height:0;height:100%}
+  .k-work[data-step="k3"] .kmap svg{min-height:0;flex:1 1 auto;height:auto}
+}
+/* UR-044：距離圈微調鈕 */
+.k-work .rng-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 6px}.k-work .rng-row .rng{flex:1 1 210px;min-width:0;margin:6px 0;white-space:nowrap}.k-work .rng-row .rng input{min-width:60px}   /* 窄欄（手機橫放側欄）時微調鈕換到下一行，標籤不被擠成直排 */
+.k-work .rng-nudge{display:flex;gap:4px;flex:0 0 auto}.k-work .rng-nudge button{min-width:44px;min-height:44px;padding:0;font-size:20px}

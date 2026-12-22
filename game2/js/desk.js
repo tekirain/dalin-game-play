@@ -79,7 +79,10 @@
         <div class="gd-entry"><b>GIS 調查台</b><span>${esc(o.title)}</span></div><p class="gd-goal" id="gd-goal"></p><span class="gd-track" id="gd-track"></span></header>
       <nav class="gd-tools" aria-label="調查工具"></nav>
       <main class="gd-map-wrap"><div class="gd-maps" id="gd-maps"><div id="gd-ma" class="gd-map"></div><div id="gd-mb" class="gd-map" hidden></div></div>
-        <div class="gd-alert" id="gd-alert" hidden role="alertdialog"></div></main>
+        <div class="gd-alert" id="gd-alert" hidden role="alertdialog"></div>
+        <button type="button" class="gd-chip gd-back" id="gd-backchip" hidden>↩ 回到調查區域</button>
+        <div class="gd-pinbar" id="gd-pinbar" hidden><span>圖釘草稿：可拖曳調整</span><button type="button" class="gd-btn" id="gd-pin-del">拿掉</button><button type="button" class="gd-btn primary" id="gd-pin-ok">釘在這裡</button></div>
+        <div class="gd-load" id="gd-load" hidden><img src="art/tools/T03.webp" alt=""><span>正在攤開圖資……</span><small>線上歷史圖磚，第一次需要幾秒</small></div></main>
       <aside class="gd-side"><div class="gd-tabs" role="tablist">${[['task', '任務'], ['layer', '圖層'], ['note', '筆記']].map(([k, t]) => `<button type="button" role="tab" data-tab="${k}">${t}</button>`).join('')}<button type="button" class="gd-fold" id="gd-fold" aria-label="收合面板">»</button></div>
         <section class="gd-pane" data-pane="task" hidden></section><section class="gd-pane" data-pane="layer" hidden></section><section class="gd-pane" data-pane="note" hidden></section></aside>
       <footer class="gd-foot"><span id="gd-coord">點地圖查看經緯度</span><span id="gd-status"></span></footer>
@@ -88,17 +91,17 @@
     // R3.1 UX07：情境工具列只放本次任務用得到的；「工具箱」展開後列出全部 GIS 工具（用不到的會說明，不改變任務判定）
     const CTX = { pin: kinds.has('pin'), draw: kinds.has('line'), measure: kinds.has('measure') };
     const ALL = [['pin', '圖釘'], ['draw', '描線'], ['measure', '量測']];
-    const TOOLS = [['swipe', '捲簾'], ['side', '並排']].concat(ALL, [['home', '範圍'], ['panel', '面板'], ['box', '工具箱'], ['hint', '問小蘭'], ['back', '離開']]);
+    const TOOLS = [['swipe', '捲簾'], ['side', '並排']].concat(ALL, [['home', '回原位'], ['panel', '面板'], ['box', '工具箱'], ['hint', '問小蘭'], ['back', '離開']]);
     q('.gd-tools').innerHTML = TOOLS.map(([k, t]) => `<button type="button" data-tool="${k}" class="${k === 'swipe' ? 'on' : ''} ${has(k) ? '' : 'locked'} ${k in CTX && !CTX[k] ? 'gd-extra' : ''}" title="${t}${has(k) ? '' : '（尚未取得）'}" aria-label="${t}${has(k) ? '' : '（尚未取得）'}">${svg(k)}<span>${has(k) ? t : '未取得'}</span></button>`).join('');
 
     return new Promise(resolve => {
-      A = { lay, hint, get practice() { return practice; }, get maps() { return [mapA, mapB]; }, health, tasks: o.tasks, setTool: k => setTool(k), click: p => onClick(p && p.distanceTo ? p : L.latLng(p)), finishLine: () => finishLine(), toPractice: () => toPractice(), checkFail: () => checkFail() };
+      A = { lay, hint, get practice() { return practice; }, get maps() { return [mapA, mapB]; }, health, tasks: o.tasks, setTool: k => setTool(k), click: p => onClick(p && p.distanceTo ? p : L.latLng(p), true), finishLine: () => finishLine(), toPractice: () => toPractice(), checkFail: () => checkFail() };
       root.__desk = A;   // 測試掛鉤 click：接受 {lat,lng}，轉成與實際地圖點擊相同的 L.LatLng
       // ---------- 地圖 ----------
       function tile(id, pane, map) {
         if (OFF) return null; const l = root.GameMap.baseLayer(id, pane); if (!l) return null;
         const h = health[id] || (health[id] = { good: 0, bad: 0 });
-        l.on('tileload', () => { h.good++; status(); }); l.on('tileerror', () => { h.bad++; status(); checkFail(); });
+        l.on('tileload', () => { h.good++; status(); q('#gd-load').hidden = true; }); l.on('tileerror', () => { h.bad++; status(); checkFail(); });
         l.addTo(map); return l;
       }
       const mkMap = el => { const m = root.GameMap.createMap(el, Object.assign({}, D.cfg, { default_center: ui.view ? ui.view.c : D.cfg.default_center, default_zoom: ui.view ? ui.view.z : 15 }), { maxZoom: 18 });
@@ -118,8 +121,10 @@
         }
         [mapA, mapB].filter(Boolean).forEach(m => {
           m.on('click', e => { q('#gd-coord').textContent = `緯度 ${e.latlng.lat.toFixed(5)}、經度 ${e.latlng.lng.toFixed(5)}（WGS84）`; onClick(e.latlng); });
-          m.on('moveend', () => { ui.view = { c: [m.getCenter().lat, m.getCenter().lng], z: m.getZoom() }; });
+          m.on('moveend', () => { ui.view = { c: [m.getCenter().lat, m.getCenter().lng], z: m.getZoom() };
+            const far = m.getCenter().distanceTo(root.L.latLng(D.cfg.default_center)) > 1500 || m.getZoom() < 13; q('#gd-backchip').hidden = !far; });   // UR-048 C：離開調查區域太遠時出現「回到調查區域」
         });
+        clearPin(); q('#gd-load').hidden = OFF || practice;   // UR-048 C：線上圖磚載入中提示（階段 A 回報的「黑畫面 2 秒」）
         drawOv(); renderAll(); setTimeout(checkFail, 9000);
       }
       let syncing = false;
@@ -151,7 +156,7 @@
           [['retry', '重試'], ['practice', '改用練習圖', true]]);
       }
       function alertBox(html, btns) {
-        const a = q('#gd-alert'); a.hidden = false;
+        const a = q('#gd-alert'); a.hidden = false; q('#gd-load').hidden = true;
         a.innerHTML = `<div class="gd-alert-in">${html}<div class="gd-alert-row">${btns.map(([id, t, p]) => `<button type="button" class="${p ? 'primary' : ''}" data-al="${id}">${t}</button>`).join('')}</div></div>`;
         a.querySelectorAll('[data-al]').forEach(b => b.onclick = () => ({ retry, practice: toPractice, real: toReal, close: () => { a.hidden = true; }, leave: () => close() })[b.dataset.al]());
       }
@@ -167,7 +172,8 @@
         if (!has(k)) return say(`這個工具還沒拿到喔。${k === 'pin' ? '記憶圖釘' : k === 'swipe' || k === 'side' ? '時空透視鏡' : '描圖筆'}要等到調查進行到那一天才會收到。`, 'Thinking');
         const t = cur(); const need = { pin: 'pin', draw: 'line', measure: 'measure' }[k];
         if (need && (!t || t.kind !== need)) return say(t ? `現在的任務不用${k === 'pin' ? '放圖釘' : k === 'draw' ? '描線' : '量測'}。看看「任務」分頁。` : '今天的任務都完成了！');
-        tool = tool === k ? null : k; draft = []; meas = [];
+        tool = tool === k ? null : k; draft = []; meas = []; clearPin();
+        if (tool === 'pin') say('點地圖先放一枚圖釘草稿：可以拖曳調整，或按「拿掉」重放；確定了再按「釘在這裡」。');
         qq('[data-tool=pin],[data-tool=draw],[data-tool=measure]').forEach(b => b.classList.toggle('on', b.dataset.tool === tool));
         lay.classList.toggle('pinning', !!tool); drawOv(); renderPanes();
         if (tool === 'draw') say('沿著舊地圖上的鐵道，一點一點點下去；至少兩個點。描好按「完成這條線」。');
@@ -175,10 +181,20 @@
       }
       const rnd = p => [Math.round(p.lng * 1e6) / 1e6, Math.round(p.lat * 1e6) / 1e6];
       const src = () => practice ? ['練習圖'] : [L0.left, L0.right];
-      function onClick(p) {
+      // UR-048 C：圖釘先放「草稿」（可拖曳、可拿掉），按「釘在這裡」才判定（判定與門檻不變）；誤觸不再直接算一次。
+      // 測試掛鉤 __desk.click 仍然一次完成（等同放下並確認）。
+      let pinDraft = null;
+      function clearPin() { if (pinDraft) { pinDraft.m.remove(); pinDraft = null; } const b = q('#gd-pinbar'); if (b) b.hidden = true; }
+      function placeDraft(p) {
+        const Lf = root.L; if (pinDraft) { pinDraft.m.setLatLng(p); } else {
+          const m = Lf.marker(p, { draggable: true, autoPan: true, icon: Lf.divIcon({ className: 'gd-pinmk draft', html: svg('pin'), iconSize: [36, 36], iconAnchor: [18, 34] }) }).addTo(mapA); pinDraft = { m }; }
+        const b = q('#gd-pinbar'); b.hidden = false; sfx('place');
+      }
+      function onClick(p, confirm) {
         const t = cur(); if (!tool || !t || busy) return;
+        if (tool === 'pin' && t.kind === 'pin' && !confirm) return placeDraft(p);
         if (tool === 'pin' && t.kind === 'pin') {
-          setTool('pin');
+          clearPin(); setTool('pin');
           const ref = REF[t.target], d = p.distanceTo(ll(t.target));
           if (practice) return record(t, { mode: 'practice', verify: 'practice', judge: null, obs: `練習：圖釘距${ref.name}約 ${Math.round(d)} m`, geom: { type: 'Point', coordinates: rnd(p) } }, '記下了（練習）。');
           if (ref.verify !== 'confirmed' || t.observe) return record(t, { mode: 'real', verify: 'observe', judge: 'observe', obs: t.note ? t.note(d) : `觀察・待考證：距${ref.name}約 ${Math.round(d)} m（參考點位待驗證）`, geom: { type: 'Point', coordinates: rnd(p) } }, t.note ? t.note(d) : '記成觀察・待考證。');
@@ -216,7 +232,7 @@
       function record(t, r, msg) {
         R().put(S, t.id, Object.assign({ status: 'done', src: src().concat(t.src || []) }, r)); X.save(); sfx('stamp');
         draft = []; meas = []; drawOv(); renderAll(); say(msg, r.judge === 'ok' ? 'Surprised' : 'Normal');
-        if (!cur()) setTimeout(() => say('今天的真實地方調查完成了！這些紀錄會寫在晚報的「今日真實發現」。'), 50);
+        if (!cur()) setTimeout(() => say('今天的真實地方調查完成了！這些紀錄會寫在晚報的「你的調查成果」。'), 50);
       }
       const hl = {};
       function hint() {
@@ -235,6 +251,8 @@
         const c = cur();
         q('[data-pane=task]').innerHTML = `<ol class="gd-tasks">${o.tasks.map(t => { const r = rec(t.id), lb = R().label(r);
           return `<li class="${isDone(t) ? 'done' : ''} ${t === c ? 'cur' : ''}">${esc(t.title(practice))}${isDone(t) ? ` <span class="tag ${lb.k}">${lb.t}</span>` : ''}
+          ${t === c && (t.find || t.why) ? `<dl class="gd-why">${t.find ? `<dt>要找</dt><dd>${esc(t.find)}</dd>` : ''}${t.why ? `<dt>為什麼</dt><dd>${esc(t.why)}</dd>` : ''}</dl>` : ''}
+          ${t === c ? `<button type="button" class="gd-btn gd-askhint" id="gd-askhint">需要提示嗎？（${(hl[t.id] || 0) % 3 + 1}／3，自己決定要不要看）</button>` : ''}
           ${t.photo ? `<button type="button" class="gd-photo" data-photo="${t.id}"><img src="${t.photo.img}" alt=""><span>現場照片・${esc(t.photo.title)}<small>${esc(t.photo.when)}</small></span></button>` : ''}
           ${t === c && t.kind === 'check' ? `<div class="gd-changes">${t.options.map((x, i) => `<label><input type="checkbox" data-ch="${i}"> ${esc(x)}</label>`).join('')}<button type="button" class="gd-btn" id="gd-chk-ok">記下觀察</button></div>` : ''}
           ${t === c && t.kind === 'line' ? `<div class="gd-row"><span class="small">已描 ${draft.length} 點</span><button type="button" class="gd-btn" id="gd-undo" ${draft.length ? '' : 'disabled'}>退一步</button><button type="button" class="gd-btn primary" id="gd-fin" ${draft.length >= 2 ? '' : 'disabled'}>完成這條線</button></div>` : ''}</li>`; }).join('')}</ol>
@@ -243,6 +261,7 @@
         const ck = q('#gd-chk-ok'); if (ck) ck.onclick = () => { const v = [...qq('[data-ch]')].filter(x => x.checked).map(x => c.options[+x.dataset.ch]);
           if (!v.length) return say('先勾選你看到的東西。沒有標準答案，看到什麼就記什麼。');
           record(c, { mode: practice ? 'practice' : 'real', verify: practice ? 'practice' : 'observe', judge: practice ? null : 'observe', obs: v.join('、'), geom: null }, practice ? '記下了（練習）。' : '記下了。只看影像不能確定原因，所以記成「觀察・待考證」。'); };
+        const ah = q('#gd-askhint'); if (ah) ah.onclick = () => { hint(); renderPanes(); };   // UR-048 C：任務卡上的自選提示（內容與「問小蘭」相同，不標答案）
         const ud = q('#gd-undo'); if (ud) ud.onclick = () => { draft.pop(); drawOv(); renderPanes(); };
         const fn = q('#gd-fin'); if (fn) fn.onclick = finishLine;
         const opt = (ids, v) => ids.map(id => `<option value="${id}" ${id === v ? 'selected' : ''}>${esc(yr(id))}｜${esc(nm(id))}</option>`).join('');
@@ -288,6 +307,9 @@
       T('box').onclick = () => { const on = lay.classList.toggle('gd-full'); T('box').classList.toggle('on', on); T('box').setAttribute('aria-expanded', String(on)); };
       T('box').setAttribute('aria-expanded', 'false');
       T('home').onclick = () => mapA && mapA.setView(D.cfg.default_center, 15);
+      q('#gd-backchip').onclick = () => { if (mapA) mapA.setView(D.cfg.default_center, 15); q('#gd-backchip').hidden = true; };
+      q('#gd-pin-del').onclick = () => clearPin();
+      q('#gd-pin-ok').onclick = () => { if (pinDraft) onClick(pinDraft.m.getLatLng(), true); };
       T('panel').onclick = () => openTab(tab || 'task');
       T('hint').onclick = hint;
       T('back').onclick = close;

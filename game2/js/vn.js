@@ -50,6 +50,7 @@
       <div id="vn-log" class="vn-log" hidden role="dialog" aria-modal="true" aria-label="對話紀錄"><div class="vn-log-hd"><b>對話紀錄</b><button type="button" class="vn-log-x" aria-label="關閉對話紀錄">×</button></div><ol></ol></div>`);
   }
   const STEP_MS = 180;
+  const WORK = '.d4-work, .b5, #modal:not([hidden]), .ov-layer, .gd, #d5-cv, .fx-main';   // UR-048 B：工作畫面
   let now = null;
   /* 3F-3：自動播放、已讀快轉、對話紀錄。自動播放偏好放 sessionStorage；已讀紀錄見下方（存檔選填欄位） */
   const LOG = [], READ_KEY = 'dalin2-vn-read', AUTO_KEY = 'dalin2-vn-auto';
@@ -95,7 +96,14 @@
         if (talk.dataset.side !== side) { tpor.hidden = true; tpor.innerHTML = ''; delete tpor.dataset.src; }
         talk.dataset.side = side; vn.dataset.side = side; talk.dataset.kind = L.kind; vn.dataset.kind = L.kind; vn.dataset.who = who;
         document.body.classList.toggle('talk-keep', L.kind !== 'story');
-        portrait(tpor, who, art(who, L[1], L[2]));
+        // UR-048 B：工作畫面（工作台、彈窗、檢視層、推理板、製圖桌）開著時，操作說明與結果對話改成「小蘭便條」：
+        // 移到上方、縮小，立繪改成框內頭像徽章，不蓋住工具、地圖與結果。劇情對話與房間裡的對話不變。
+        const src = art(who, L[1], L[2]), note = L.kind !== 'story' && !!document.querySelector(WORK);
+        const was = vn.classList.contains('vn-note'); vn.classList.toggle('vn-note', note); talk.classList.toggle('note', note);
+        if (note) { vn.style.setProperty('--face', src ? `url("${new URL(src, location.href).href}")` : 'none'); vn.classList.toggle('has-face', !!src); }   // --face 用絕對網址：CSS 變數裡的相對路徑會以樣式表位置解析
+        // 結果對話：便條晚 0.6 秒出現，先讓玩家看清剛出現的結果；這段時間點擊不會跳過（只在剛進入便條時）
+        if (note && L.kind === 'result' && !was) { vn.classList.add('vn-wait'); T.last = performance.now() + 600; clearTimeout(T.wt); T.wt = setTimeout(() => vn.classList.remove('vn-wait'), 600); }
+        portrait(tpor, who, src);
         w.innerHTML = c.name ? `${esc(c.name)}<small>${esc(c.role)}</small>` : ''; w.hidden = !c.name;
         vn.classList.toggle('narr', !c.name);
         vn.querySelector('.tx').innerHTML = L[1];   // 台詞由程式內文提供（可含 <b>），不放玩家輸入
@@ -106,20 +114,26 @@
         place();
       };
       // 立繪：站在對話框上緣、在對話框左右兩端範圍內；太矮就只留名牌（舊版 11-30 指示）
+      const who0 = () => id((T.lines[T.i] || [])[0]);
       const place = () => {
         const W = innerWidth, H = innerHeight, side = talk.dataset.side, L = T.lines[T.i] || {};
-        tpor.style.height = tpor.style.left = tpor.style.right = tpor.style.bottom = ''; talk.classList.remove('no-por');
+        tpor.style.height = tpor.style.width = tpor.style.left = tpor.style.right = tpor.style.bottom = ''; tpor.classList.remove('crop'); talk.classList.remove('no-por');
+        if (vn.classList.contains('vn-note')) { talk.classList.add('no-por'); return; }   // UR-048 B：便條用框內頭像，不放站立立繪
         if (tpor.hidden || vn.hidden) return;
         const v = vn.getBoundingClientRect(), im = tpor.querySelector('img');
         // UR-033 ②：立繪的落腳點只看「一行字時的對話框上緣」，和這句有幾行無關——句子變長時對話框往上蓋住裙襬，人物本身不動
         const tx = vn.querySelector('.tx'), cs = getComputedStyle(tx), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.8 || 32;
         const top = Math.max(v.top, v.bottom - (v.height - tx.getBoundingClientRect().height + lh));
         const ar = im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : .62, mob = W <= 760, story = L.kind === 'story';
-        const cap = story ? (mob ? Math.min(H * .44, 400) : Math.min(H * .64, 640)) : (mob ? Math.min(H * .3, 260) : Math.min(H * .42, 420));
-        const hgt = Math.min(cap, top - (mob ? 56 : 24), (v.width * .45) / ar);
-        if (hgt < 140) { talk.classList.add('no-por'); return; }
+        const cap = story ? (mob ? Math.min(H * .44, 400) : Math.min(H * .64, 640)) : L.kind === 'result' ? (mob ? Math.min(H * .2, 170) : Math.min(H * .28, 290)) : (mob ? Math.min(H * .3, 260) : Math.min(H * .42, 420));   // 成果對話：立繪更小，不蓋住剛揭曉的東西
+        // UR-034 ④ 人物構圖：劇情對話＝膝上（裁到 78%）、操作／成果對話＝半身（52%）、情感台詞（含淚、林以安懷念微笑）＝胸像特寫（38%）。
+        // 只裁既有立繪的下方，不換圖；落腳點與高度規則不變，所以換句時人物不跳動。
+        const fr = (L[2] === 'Tear' || (who0() === 'yian' && L[2] === 'Smile')) ? .38 : story ? .78 : .52;
+        const hgt = Math.min(fr < .5 ? Math.min(cap, mob ? H * .3 : H * .42) : cap, top - (mob ? 56 : 24), (v.width * .45) * fr / ar);
+        if (hgt < (L.kind === 'result' ? 110 : 140)) { talk.classList.add('no-por'); return; }
         const inset = mob ? 4 : 18;
         tpor.style.height = hgt + 'px'; tpor.style.bottom = (H - top) + 'px';
+        tpor.classList.add('crop'); tpor.style.setProperty('--fr', fr); tpor.style.width = (hgt / fr * ar) + 'px';
         tpor.style[side === 'left' ? 'left' : 'right'] = (side === 'left' ? v.left + inset : W - v.right + inset) + 'px';
       };
       let gone = false, timer = 0;
@@ -154,7 +168,7 @@
         if (gone) return; gone = true; clearTimeout(timer); logOpen(false);
         if (ST && ST.save && ST.S && ST.S.scene !== 'title' && store()) ST.save();   // 已讀隨存檔保存（標題畫面不寫存檔）
         vn.querySelector('.vn-ops').removeEventListener('click', op); vn.removeEventListener('wheel', wheel); pup(); [vn, talk].forEach(x => pons.forEach(([n, f]) => x.removeEventListener(n, f)));
-        vn.hidden = true;
+        vn.hidden = true; vn.classList.remove('vn-note', 'vn-wait'); talk.classList.remove('note');
         vn.removeEventListener('click', next); document.removeEventListener('keydown', next); talk.removeEventListener('click', next);
         window.removeEventListener('resize', place);
         document.body.classList.remove('talking', 'talk-keep');
@@ -189,7 +203,17 @@
   // 對話紀錄：× 或 Esc 關閉（Esc 只關紀錄，不結束對話）
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.vn-log-x')) { e.stopPropagation(); logOpen(false); } }, true);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && logShown()) { e.preventDefault(); e.stopPropagation(); logOpen(false); } }, true);
-  const busy = () => !!now;
+  // UR-048 A（P1-4）：對話進行中，場景按鈕會忽略點擊，玩家以為當機（P16-R2 #48、#52、#58）。
+  // 只在「當下這次點擊」被擋下時（window.event 是點擊、且不在對話框內）讓對話框閃一下並提示，不改任何流程；計時器裡的呼叫不受影響。
+  let nudgeT = 0;
+  function nudge() {
+    const vn = document.getElementById('vn'); if (!vn || vn.hidden || performance.now() - nudgeT < 700) return;
+    nudgeT = performance.now(); vn.classList.remove('vn-nudge'); void vn.offsetWidth; vn.classList.add('vn-nudge');
+    const nx = vn.querySelector('.nx'); if (nx) { nx.dataset.tip = '先看完這段對話'; clearTimeout(nudge.t); nudge.t = setTimeout(() => { delete nx.dataset.tip; vn.classList.remove('vn-nudge'); }, 1400); }
+  }
+  // 根因：對話時全畫面的 .talk-layer 背景罩擋住場景（只推進對話、不開物件），玩家以為點了沒反應 → 點到背景罩時同樣給提示
+  document.addEventListener('click', e => { if (now && e.target && e.target.closest && e.target.closest('.talk-layer') && !e.target.closest('#vn,#vn-log')) nudge(); }, true);
+  const busy = () => { if (now) { const e = typeof window !== 'undefined' && window.event; if (e && (e.type === 'click' || e.type === 'pointerup') && !(e.target && e.target.closest && e.target.closest('#vn,#vn-log'))) nudge(); } return !!now; };
   /** 略過演出：立刻結束目前的對話（等待中的 Promise 照常完成） */
   const cancel = () => { if (now && now.end) now.end(); };
   window.G2Vn = { say, busy, cancel, CAST, log: () => LOG.slice(), useStore, auto: v => { if (v !== undefined) setAuto(v); return auto; } };

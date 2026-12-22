@@ -12,6 +12,32 @@
   const ART = '../assets/';
 
   // 小型紙張對話框（同舊版 paper()）
+  /** UR-050（D5）：正式製作人員名錄。姓名與分工依製作人 2026-12-20 提供，順序不變；未確認的授權不標成已取得 */
+  const ROLES = [['專案統籌', '莊昆翰、蔣嘉芸'], ['遊戲企劃', '蔣嘉芸'], ['劇情與世界觀設計', '蔣嘉芸'], ['GIS 資料與歷史研究', '蔣嘉芸'], ['遊戲程式開發', '莊昆翰'], ['美術與視覺設計', '莊昆翰、蔣嘉芸'], ['介面與互動設計', '莊昆翰'], ['現地調查與攝影', '莊昆翰、蔣嘉芸']];
+  const ST = { ok: ['已確認', 'ok'], wip: ['確認中', 'wip'], tbd: ['待確認', 'tbd'] };
+  const src = (h, items) => `<section class="cr-grp"><h3>${h}</h3><dl>${items.map(([n, d, s]) => `<div><dt>${n}${s ? ` <span class="cr-st ${ST[s][1]}">${ST[s][0]}</span>` : ''}</dt><dd>${d}</dd></div>`).join('')}</dl></section>`;
+  const CREDITS = `<div class="cr"><div class="cr-tabs" role="tablist" aria-label="製作名錄">
+      <button type="button" class="cr-tab" role="tab" data-k="team" aria-selected="true">製作團隊</button><button type="button" class="cr-tab" role="tab" data-k="ai" aria-selected="false" tabindex="-1">AI 輔助製作</button><button type="button" class="cr-tab" role="tab" data-k="src" aria-selected="false" tabindex="-1">素材與授權</button></div>
+    <section class="cr-page" data-k="team" role="tabpanel">
+      <p class="cr-work">《塵封的財富》<small>大林秘藏事件 — CASE No. 1</small></p>
+      <div class="cr-lead"><span>共同製作</span><b>莊昆翰<i>・</i>蔣嘉芸</b></div>
+      <dl class="cr-roles">${ROLES.map(([r, n]) => `<div><dt>${r}</dt><dd>${n}</dd></div>`).join('')}</dl>
+    </section>
+    <section class="cr-page" data-k="ai" role="tabpanel" hidden>
+      <p class="cr-lede">本作由上述製作團隊企劃、撰寫與完成；以下 AI 工具為輔助製作工具，不列為製作者。</p>
+      ${src('使用的 AI 工具', [['Claude（Anthropic）', '協助程式開發與除錯、自動測試與驗收腳本、企劃與研究文件整理、文字修改建議。內容方向與定稿由製作團隊決定。'], ['ChatGPT（OpenAI）', '協助製作部分美術素材，包含 GIS 工具收藏卡插畫；各素材的製作方式逐項確認中。', 'wip'], ['Codex（OpenAI）', '協助程式與流程審查、開發環境檢查。']])}
+      ${src('尚待確認', [['漫畫、角色立繪與其他美術素材', '製作方式與來源待製作團隊確認，確認前不推定。', 'tbd']])}
+    </section>
+    <section class="cr-page" data-k="src" role="tabpanel" hidden>
+      ${src('GIS 地圖圖資', [['中央研究院人社中心 GIS 專題中心', '歷史地圖線上圖磚（只在線上瀏覽，不下載保存）', 'wip'], ['內政部國土測繪中心', '現代地圖線上圖磚（只在線上瀏覽，不下載保存）', 'wip']])}
+      ${src('歷史文獻與研究', [['糖廠沿革與地名資料', '依公開文獻與網頁整理，遊戲內各筆標示出處與驗證狀態；人物與劇情為虛構。']])}
+      ${src('現地照片', [['莊昆翰、蔣嘉芸', '2026 年現地調查拍攝']])}
+      ${src('漫畫、角色立繪與遊戲美術', [['開場與結尾漫畫、角色立繪、場景與介面素材', '來源與授權待確認', 'tbd'], ['GIS 工具收藏卡插畫', '以 ChatGPT 協助製作', 'wip']])}
+      ${src('字型', [['宇文天穹 ThenKhung', 'SIL Open Font License 1.1（授權文件隨附）', 'ok'], ['Hina Mincho', 'SIL Open Font License 1.1（授權文件隨附）', 'ok'], ['Cormorant Garamond', 'SIL Open Font License 1.1（授權文件隨附）', 'ok'], ['明朝體 Ming A', '使用授權確認中', 'wip'], ['Noto Sans／Serif TC、LXGW WenKai TC、IBM Plex Mono、Old Standard TT', '授權待逐一確認', 'tbd']])}
+      ${src('音樂與音效', [['音效', '由遊戲程式即時合成，未使用外部音檔'], ['背景音樂', '本版本未使用']])}
+      ${src('其他第三方資源', [['Leaflet', '開源地圖函式庫（BSD 2-Clause，授權文件隨附）', 'ok']])}
+    </section></div>`;
+
   function paper(title, html, buttons) {
     return new Promise(res => {
       const d = document.createElement('div'); d.className = 'op-modal'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', title);
@@ -63,7 +89,11 @@
         box.onchange = () => { try { localStorage.setItem(MOTION_KEY, box.checked ? 'reduce' : 'full'); } catch (e) {} applyMotion(); };
         return p;
       },
-      credits: () => paper('製作團隊', '<p>企劃、劇情、史料與 GIS 圖資：專案團隊</p><p>漫畫、角色立繪與介面素材：專案提供的美術素材</p><p>GIS 工具收藏卡插畫：專案以 ChatGPT 製作</p><p>線上地圖圖磚：中央研究院人社中心 GIS 專題中心、內政部國土測繪中心（只在線上瀏覽，不下載保存；使用授權確認中）</p><p>現地照片：專案團隊 2026 年拍攝</p><p>字型：宇文天穹（SIL Open Font License 1.1）、明朝體 Ming A（使用授權確認中）</p>', []),
+      credits: () => { const P = paper('製作團隊', CREDITS, []); const m = document.querySelector('.op-modal:last-of-type'); if (m) { m.classList.add('cr-modal');
+          const tabs = [...m.querySelectorAll('.cr-tab')], pages = [...m.querySelectorAll('.cr-page')];
+          const pick = k => { tabs.forEach(t => { const on = t.dataset.k === k; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; }); pages.forEach(pg => { pg.hidden = pg.dataset.k !== k; }); m.querySelector('.op-paper').scrollTop = 0; };
+          tabs.forEach((t, i) => { t.onclick = () => pick(t.dataset.k); t.onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { const n = tabs[(i + d + tabs.length) % tabs.length]; pick(n.dataset.k); n.focus(); } }; }); }
+        return P; },
       info: () => paper('遊戲背景資訊', '<p>現代的大林，偵探與助手小蘭收到一封褪色的舊信、一張殘缺的手繪圖，和一只帶有三枚黃銅印記的木箱。信上寫的地方，現在似乎已經找不到了。</p><p>委託人五日後來訪。在那之前，要用嘉義大林糖廠的史料與地圖，把這張記憶地圖找回來。</p><p class="fic">人物與劇情為虛構；糖廠歷史、地圖與 GIS 資料取自真實來源，並標示驗證狀態。</p>', [])
     };
     document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => M[b.dataset.m]().then(() => b.focus()));

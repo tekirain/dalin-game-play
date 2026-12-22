@@ -88,7 +88,6 @@
     const q = Q(); if (q.seen.yianAM) return; q.seen.yianAM = 1; save(); sfx('drawer');
     await say([['narr', '叩、叩。門口站著一位年輕女性，懷裡抱著一本布面相簿。'],
       ['yian', '早安……我是林以安。家裡的老相簿找到了，想說早點拿過來。'],
-      ['alan', '林小姐！請進請進。', 'Surprised'],
       ['yian', '（看見桌上的紀錄）啊……我是不是來得太早了。'],
       ['me', '不會。我們今天要把四天的調查畫成一張地圖。畫好之前，結論先不說——想讓妳用自己的眼睛看。', 'Smile'],
       ['yian', '好。那我在旁邊翻相簿，等你們。'],
@@ -98,27 +97,23 @@
   /** 49 號 r2 §4.2：地圖完成後回到事務所，林以安看地圖（偏差只說量得到多少）→ 三句家族傳聞 → 明天一起開箱 */
   async function yianMap() {
     const q = Q(); q.seen.yianMap = 1; save();
-    await say([['narr', '林以安放下相簿，走到製圖桌前。'],
-      ['yian', '（看著地圖，很久沒有說話）……這是，外婆等過的地方？', 'Smile'],
+    await say([['yian', '（放下相簿，看著地圖，很久沒有說話）……這是，外婆等過的地方？', 'Smile'],
       ['me', '這是我們從證據推出來的地方。離車站和鐵道多遠、沿著當年的路走不走得到、後來土地怎麼變——三樣都指向這裡。', 'Thinking'],
       ['yian', '外婆的手繪圖上，這一帶畫得最歪……是因為記得最深，還是因為記不清楚？', 'Smile'],
       ['me', '地圖只能告訴我們「歪了多少」。為什麼歪，地圖回答不了。', 'Thinking'],
       ['alan', '也許永遠不會知道了。不過，她為什麼想讓人找到這裡……說不定箱子裡會有答案。', 'Normal'],
-      ['yian', '……家裡人一直說的，好像都對，又好像都不對。我想跟你們說說，家裡流傳的三句話。', 'Smile'],
-      ['yian', '媽媽說，外婆常講「在聽得到火車的地方等」。', 'Smile'],
+      ['yian', '……家裡流傳著三句話，好像都對，又好像都不對。媽媽說，外婆常講「在聽得到火車的地方等」。', 'Smile'],
       ['alan', '車站附近，聽得到火車的地方……其實有好幾個呢。', 'Thinking'],
       ['yian', '（笑了一下）所以我們從來沒找到。', 'Smile'],
       ['yian', '（翻開相簿，指著一張全家福）還有這棵樹。家裡人都說「那裡有一棵大樹」。小時候，我以為只要找到樹，就找到了。', 'Smile'],
       ['me', '樹會長大，也會被砍掉。可是照片裡的人，站得很近。', 'Smile'],
-      ['yian', '……嗯。她們都在笑。', 'Smile'],
-      ['yian', '最後一句是「舊工場那邊」。舅舅他們每次都往現在的工廠區找。', 'Smile'],
+      ['yian', '……嗯。她們都在笑。最後一句是「舊工場那邊」。舅舅他們每次都往現在的工廠區找。', 'Smile'],
       ['alan', '第一天我們查到，地名會跟著年代改呢。外婆說的「舊工場」，不一定是現在叫這個名字的地方。', 'Curious'],
-      ['yian', '原來我們一直用現在的地圖，在找外婆那時候的地方。', 'Smile'],
-      ['yian', '這三句話，能證明什麼嗎？', 'Smile'],
+      ['yian', '原來我們一直用現在的地圖，在找外婆那時候的地方。這三句話，能證明什麼嗎？', 'Smile'],
       ['me', '證明不了位置。但它們證明了一件事——你們家，一直有人記得她在等。', 'Smile'],
       ['yian', '（把相簿抱緊）……明天開箱的時候，可以讓我也在場嗎？我想和你們一起打開它。', 'Smile'],
       ['alan', '當然！那本來就是給妳的。', 'Smile']]);
-    if (!drafted()) { await say([['alan', '在那之前，還有一件事。把四天的證據全部攤在推理板上，從頭推一次，寫成推理草稿——明天開箱時，要讓林以安小姐看得懂我們是怎麼找到這裡的。', 'Curious']]); render(); }
+    if (!drafted()) { await say([['alan', '開箱前還有一件事——在推理板上把四天的證據從頭推一次，寫成推理草稿，讓林以安小姐看得懂我們是怎麼找到這裡的。', 'Curious']]); render(); }
   }
   async function openChest() {
     const q = Q(), first = !q.seen.chest; q.seen.chest = 1; save(); sfx('drawer');
@@ -134,6 +129,7 @@
     if (first && lit.every(Boolean)) await say([['alan', '第三個凹槽——「變遷」，真的亮起來了！', 'Surprised'], ['me', '舊工場拆掉、變成空地的那一塊。四天前，我們連它在哪都不知道。', 'Smile'],
       ['alan', '可是箱子還是打不開……原來那個小地圖框，是留給我們的地圖的。', 'Thinking']]);
   }
+  root.G2Scene && root.G2Scene.goalSync && root.G2Scene.goalSync(() => S().day === 5, () => goalChip());   // UR-048 A（P2-1）
   function goalChip() {
     root.G2Scene.goalPanel($('#scene'), `<small>今日目標</small>${!mapped() ? '為林以安畫一張調查地圖' : !Q().seen.yianMap ? '請林以安看看你的地圖' : !drafted() ? '在推理板寫下最終推理草稿' : '推理草稿寫好了。可以從門口結束今天'}`, () => X.openNotebook('goal'), []);
   }
@@ -155,8 +151,13 @@
     if (!Q().seen.mapIntro) { Q().seen.mapIntro = 1; save(); say([['alan', '最後一件事：為她畫一張地圖。', 'Curious'], ['alan', '要放哪些調查成果、取什麼名字、用什麼樣式，都由你決定。比例尺、指北、來源這些麻煩的，我來寫。', 'Normal']]); }
   }
   const draw = () => { if (cv) MM.draw(cv, Q().map, F()); };
-  function change(fn, snd) { const q = Q(); fn(q.map); if (q.mapDone) q.mapDone = 0; save(); sfx(snd || 'pencil'); draw(); side(); goalBar(); }
-  function placeSym(id) { change(m => { m.sym = id; }, 'place'); const f = F();
+  // UR-048 E：誤觸可「復原上一步」（只記在畫面上一步，不寫入存檔）；每次修改在地圖角落短暫標出改了什麼（手機上地圖小，看不出哪裡變了）
+  let prev = null, ribT = 0;
+  function ribbon(t) { const p = document.querySelector('.d5-paper'); if (!p || !t) return; let r = p.querySelector('.d5-rib'); if (!r) { r = document.createElement('span'); r.className = 'd5-rib'; r.setAttribute('aria-live', 'polite'); p.appendChild(r); }
+    r.textContent = t; r.classList.remove('on'); void r.offsetWidth; r.classList.add('on'); clearTimeout(ribT); ribT = setTimeout(() => r.classList.remove('on'), 1800); }
+  function change(fn, snd, what) { const q = Q(); prev = { map: JSON.parse(JSON.stringify(q.map)), done: q.mapDone }; fn(q.map); if (q.mapDone) q.mapDone = 0; save(); sfx(snd || 'pencil'); draw(); side(); goalBar(); ribbon(what); }
+  function undo() { if (!prev) return; const q = Q(), p = prev; prev = null; q.map = p.map; q.mapDone = p.done; save(); sfx('paper'); draw(); side(); goalBar(); ribbon('↶ 已復原上一步'); }
+  function placeSym(id) { change(m => { m.sym = id; }, 'place', `會合符號 → ${id}`); const f = F();
     if (id === f.answer) AL(`放在 ${id}。和推理板上的結論一致。`, 'Normal'); else AL(`放在 ${id}……可是推理板上，${id} 已經被證據排除了。地圖要和推理一致喔。`); }
   function side() {
     const q = Q(), M = q.map, f = F(), box = $('#d5-side'); if (!box) return;
@@ -171,22 +172,22 @@
       <section><h3><i>6</i>樣式</h3><div class="chips">${Object.entries(MM.STYLES).map(([k, s]) => `<button type="button" class="chip sw sw-${k} ${M.style === k ? 'on' : ''}" data-style="${k}" aria-pressed="${M.style === k}">${s.t}</button>`).join('')}</div></section>
       <section><h3><i>7</i>留一句話（可不寫）</h3><div class="chips">${['林以安', '林月琴'].map(n => chip('to', n, '給' + n, M.to === n)).join('')}</div>
         <input id="d5-note" maxlength="30" placeholder="30 字內" value="${esc(M.note)}" aria-label="留給她的一句話"><div class="chips">${MM.NOTES[M.to].map(t => chip('note', t, t, M.note === t)).join('')}</div></section>
-      <div class="acts"><button type="button" class="primary" id="d5-done">${q.mapDone ? '已完成・再請小蘭看一次' : '完成地圖（請小蘭看看）'}</button><button type="button" id="d5-png">存成圖片（PNG）</button><button type="button" class="ghost" id="d5-reset">重新開始這張圖</button></div>`;
-    $$('#d5-side [data-title]').forEach(b => b.onclick = () => change(m => { m.title = b.dataset.title; }));
+      <div class="acts"><button type="button" class="ghost" id="d5-undo" ${prev ? '' : 'disabled'}>↶ 復原上一步</button><button type="button" class="primary" id="d5-done">${q.mapDone ? '已完成・再請小蘭看一次' : '完成地圖（請小蘭看看）'}</button><button type="button" id="d5-png">存成圖片（PNG）</button><button type="button" class="ghost" id="d5-reset">重新開始這張圖</button></div>`;
+    $$('#d5-side [data-title]').forEach(b => b.onclick = () => change(m => { m.title = b.dataset.title; }, null, `標題：${b.dataset.title}`));
     $('#d5-title').onchange = e => change(m => { m.title = e.target.value.slice(0, 16).trim(); });
     $('#d5-title').oninput = e => { Q().map.title = e.target.value.slice(0, 16); draw(); };
-    $$('#d5-side [data-base]').forEach(b => b.onclick = () => change(m => { m.base = b.dataset.base; }, 'paper'));
-    $$('#d5-side [data-layer]').forEach(b => b.onchange = () => { change(m => { m.layers[b.dataset.layer] = b.checked; }, 'card');
+    $$('#d5-side [data-base]').forEach(b => b.onclick = () => change(m => { m.base = b.dataset.base; }, 'paper', b.dataset.base === 'paper' ? '底圖：素紙' : '底圖：1966 年案件參考圖'));
+    $$('#d5-side [data-layer]').forEach(b => b.onchange = () => { change(m => { m.layers[b.dataset.layer] = b.checked; }, 'card', `${b.checked ? '＋' : '－'} ${MM.LAYERS.find(l => l.id === b.dataset.layer).t}`);
       if (b.dataset.layer === 'resid' && b.checked) AL('偏差箭頭會標成「原因是推測」。它讓人注意 A，但不能證明會合棚在那裡。'); });
-    $$('#d5-side [data-label]').forEach(b => b.onclick = () => change(m => { m.labels[b.dataset.label] = !m.labels[b.dataset.label]; }));
+    $$('#d5-side [data-label]').forEach(b => b.onclick = () => change(m => { m.labels[b.dataset.label] = !m.labels[b.dataset.label]; }, null, `${Q().map.labels[b.dataset.label] ? '－' : '＋'} 標示 ${b.textContent}`));
     $$('#d5-side [data-sym]').forEach(b => b.onclick = () => placeSym(b.dataset.sym));
-    $$('#d5-side [data-style]').forEach(b => b.onclick = () => change(m => { m.style = b.dataset.style; }, 'paper'));
+    $$('#d5-side [data-style]').forEach(b => b.onclick = () => change(m => { m.style = b.dataset.style; }, 'paper', `樣式：${MM.STYLES[b.dataset.style].t}`));
     $$('#d5-side [data-to]').forEach(b => b.onclick = () => change(m => { m.to = b.dataset.to; if (!MM.NOTES[m.to].includes(m.note) && MM.NOTES[b.dataset.to === '林以安' ? '林月琴' : '林以安'].includes(m.note)) m.note = ''; }));
     $$('#d5-side [data-note]').forEach(b => b.onclick = () => change(m => { m.note = b.dataset.note; }));
     $('#d5-note').onchange = e => change(m => { m.note = e.target.value.slice(0, 30).trim(); });
     $('#d5-note').oninput = e => { Q().map.note = e.target.value.slice(0, 30); draw(); };
-    $('#d5-done').onclick = review; $('#d5-png').onclick = png;
-    $('#d5-reset').onclick = () => { change(m => { Object.assign(m, MM.fresh()); }, 'paper'); AL('重新來過。先替這張地圖想個名字吧。', 'Curious'); };
+    $('#d5-done').onclick = review; $('#d5-png').onclick = png; $('#d5-undo').onclick = undo;
+    $('#d5-reset').onclick = () => { change(m => { Object.assign(m, MM.fresh()); }, 'paper', '重新開始'); AL('重新來過。先替這張地圖想個名字吧。（按錯了的話，按「復原上一步」可以找回剛才的圖。）', 'Curious'); };
   }
   const goalBar = () => { if ($('#goal-wrap')) goalChip(); };
   const WHY = {
@@ -196,7 +197,7 @@
     wrongsym: '會合符號的位置和推理的結論不一樣。地圖要和證據說的一樣。',
     nocands: '少了手繪圖上的三個記號，林以安會看不出「本來有哪幾個可能」。把「三個候選記號」放上去吧。',
     nochange: '為什麼不是另一塊地？只有土地變遷能說明——舊工場拆掉、變成空地的是哪一塊。把「土地變遷」放上去吧。',
-    nodist: '第三個記號為什麼被排除？信上說離車站、離鐵道都不遠。放上「車站與鐵道環域」或「步行路線」，她就看得懂了。'
+    nodist: '第三個記號為什麼被排除？信上說離車站、離鐵道都不遠。放上「車站與鐵道距離圈」或「步行路線」，她就看得懂了。'
   };
   function review() {
     const q = Q(), M = q.map, f = F(), why = MM.block(M, f);
@@ -211,7 +212,18 @@
     q.mapDone = 1; q.mapAt = new Date().toISOString(); S().collections.MAP5 = 1; refreshDraft(); save(); sfx('stamp'); draw(); side(); goalBar();
     const n = layers.length + Object.values(M.labels).filter(Boolean).length;
     AL(n > 12 ? '完成了！東西有點多——林以安會不會一下子看不清楚？想精簡也可以，不改也很好。' : !M.note ? '完成了！比例尺、圖例、來源都寫好了。要不要再留一句話給她？（不寫也可以）' : `完成了！「${M.note}」——她一定會懂的。`, 'Surprised');
-    if (first) setTimeout(() => { if (!root.G2Vn.busy()) say([['me', '地圖收進手帖了。明天，就把它放進木箱上的那個小框裡。', 'Smile']]); }, 50);
+    if (first) setTimeout(async () => { await showcase(); if (!root.G2Vn.busy()) say([['me', '地圖收進手帖了。明天，就把它放進木箱上的那個小框裡。', 'Smile']]); }, 50);
+  }
+  // UR-048 E：第一次完成時，把玩家自己畫的地圖裱起來看一次（沿用 G2View 物件檢視；只展示，不改任何選項或證據）
+  async function showcase() {
+    while (root.G2Vn.busy()) await new Promise(r => setTimeout(r, 120));
+    if (Q().step !== 'map' || !document.querySelector('#d5-cv')) return false;   // 玩家已離開製圖桌就不展示
+    const M = Q().map, src = mapImage(); if (!src || !root.G2View) return;
+    await root.G2View.open({ kind: 'paper', img: src, alt: `你畫的調查地圖「${M.title}」`, kicker: '黃昏事務所・調查地圖',
+      title: M.title, label: '<span class="d5-done-stamp" aria-hidden="true">製圖<br>完成</span>',
+      html: `<p>這張地圖上的每一條線，都是你這五天親手查出來的：${MM.LAYERS.filter(l => M.layers[l.id] && F().avail[l.id]).map(l => esc(l.t)).join('、')}。</p>${M.note ? `<p class="d5-show-note">「${esc(M.note)}」——給${esc(M.to)}</p>` : ''}`,
+      note: '已收進黃昏手帖。之後還可以回製圖桌修改。',
+      actions: [{ id: 'png', label: '存成圖片（PNG）', keep: true, fn: () => { png(); return false; } }, { id: 'ok', label: '收進手帖', primary: true }] });
   }
   function png() { if (!cv) return; const a = document.createElement('a'); a.download = `${(Q().map.title || '調查地圖').replace(/[\\/:*?"<>|]/g, '')}.png`; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); sfx('paper'); X.toast('地圖已存成圖片。'); }
   /** 依存檔重畫一張地圖（手帖、結案報告書、通關後重看共用；不存圖片進存檔，避免存檔過大） */

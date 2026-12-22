@@ -10,8 +10,8 @@
   const ld = store.load();
   let S = ld.state ? GS.normalize(ld.state, { allowTest: DEV }) : GS.blank();
   const hasSave = !!ld.state;
-  const save = () => { const r = store.save(S); if (r && r.ok === false && !r.skipped) toast(store.info().message); };
-  let tt; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2600); }
+  const save = () => { const r = store.save(S); if (r && r.ok === false && !r.skipped) toast(store.info().message); document.dispatchEvent(new CustomEvent('g2:saved')); };   // UR-048 A（P2-1）：通知目標便箋同步
+  let tt; function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), Math.min(7000, Math.max(2600, 1400 + String(t).length * 110))); }   // UR-041：依字數給閱讀時間（2.6～7 秒），長句不會一閃而過
   const T = id => TOOLS.find(t => t.id === id);
 
   // GDD V0.3「五句信件（虛構台詞草案）」：各日結算揭曉；終章另定
@@ -115,7 +115,11 @@
   function bagBtn() { const got = TOOLS.filter(t => CARD.stateOf(S, t) !== 'locked').length, rest = TOOLS.length - got;
     return `<span class="tool-rest" aria-label="還有 ${rest} 件工具沒拿到">${rest ? `<span class="env"></span>×${rest}` : ''}</span><button type="button" class="tbag" id="tool-bag" aria-expanded="false" aria-label="偵探工具袋：${got} 件工具"><img src="../assets/img/toolbag.svg" alt=""><span>工具袋 ${got}</span></button>`; }
   /** R3.1：場景中取得工具後（G2Scene 發出 g2:tool）只重畫工具列，不重畫場景 */
-  document.addEventListener('g2:tool', () => { const bar = $('.toolbar'); if (bar) { bar.innerHTML = TOOLS.map(toolBtn).join('') + bagBtn(); bindBar(); } });
+  document.addEventListener('g2:tool', e => { const bar = $('.toolbar'); if (bar) { bar.innerHTML = TOOLS.map(toolBtn).join('') + bagBtn(); bindBar();
+    // UR-048 A（P2-8）：新工具捲到看得見的地方並閃幾下（手機工具列要橫向捲動才看得到；D7、#52、#54）
+    const id = e.detail && e.detail.id, b = id && bar.querySelector(`[data-tool="${id}"]`); if (b) { if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2; const flash = (n = 0) => { if (document.body.classList.contains('talking') && n < 100) return setTimeout(() => flash(n + 1), 300);   // 對話時工具列隱藏：等對話結束才閃，玩家才看得到
+      const tb = $('.toolbar'), x = tb && tb.querySelector(`[data-tool="${id}"]`); if (!x) return;   // 場景重畫後工具列可能換新，重新找按鈕
+      if (tb.scrollWidth > tb.clientWidth) tb.scrollLeft = x.offsetLeft - (tb.clientWidth - x.offsetWidth) / 2; x.classList.add('fresh'); setTimeout(() => x.classList.remove('fresh'), 4200); }; b.classList.add('fresh'); flash(); } } });
   function toolBtn(t) {
     const st = CARD.stateOf(S, t);
     if (st === 'locked') return `<button type="button" class="tool locked" disabled aria-label="未取得的工具"><span class="env"></span><span>未開封</span></button>`;
@@ -131,7 +135,7 @@
   const sfx = n => window.Sfx && Sfx.play(n);
   function openSettings() {
     sfx('paper');
-    const p = window.G2Front.paper('設置', `<div class="set-row"><span>音效</span>${window.Sfx ? Sfx.control({ text: true }) : ''}</div><label class="op-check"><input type="checkbox" id="op-motion2" ${window.G2Front.reduced() ? 'checked' : ''}> 減少場景動畫</label><label class="set-row" for="op-toolbar"><span>工具列（試作）</span><select id="op-toolbar">${[['', 'A 原本（全部格子）'], ['got', 'B 只顯示已取得'], ['bag', 'C 偵探工具袋']].map(([v, t]) => `<option value="${v}" ${tbMode() === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="op-check"><input type="checkbox" id="op-vnauto" ${window.G2Vn.auto() ? 'checked' : ''}> 對話自動播放</label><p class="small">對話中：點一下或按 Enter 繼續；看過的句子，按住對話框（或 Ctrl）可以快轉；在對話框往上滑、滑鼠滾輪往上或按 L，可以看對話紀錄。</p>${window.G2Comic ? '<div class="row"><button type="button" class="ghost" id="set-comic">重看開場漫畫</button></div>' : ''}<p class="small">進度會自動保存在這台瀏覽器（${DEV ? '測試存檔' : '2.0 存檔'}）。</p>`, [{ label: '回主選單' }, { label: '繼續調查', ghost: true }]);
+    const p = window.G2Front.paper('設置', `<div class="set-row"><span>音效</span>${window.Sfx ? Sfx.control({ text: true }) : ''}</div><label class="op-check"><input type="checkbox" id="op-motion2" ${window.G2Front.reduced() ? 'checked' : ''}> 減少場景動畫</label><label class="set-row" for="op-toolbar"><span>工具列樣式</span><select id="op-toolbar">${[['', '全部格子（預設）'], ['got', '只顯示已取得的工具'], ['bag', '偵探工具袋（收在右下）']].map(([v, t]) => `<option value="${v}" ${tbMode() === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="op-check"><input type="checkbox" id="op-vnauto" ${window.G2Vn.auto() ? 'checked' : ''}> 對話自動播放</label><p class="small">對話中：點一下或按 Enter 繼續；看過的句子，按住對話框（或 Ctrl）可以快轉；在對話框往上滑、滑鼠滾輪往上或按 L，可以看對話紀錄。</p>${window.G2Comic ? '<div class="row"><button type="button" class="ghost" id="set-comic">重看開場漫畫</button></div>' : ''}<p class="small">進度會自動保存在這台瀏覽器（${DEV ? '測試存檔' : '2.0 存檔'}）。</p>`, [{ label: '回主選單' }, { label: '繼續調查', ghost: true }]);
     const m = document.querySelector('.op-modal:last-of-type'); if (m && window.Sfx) Sfx.wire(m);
     const va = document.querySelector('#op-vnauto'); if (va) va.onchange = () => window.G2Vn.auto(va.checked);
     const sc = document.querySelector('#set-comic'); if (sc) sc.onclick = () => { const x = sc.closest('.op-modal').querySelector('.op-x'); if (x) x.click(); opening(true); };   // UR-001：從場景移到設定

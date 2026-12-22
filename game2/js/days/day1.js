@@ -103,6 +103,7 @@
   const GOAL = { 0: '看看委託人留下的東西，決定要不要接下這個案子。', 1: '信上的「那座舊工場」是哪裡？在林月琴記憶的年代叫什麼？案件要用哪張圖來找？' };
   function moves() { const q = Q(); if (day() !== 1 || q.step !== q.room || closed(1)) return []; const v = Object.assign({ office: true }, q.visited);
     return [['office', '事務所'], ['archive', '資料室']].filter(([k]) => k !== q.room && v[k]).map(([k, label]) => ({ id: k, label, go: () => go(k) })); }
+  window.G2Scene && window.G2Scene.goalSync && window.G2Scene.goalSync(() => day() <= 1, () => goalChip());   // UR-048 A（P2-1）
   function goalChip() { window.G2Scene.goalPanel($('#scene'), `<small>今日目標</small>${closed(day()) ? (day() ? '今天的調查已經結案' : '已經接下委託') : GOAL[day()] + window.G2Hints.nextHtml(RULES())}`, () => X.openNotebook('goal'), moves()); }
   function flavor(key, lines) { const q = Q(), n = q.env[key] = (q.env[key] || 0) + 1; save(); return say([lines[(n - 1) % lines.length]]); }
 
@@ -130,7 +131,7 @@
       <nav class="dock-more" style="display:flex" aria-label="其他物件">${more.map(([k, t]) => `<button type="button" data-go="${k}" ${k === 'comic' ? 'id="dk-comic"' : ''}>${t}</button>`).join('')}</nav></div></section>`;
     const room = el.querySelector('.room');
     window.G2Scene.roomFx(room, { S: S() }); window.G2Scene.breathe(room, 'office' + d);
-    room.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { if (window.G2Vn.busy()) return; room.dataset.press = b.dataset.go; sfx('place'); await wait(260); delete room.dataset.press; OFFICE[b.dataset.go](); });
+    room.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { if (room.dataset.press || window.G2Vn.busy()) return; room.dataset.press = b.dataset.go;   /* UR-048 A：連點不重複觸發 */ sfx('place'); await wait(260); delete room.dataset.press; OFFICE[b.dataset.go](); });
     room.querySelectorAll('.dock-main [data-for]').forEach(b => b.onclick = () => { const t = $('#' + b.dataset.for); if (t) t.click(); });
     window.G2Scene.bindPicks(el, { S: S(), day: d, items: PICK0(), save, busy: () => window.G2Vn.busy(), after: () => { render(); afterNotebook(); } });
     if (!q.seen.intro) { q.seen.intro = true; save(); INTRO[d](); }
@@ -416,7 +417,7 @@
     $('#scene').appendChild(w);
     $('#w-x').onclick = () => go('office');
     w.querySelectorAll('[data-cl]').forEach(b => b.onclick = async () => { const c = CLAIMS.find(x => x.id === b.dataset.cl), k = b.dataset.ev;
-      q.board[c.id] = k; save(); sfx('pencil'); render(); });   // 3F-2：選了不立即判對錯
+      q.board[c.id] = k; save(); sfx('pencil'); G2KeepScroll(render); });   // 3F-2：選了不立即判對錯
     const bj = $('#b-judge'); if (bj) bj.onclick = judge;
     if (!q.seen.board) { q.seen.board = true; save(); say([['alan', '推理板！先看上面的證據卡，再替每個主張選一張能支持它的。三個都選好，再一起提出。', 'Curious']], { kind: 'guide' }); }
   }
@@ -427,7 +428,7 @@
     if (bad.length) { const c = bad[0], s = c.t.split('；')[0].replace(/。$/, ''); q.wrong++; q.btries = (q.btries || 0) + 1;
       q.bfb = q.btries === 1 ? `有 ${bad.length} 個主張，選的證據撐不起它。看看每張證據實際說了什麼。`
         : q.btries === 2 ? `「${s}」這一項，還站不住。` : `「${s}」需要的是說明「${ASK[c.id]}」的證據。`;
-      save(); sfx('card'); render(); return guide(q.bfb, 'Thinking'); }
+      save(); sfx('card'); G2KeepScroll(render); return guide(q.bfb, 'Thinking'); }
     delete q.bfb;
     q.step = 'closed'; q.room = 'office'; save(); sfx('stamp'); render();
     await say([['me', '舊工場是「大林糖廠」；案件用記憶年代 1966 年的案件參考圖；座標要先弄清楚是哪一種。', 'Smile'], ['alan', '箱子上的「歷史」凹槽……好像亮了一下！', 'Surprised'],

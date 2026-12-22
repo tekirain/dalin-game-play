@@ -80,7 +80,7 @@
   const untr = (z, q) => { const o = C.zones[z].origin; return [o[0] + q[0], o[1] + 100 - q[1]]; };
   const poly = (pts, f, a) => `<polygon points="${pts.map(f).map(q => q.map(v => +v.toFixed(3)).join(',')).join(' ')}" ${a || ''}/>`;
   const zoneImg = (layer, z, ox, oy, extra) => layer.map(t => poly(t.poly, tr(z, ox, oy), `fill="url(#p-${t.cls})"${extra || ''}`)).join('');
-  const FIC = '<span class="fic">虛構合成影像</span>';
+  const FIC = '<span class="fic" title="由案件資料畫出的虛構合成影像">虛構</span>';   // UR-011：一般畫面只留「※虛構」小註記，完整說明在 title 與手帖
 
   // ---------- 畫面框架：房間（事務所／地圖室）＋疊在上面的工作畫面 ----------
   const PLACE = { office: '事務所', maproom: '地圖室', lens: '地圖室・時空透視鏡', desk: '地圖室・調查桌', light: '地圖室・時光燈箱', reason: '推理板', closed: '事務所' };
@@ -108,6 +108,7 @@
   /** R3.1 UX09 快速移動：只在房間畫面出現，只去「去過」的房間（不跳過劇情） */
   function moves() { const q = d4(); if (q.step !== q.room || q.step === 'closed') return []; const v = Object.assign({ office: true }, q.visited);
     return [['office', '事務所'], ['maproom', '地圖室']].filter(([k]) => k !== q.room && v[k]).map(([k, label]) => ({ id: k, label, go: () => go(k) })); }
+  window.G2Scene && window.G2Scene.goalSync && window.G2Scene.goalSync(() => S().day === 4, () => goalChip());   // UR-048 A（P2-1）
   function goalChip() {
     window.G2Scene.goalPanel($('#scene'), `<small>今日目標</small>${d4().step === 'closed' ? '今天的調查已經結案' : `${listJoin(cands()) || '候選地點'}，哪一處是會合棚的原址？` + window.G2Hints.nextHtml(RULES())}`, () => X.openNotebook('goal'), moves());
   }
@@ -146,7 +147,7 @@
       <nav class="dock-more" style="display:flex" aria-label="其他物件">${[['plan', '調查日誌'], ['letter', '舊信'], ['chest', '木箱'], ['window', '窗外'], ['lamp', '桌燈'], ['flower', '山茶花'], ['lens', '放大鏡']].map(([k, t]) => `<button type="button" data-go="${k}">${t}</button>`).join('')}</nav></div></section>`;
     const room = el.querySelector('.room');
     window.G2Scene.roomFx(room, { S: S() }); window.G2Scene.breathe(room, 'office4');
-    room.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { if (window.G2Vn.busy()) return; room.dataset.press = b.dataset.go; sfx('place'); await wait(260); delete room.dataset.press; OFFICE[b.dataset.go](); });
+    room.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { if (room.dataset.press || window.G2Vn.busy()) return; room.dataset.press = b.dataset.go;   /* UR-048 A：連點不重複觸發 */ sfx('place'); await wait(260); delete room.dataset.press; OFFICE[b.dataset.go](); });
     if (!q.seen.intro) { q.seen.intro = true; save(); intro(); }
   }
   const doorLabel = () => { const q = d4(); return q.step === 'closed' ? '今天的調查結束' : !q.record ? (q.seen.knock ? '有人敲門' : '門') : '前往地圖室'; };
@@ -169,11 +170,9 @@
       ['me', '在找一個舊地方。委託人的外婆留下一封信，約好會合的棚子，後來拆掉、變成了空地。', 'Normal'],
       ['alan', `就在糖廠附近！我們查到最後剩下 ${listJoin(c)}，可是兩邊現在都是空地……`, 'Thinking'],
       ['huang', '糖廠附近的棚子啊……以前那一帶，一排一排的，很熱鬧呢。'],
-      ['huang', '啊，說到這個——前陣子我整理家裡的舊東西，翻出一本《拆除整地紀錄》。今天出門前，想說說不定誰用得到，就順手帶著了。'],
-      ['huang', '上面寫什麼，我也看不太懂。就放在你們桌上吧。'],
+      ['huang', '啊，說到這個——前陣子我整理家裡的舊東西，翻出一本《拆除整地紀錄》，想說說不定誰用得到，就順手帶著了。上面寫什麼，我也看不太懂，就放在你們桌上吧。'],
       ['huang', '我只記得，那一片的棚子後來幾乎全拆了……不過是哪一處，我也說不準了。'],
-      ['alan', '謝謝阿姨！', 'Surprised'],
-      ['narr', '（黃阿姨把一本泛黃的紀錄放在書桌上，揮揮手離開了。）']]);
+      ['narr', '（「謝謝阿姨！」黃阿姨把一本泛黃的紀錄放在書桌上，揮揮手離開了。）']]);
     q.record = true; q.seen.huang = true; save(); sfx('paper'); render();
   }
   const OFFICE = {
@@ -298,12 +297,12 @@
       <ul class="dr-list"><li>舊地形圖索引卡：年代、出處<b>待查證</b></li><li>糖廠周邊舊圖索引卡：原圖<b>尚未取得</b>，只有索引</li></ul>
       <p class="small">真實的地圖，用來了解地方的過去；它不是虛構案件的證據。</p>`;
     if (n === 2) return tray(2, `<span class="film-row">${['early', 'late'].map(k => `<button type="button" class="film-env ${q.films.includes(k) ? 'got' : ''}" data-film="${k}" ${q.films.includes(k) ? 'disabled' : ''} aria-label="${FILMS[k].name}">
-      ${sleeve(k)}<b class="vh">${FILMS[k].name}</b><small>${q.films.includes(k) ? '已放到調查桌' : '取出'}</small></button>`).join('')}</span>`) + (S().tools.T08.got ? '' : `<div class="dr-tool"><img src="${ART}tools/T08.webp" alt="" aria-hidden="true"><button type="button" class="ghost" id="b-take-T08">封套後面立著一只木盒……打開看看</button></div>`) + `<p class="small">${FIC} 案件用的影像依虛構案件圖的地塊幾何繪製，和真實大林無關。點封套取出底片。</p>`;
-    if (n === 3) return tray(3, `<span class="dr-card legend-mini">${['建物', '空地', '其他'].map(c => `<i class="lg p-${c}"></i>`).join('')}<small>圖例卡</small></span>`) + `<p class="small"><span class="fic">虛構案件資料</span> 兩期影像共用的土地分類圖例卡。</p>
+      ${sleeve(k)}<b class="vh">${FILMS[k].name}</b><small>${q.films.includes(k) ? '已放到調查桌' : '取出'}</small></button>`).join('')}</span>`) + (S().tools.T08.got ? '' : `<button type="button" class="ghost dr-tool" id="b-take-T08"><img src="${ART}tools/T08.webp" alt="" aria-hidden="true"><span>封套後面立著一只木盒……打開看看<small>（${window.G2Scene.toolTag('T08')}）</small></span></button>`) + `<p class="small">${FIC} 案件用的影像依虛構案件圖的地塊幾何繪製，和真實大林無關。點封套取出底片。</p>`;
+    if (n === 3) return tray(3, `<span class="dr-card legend-mini">${['建物', '空地', '其他'].map(c => `<i class="lg p-${c}"></i>`).join('')}<small>圖例卡</small></span>`) + `<p class="small"><span class="fic" title="虛構案件資料">虛構</span> 兩期影像共用的土地分類圖例卡。</p>
       <div class="legend-card">${[['建物', '灰色屋頂，一格一格'], ['空地', '黃土色，有小石子'], ['其他', '綠色條紋的田']].map(([c, t]) => `<p><i class="lg p-${c}"></i><b>${c}</b>　${t}</p>`).join('')}</div>
       <div class="row">${q.legend ? '<span class="small">✓ 已夾進筆記本</span>' : '<button type="button" id="b-legend">把圖例卡夾進筆記本</button>'}</div>`;
     if (n === 4) { const stub = ['E08', 'E09'].some(k => R[k] && R[k].stub);
-      return tray(4, card('路網篩選紀錄', '第三日的紀錄', 'k4') + card('環域量測表', '第三日的紀錄', 'k4b')) + `<p class="small"><span class="fic">虛構案件資料</span> 第三日的路網與環域篩選紀錄${stub ? '　<span class="tag tmp">暫代</span>' : ''}</p>
+      return tray(4, card('路網篩選紀錄', '第三日的紀錄', 'k4') + card('距離圈量測表', '第三日的紀錄', 'k4b')) + `<p class="small"><span class="fic" title="虛構案件資料">虛構</span> 第三日的路網與環域篩選紀錄${stub ? '　<span class="tag tmp">暫代</span>' : ''}</p>
       <div class="legend-card"><p>離車站 400 m、離鐵道 100 m 內，沿 1966 年的路走不超過 600 m：</p><p><b>符合的候選地點：${listJoin(cands()) || '（尚無）'}</b></p></div>
       ${stub ? '<p class="small">第三日關卡尚未實作；這份紀錄由案件資料實際運算產生，標「暫代」。</p>' : ''}`; }
     return tray(5, `<span class="photo-row"><img src="${ART}photos/IMG_3112.webp" alt="門柱上的字牌照片" loading="lazy"><img src="${ART}photos/IMG_3085.webp" alt="空地上的舊鐵軌照片" loading="lazy"></span>`) + `<p class="small"><span class="tag">真實照片</span> 大林糖廠周邊的現況照片（拍攝日期<b>未經核對</b>）。只作地方背景參考，<b>不是案件證據</b>。</p>
@@ -353,7 +352,7 @@
   function openLedger() {
     const q = d4(), c = cands(), L = D.ledger(q.sc, c), cls = C.CLASSES, eq = D.totalsEqual(L, c); sfx('paper');
     const tbl = z => `<table class="led"><tr><th>${z} 地（${n0(L[z].area)} m²）</th>${cls.map(k => `<th>${k}</th>`).join('')}</tr><tr><td>早期</td>${cls.map(k => `<td>${n0(L[z].early[k] || 0)}</td>`).join('')}</tr><tr><td>後期</td>${cls.map(k => `<td>${n0(L[z].late[k] || 0)}</td>`).join('')}</tr></table>`;
-    X.modal(`<div class="paper-kicker">土地分類圖冊・統計帳 <span class="fic">虛構案件資料</span></div><h2>土地統計</h2><p class="small">單位：平方公尺。由兩期分類圖層的面積計算。</p>${c.map(tbl).join('<br>')}<div id="trapq"></div>`, () => {
+    X.modal(`<div class="paper-kicker">土地分類圖冊・統計帳 <span class="fic" title="虛構案件資料">虛構</span></div><h2>土地統計</h2><p class="small">單位：平方公尺。由兩期分類圖層的面積計算。</p>${c.map(tbl).join('<br>')}<div id="trapq"></div>`, () => {
       const box = $('#trapq');
       if (q.trap.done) { box.innerHTML = '<p class="small">筆記：只看總量分不出來，要比的是「同一塊地，以前是什麼、後來變成什麼」。</p>'; return; }
       if (!eq) { q.trap.done = true; save(); box.innerHTML = '<p class="small">各地總量不一樣，但總量只說「多少」，沒說「哪一塊地」。</p>'; return; }
@@ -377,12 +376,12 @@
   }
 
   // 1. 時空透視鏡：找不同（E10）
-  let lensZ = null, lensC = [50, 50];
+  let lensZ = null, lensC = [50, 50], lensZoom = null;   // UR-048 C：lensZoom＝放大檢視的中心（null＝整張）
   function wLens() {
     const q = d4(), c = cands(); if (!lensZ || !c.includes(lensZ)) lensZ = c[0];
     const d = C.scenarioData(q.sc)[lensZ], need = D.changeKinds(q.sc, lensZ), got = [...new Set((q.spots[lensZ] || []).map(p => p.key))];
-    const R = 17;
-    $('#board').innerHTML = `<svg viewBox="-6 -10 112 116" id="lens-svg" role="img" aria-label="${lensZ} 地的後期底片，透視鏡裡是早期底片">${PAT}
+    const R = lensZoom ? 9 : 17;   // 放大時鏡片同比例縮小，螢幕上大小不變（只是裝飾與視野；判定只看點擊位置）
+    $('#board').innerHTML = `<svg viewBox="${lensZoom ? `${lensZoom[0] - 30} ${lensZoom[1] - 30} 60 60` : '-6 -10 112 116'}" id="lens-svg" role="img" aria-label="${lensZ} 地的後期底片，透視鏡裡是早期底片">${PAT}
       <clipPath id="lens-clip"><circle id="lens-cc" cx="${lensC[0]}" cy="${lensC[1]}" r="${R}"/></clipPath>
       <rect x="-6" y="-10" width="112" height="116" fill="#2a2a2a"/><g>${zoneImg(d.truthLate, lensZ, 0, 0)}</g>
       <g clip-path="url(#lens-clip)" filter="url(#sepia)">${zoneImg(d.early, lensZ, 0, 0)}</g>
@@ -393,8 +392,11 @@
       <div class="row">${c.map(z => { const n = D.changeKinds(q.sc, z).length, g = new Set((q.spots[z] || []).map(p => p.key)).size; return `<button type="button" class="sw ${z === lensZ ? 'sel' : ''}" data-z="${z}"><span>${z} 地<br><span class="small">找到 ${g}／${n} 種變化</span></span></button>`; }).join('')}</div>
       <ul class="found">${need.map(k => `<li class="${got.includes(k) ? 'on' : ''}">${got.includes(k) ? '✓ ' + esc(k.replace('→', ' → ')) : '？ 還有一種變化'}</li>`).join('')}</ul>
       <p class="small">影像圖例：${C.CLASSES.map(k => `<i class="lg p-${k}"></i>${k}`).join('　')}</p>
+      <div class="row lens-aid"><button type="button" class="ghost" id="b-lens-zoom" aria-pressed="${!!lensZoom}">${lensZoom ? '看整張' : '放大檢視（2×）'}</button><button type="button" class="ghost" id="b-lens-hint">需要提示嗎？</button></div>
       ${allFound() ? '<div class="row"><button type="button" class="primary" id="b-lens-ok">記進筆記本</button></div>' : ''}`;
-    document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { lensZ = b.dataset.z; sfx('card'); wLens(); });
+    const bz = $('#b-lens-zoom'); if (bz) bz.onclick = () => { lensZoom = lensZoom ? null : lensC.slice(); sfx('card'); wLens(); };   // 放大透視鏡所在的位置；判定只看點下去的位置，不受放大影響
+    const bh = $('#b-lens-hint'); if (bh) bh.onclick = () => hint();   // 和「問小蘭」同一套漸進提示（玩家自己決定要不要看）
+    document.querySelectorAll('[data-z]').forEach(b => b.onclick = () => { lensZ = b.dataset.z; lensZoom = null; sfx('card'); wLens(); });
     const okb = $('#b-lens-ok'); if (okb) okb.onclick = lensDone;
     const svg = $('#lens-svg'); let down = null;
     const pt = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const r = p.matrixTransform(svg.getScreenCTM().inverse()); return [r.x, r.y]; };
@@ -506,7 +508,7 @@
     }
     q.editing = false; put('E11'); GS.markFirstUse(S(), 'T05', 4); save(); sfx('stamp'); view = { img: false, zoom: false };
     wDesk(); X.toolbarCue(cueTool());
-    await say([['alan', '描好了！這張後期底片，現在可以信任了。', 'Normal'], ['me', ok('E10') ? '接下來，要一塊一塊比兩個年代。' : '不過兩個年代的影像，我們還沒仔細比過。', 'Thinking']], { kind: 'guide' });
+    await say([['alan', '描好了！這張後期底片，現在可以信任了。', 'Normal'], ['me', ok('E10') ? '接下來，要一塊一塊比兩個年代。' : '不過兩個年代的影像，我們還沒仔細比過。', 'Thinking']], { kind: 'result' });
   }
 
   // 3. 時光燈箱：兩期相交（E12）
@@ -517,7 +519,7 @@
     const film = (kind, dx, dy) => `<g transform="translate(${dx} ${dy})" class="film ${kind}" ${kind === 'late' && !lb.aligned ? 'data-drag="film" style="cursor:move"' : ''}>
       <rect x="2" y="12" width="${W - 4}" height="118" fill="${kind === 'early' ? '#3a2a1a' : '#1d2a36'}" opacity="${kind === 'late' ? .55 : 1}"/>
       <g opacity="${kind === 'late' ? .62 : 1}">${c.map((z, i) => zoneImg(kind === 'early' ? L[z].early : L[z].truth, z, 8 + i * FW, 22) + (kind === 'late' ? L[z].late.map(t => poly(t.poly, tr(z, 8 + i * FW, 22), 'fill="none" stroke="#ff3d2e" stroke-width=".5" stroke-dasharray="2 1"')).join('') : '') + `<text x="${10 + i * FW}" y="20" font-size="5" fill="#f6ecd6">${z} 地</text>`).join('')}</g>
-      ${[[4.5, 15], [W - 4.5, 127]].map(([x, y]) => `<path d="M${x - 4} ${y}h8M${x} ${y - 4}v8" stroke="${kind === 'early' ? '#ffd76a' : '#7fd3ff'}" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="${kind === 'early' ? '#ffd76a' : '#7fd3ff'}" stroke-width=".7"/>`).join('')}</g>`;
+      ${[[4.5, 15], [W - 4.5, 127]].map(([x, y]) => `<path d="M${x - 6} ${y}h12M${x} ${y - 6}v12" stroke="${kind === 'early' ? '#ffd76a' : '#7fd3ff'}" stroke-width="1.3"/><circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="${kind === 'early' ? '#ffd76a' : '#7fd3ff'}" stroke-width=".9"/>`).join('')}</g>`;
     const reveal = A && A.ok ? c.map((z, i) => { const f = tr(z, 8 + i * FW, 22); return `<g class="reveal"><g opacity=".35">${A.zones[z].other.map(p => poly(p, f, 'fill="#ffb347"')).join('')}</g></g><g class="reveal" filter="url(#gl)">${A.zones[z].reveal.map(p => poly(p, f, 'fill="#ff5a3c" stroke="#ff5a3c" stroke-width=".4"')).join('')}</g>`; }).join('') : '';
     const lbOn = lit && !$('#work').classList.contains('lit') && $('#board').querySelector('.lb-frame');   // AN-42：剛點亮的那一刻才播漸亮
     $('#work').classList.toggle('lit', lit); goalChip();   // 點燈後「下一步」跟著進度更新（2026-12-10）
@@ -529,7 +531,7 @@
     $('#side').innerHTML = lb.placed.length < 2 ? `<h2>時光燈箱</h2><p>先放<b>早期</b>底片，再把<b>後期</b>底片疊上去。</p><div class="row">
         <button type="button" class="film-env" id="f-early" ${lb.placed.includes('early') ? 'disabled' : ''}>${sleeve('early')}<b>早期底片</b></button>
         <button type="button" class="film-env" id="f-late" ${lb.placed.includes('late') || !lb.placed.includes('early') ? 'disabled' : ''}>${sleeve('late')}<b>後期底片</b></button></div>`
-      : !lb.aligned ? `<h2>對準十字</h2><p>兩張底片角落的十字記號要重合，比的才是同一塊地。</p><div class="pad"><span></span><button type="button" data-mv="0,-2" aria-label="上">▲</button><span></span><button type="button" data-mv="-2,0" aria-label="左">◀</button><span></span><button type="button" data-mv="2,0" aria-label="右">▶</button><span></span><button type="button" data-mv="0,2" aria-label="下">▼</button><span></span></div><p class="small">也可以直接拖動上面那張底片。</p>`
+      : !lb.aligned ? `<h2>對準十字</h2><p>兩張底片角落的十字記號要重合，比的才是同一塊地。</p><div class="pad"><span></span><button type="button" data-mv="0,-2" aria-label="上">▲</button><span></span><button type="button" data-mv="-2,0" aria-label="左">◀</button><span></span><button type="button" data-mv="2,0" aria-label="右">▶</button><span></span><button type="button" data-mv="0,2" aria-label="下">▼</button><span></span></div><p class="small">也可以直接在燈箱上按住拖動。</p>`
       : !lit ? `<h2>準備好了</h2>${S().evidence.results.E12 ? '<p class="stale">描圖或判讀改過了，燈箱的結果要重新點亮。</p>' : ''}<p>從下面打光，兩個年代會一起透出來。</p><div class="row"><button type="button" class="primary big" id="b-light">打開燈箱</button></div>`
       : `<h2>亮起來了！</h2><p><span style="color:#ff5a3c">■</span> 紅光＝以前是<b>建物</b>、後來變成<b>空地</b>的地方（兩期多邊形實際相交）。<span style="color:#ffb347">■</span> 淡橘＝其他變化。</p>${gauges}
         <p class="small">量尺上的線＝紀錄說的「三分之二」。</p><div class="row"><button type="button" class="primary" id="b-reason">整理推理（推理板）</button><button type="button" class="ghost" id="b-book">詳細分析帳本</button></div>`;
@@ -544,8 +546,9 @@
     const bb = $('#b-book'); if (bb) bb.onclick = openBook;
     const svg = $('#lbox'), g = svg.querySelector('[data-drag="film"]'); if (!g) return;
     let s0 = null; const pt = e => { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const r = p.matrixTransform(svg.getScreenCTM().inverse()); return [r.x, r.y]; };
-    g.addEventListener('pointerdown', e => { s0 = { p: pt(e), o: lb.off.slice() }; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* 無 */ } e.preventDefault(); });
-    svg.addEventListener('pointermove', e => { if (!s0) return; const v = pt(e); lb.off = [s0.o[0] + v[0] - s0.p[0], s0.o[1] + v[1] - s0.p[1]]; g.setAttribute('transform', `translate(${lb.off[0]} ${lb.off[1]})`); });
+    // UR-048 C：整個燈箱畫面都能拖（不必剛好按在底片上）；十字接近時變綠。對準判定仍是 nudge() 的 ±2.5（不變）
+    svg.addEventListener('pointerdown', e => { s0 = { p: pt(e), o: lb.off.slice() }; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* 無 */ } e.preventDefault(); });
+    svg.addEventListener('pointermove', e => { if (!s0) return; const v = pt(e); lb.off = [s0.o[0] + v[0] - s0.p[0], s0.o[1] + v[1] - s0.p[1]]; g.setAttribute('transform', `translate(${lb.off[0]} ${lb.off[1]})`); g.classList.toggle('near', Math.hypot(lb.off[0], lb.off[1]) <= 8); });
     const up = () => { if (!s0) return; s0 = null; nudge(0, 0); }; svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
   }
   function gauge(z, Z) { return `<div class="gauge ${Z.pass ? 'pass' : ''}"><div class="num"><span>${z} 地：原本建物 ${n0(Z.base)} m²，變成空地 ${n0(Z.conv)} m²</span><b>${p1(Z.ratio)}</b></div>
@@ -555,12 +558,12 @@
     if (!A.ok) { sfx('card'); return say([['alan', A.why, 'Thinking']], { kind: 'guide' }); }
     put('E12'); GS.markFirstUse(S(), 'T08', 4); save(); sfx('item'); wLight(); X.toolbarCue(null);
     await wait(1300);
-    await say([['alan', '亮起來了！紅色的地方，就是「以前是建物、後來變成空地」的地方。', 'Surprised'], ['me', '空地一樣多，可是空地是從哪裡來的，就不一樣了。', 'Thinking'], d4().noted ? ['alan', '看量尺！拆除紀錄說要「超過三分之二」……', 'Curious'] : ['alan', '兩邊的量尺不一樣長耶……可是要多少，才算「符合」呢？', 'Curious']], { kind: 'guide' });
+    await say([['alan', '亮起來了！紅色的地方，就是「以前是建物、後來變成空地」的地方。', 'Surprised'], ['me', '空地一樣多，可是空地是從哪裡來的，就不一樣了。', 'Thinking'], d4().noted ? ['alan', '看量尺！拆除紀錄說要「超過三分之二」……', 'Curious'] : ['alan', '兩邊的量尺不一樣長耶……可是要多少，才算「符合」呢？', 'Curious']], { kind: 'result' });   // UR-034 ⑤：燈箱剛亮，先看清楚
   }
   function openBook() {
     const K = S().closure && EV.closureStatus(S()) === '有效' ? S().closure : an(); if (K.ok === false) return X.toast(K.why);
     const cls = C.CLASSES, m = z => `<table class="led"><tr><th>${z}：以前＼後來</th>${cls.map(c => `<th>${c}</th>`).join('')}</tr>${cls.map(a => `<tr><td>${a}</td>${cls.map(b => `<td ${a === '建物' && b === '空地' ? 'class="hl"' : ''}>${n0(K.zones[z].matrix[a][b])}</td>`).join('')}</tr>`).join('')}</table>`;
-    X.modal(`<div class="paper-kicker">時光燈箱・轉換矩陣 <span class="fic">虛構案件資料</span></div><h2>詳細分析帳本</h2><p class="small">每一格是「以前是左邊的類別、後來變成上面的類別」的面積（m²），由兩期多邊形實際相交算出。</p>${(K.cands || cands()).map(m).join('<br>')}`);
+    X.modal(`<div class="paper-kicker">時光燈箱・轉換矩陣 <span class="fic" title="虛構案件資料">虛構</span></div><h2>詳細分析帳本</h2><p class="small">每一格是「以前是左邊的類別、後來變成上面的類別」的面積（m²），由兩期多邊形實際相交算出。</p>${(K.cands || cands()).map(m).join('<br>')}`);
   }
 
   // 4. 推理板（E13、結案快照）：回顧手上的證據，選結論、釘上支持的證據
@@ -589,19 +592,28 @@
       <h3 class="rh">1. 你的結論</h3><div class="choice">${opts.map(([k, t]) => `<button type="button" data-pl="${k}" class="${q.place === k ? 'sel' : ''}">${t}</button>`).join('')}</div>
       <h3 class="rh">2. 釘上的證據（${q.pins.length}）</h3><p class="small">${q.pins.length ? q.pins.map(k => cards.find(x => x.k === k).t).join('、') : '還沒有釘上任何證據。'}</p>
       <div class="row"><button type="button" class="primary" id="b-judge" ${q.place && q.pins.length ? '' : 'disabled'}>提出推理</button></div>
+      ${slip && !closed ? `<div class="rslip" role="status"><span class="rslip-st" aria-hidden="true">退件</span><b>第 ${slip.n} 次提出・未通過</b><p>${esc(slip.t)}</p></div>` : ''}
       ${!A ? '<p class="small">（還沒有「量出來」的結果。能比較兩個年代每一塊地的工具，還沒用上。）</p>' : ''}`;
     document.querySelectorAll('[data-pin]').forEach(b => b.onclick = () => { const k = b.dataset.pin, x = cards.find(y => y.k === k);
       if (x.locked) { sfx('card'); return X.toast('這份紀錄還沒細讀。它放在事務所的桌上。'); }
-      q.pins = q.pins.includes(k) ? q.pins.filter(y => y !== k) : q.pins.concat(k); save(); sfx('pencil'); wReason(); });
-    document.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { q.place = b.dataset.pl; save(); sfx('card'); wReason(); });
+      q.pins = q.pins.includes(k) ? q.pins.filter(y => y !== k) : q.pins.concat(k); save(); sfx('pencil'); G2KeepScroll(wReason); });
+    document.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { q.place = b.dataset.pl; save(); sfx('card'); G2KeepScroll(wReason); });
     const bj = $('#b-judge'); if (bj) bj.onclick = () => judge();
     if (!q.seen.board) { q.seen.board = true; save(); say([['alan', '推理板！把手上的證據攤開來，想想哪些真的能「分出」兩個地方。', 'Curious']], { kind: 'guide' }); }
   }
   const CASE_CLS = '空地';   // 「？」地塊的案件判讀（與 devFill、回頭機制同一個值）
+  // UR-048 D：退件條＝當次回饋留在板上可回看（文字就是小蘭剛說的那句，不另寫提示、不預告後續）；只存在畫面上，不寫入存檔
+  let slip = null;
   async function judge() {
     const q = d4(), A = an();
     const r = D.judgeBoard(A.ok && ok('E12') ? A : { ok: false }, q.place, q.pins);
-    if (!r.ok) { q.wrong++; save(); sfx('card'); return say([['alan', r.say, 'Thinking']], { kind: 'guide' }); }
+    // UR-048 D：和第二、三日相同的回饋層級——資料或結論還沒準備好（tier data／未選地點）照常立即說；
+    // 真正提出推理卻不成立時，第一次只給整體回饋，第二次起才說是哪裡不對（judgeBoard 判定本身不變）
+    if (!r.ok) { q.wrong++; const pre = r.tier === 'data' || !q.place; if (!pre) q.btries = (q.btries || 0) + 1; save(); sfx('card');
+      const t = pre || q.btries > 1 ? r.say : '結論和釘上的證據還對不起來。看看每張卡能不能「分出」兩個地方，再想想。';
+      if (!pre) { slip = { n: q.btries, t }; G2KeepScroll(wReason); setTimeout(() => { const e = document.querySelector('.rslip'); if (e) e.scrollIntoView({ block: 'nearest' }); }, 80); }
+      return say([['alan', t, 'Thinking']], { kind: 'guide' }); }
+    slip = null;
     q.reason = r.reason;
     // 兩處都不符合：若是描圖或判讀造成的，回去複查；資料本身就是這樣才結案（後續劇情企劃待定）
     if (A.verdict === 'neither') {

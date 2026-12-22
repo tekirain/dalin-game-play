@@ -47,12 +47,6 @@ body.in-day.b5-on .toolbar{display:none}
 .b5 .cand .hunch{position:absolute;top:8px;right:-10px;padding:2px 8px;background:#f2d27a;font-size:12px;transform:rotate(8deg);box-shadow:0 2px 4px rgba(0,0,0,.3)}
 .b5 .cand .why-out{display:block;margin-top:4px;font-size:12px;color:var(--red)}
 .b5 .cand.out{filter:grayscale(.6) brightness(.82)}
-.b5 .chalk-x,.b5 .chalk-o{position:absolute;inset:4%;width:92%;height:92%;pointer-events:none;fill:none;stroke-linecap:round;opacity:0}
-.b5 .chalk-x path{stroke:#f4f1e4;stroke-width:7;stroke-dasharray:300;stroke-dashoffset:300;filter:drop-shadow(0 0 1px #fff)}
-.b5 .cand.x .chalk-x{opacity:.92}.b5 .cand.x .chalk-x path{stroke-dashoffset:0;transition:stroke-dashoffset calc(.35s * var(--mo)) ease-out}
-.b5 .cand.out .chalk-x path{stroke:var(--red)}
-.b5 .chalk-o ellipse{stroke:#f2d27a;stroke-width:5;stroke-dasharray:320;stroke-dashoffset:320}
-.b5 .cand.circ .chalk-o{opacity:1}.b5 .cand.circ .chalk-o ellipse{stroke-dashoffset:0;transition:stroke-dashoffset calc(.6s * var(--mo)) ease-out}
 @keyframes b5-drop{from{transform:translateY(-14px) scale(1.06);opacity:0}}
 
 .b5-pop{position:absolute;left:50%;bottom:16px;z-index:6;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:94%;padding:10px 12px;background:var(--paper);color:var(--ink);border:1px solid #c9a978;border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
@@ -124,7 +118,7 @@ body.in-day.b5-on .toolbar{display:none}
 @media (max-width:760px){
   .b5 .tray-h{margin:0;font-size:14px}.b5 .tray-row{gap:10px;padding:8px 2px 4px}
   .b5 .ev{flex-basis:168px;padding:8px 8px 6px}.b5 .ev img{width:34px;right:4px;top:4px}.b5 .ev .quote-mark{font-size:30px;right:6px}
-  .b5 .ev b{font-size:14px;padding-right:36px}.b5 .ev small{font-size:11px;padding-right:36px}.b5 .ev ul{margin-top:4px;font-size:12px;line-height:1.45}
+  .b5 .ev b{font-size:14px;padding-right:36px}.b5 .ev small{font-size:12px;padding-right:36px}.b5 .ev ul{margin-top:4px;font-size:12px;line-height:1.45}
   .b5 .tape{width:40px;height:12px;margin-left:-20px;top:-6px}
   .b5 .qnote .slot.filled{padding:4px 6px}.b5 .unpin{min-height:30px;padding:0 6px}
 }
@@ -142,4 +136,82 @@ body.in-day.b5-on .toolbar{display:none}
   .b5-talk{position:relative;top:auto}
   .b5 .ev{flex-basis:128px;min-height:0}.b5 .ev ul{display:none}.b5 .ev small{display:block;margin-top:2px}
   .b5 .tray-row{padding:6px 2px 2px}
+}
+
+/* ===== 第五批美術 BOARD-01／CHALK-01（2026-12-18）：九宮格黑板＋粉筆遮罩記號；原 CSS 漸層黑板改為圖檔 ===== */
+.b5-board{--bw:40px;border:var(--bw) solid #6b4128;border-image:url(../art/board/BOARD-01.webp) 96 fill / var(--bw) / 0 stretch;background:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.b5-board::before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 50px rgba(0,0,0,.35)}
+.b5-board::after{content:"";position:absolute;right:14%;bottom:calc(var(--bw) * -.58);width:calc(var(--bw) * .77);height:calc(var(--bw) * .2);background:url(../art/board/CHALK-PIECE.webp) center/100% 100% no-repeat;pointer-events:none}
+.b5 .chalk-x,.b5 .chalk-o,.b5 .chalk-q{position:absolute;pointer-events:none;background:currentColor;-webkit-mask:var(--ck) center/contain no-repeat;mask:var(--ck) center/contain no-repeat;opacity:0;clip-path:inset(0 100% 0 0)}
+.b5 .chalk-x{inset:6%;--ck:var(--ck-X);color:#f4f1e4;filter:drop-shadow(0 0 1px rgba(0,0,0,.6))}
+.b5 .cand.x .chalk-x{opacity:.95;clip-path:inset(0);transition:clip-path calc(.35s * var(--mo)) ease-out}
+.b5 .cand.out .chalk-x{color:#d23a26}
+.b5 .chalk-o{inset:-6% -8%;--ck:var(--ck-O);color:#f2d27a}
+.b5 .cand.circ .chalk-o{opacity:1;clip-path:inset(0);transition:clip-path calc(.6s * var(--mo)) ease-out}
+.b5 .chalk-q{top:-14px;left:-12px;width:28px;height:40px;--ck:var(--ck-Q);color:#ffd2c4}
+.b5 .cand.flag .chalk-q{opacity:1;clip-path:inset(0);transition:clip-path calc(.3s * var(--mo)) ease-out}
+.b5 .chalk-sub{position:relative;display:inline-block;padding-bottom:6px}
+.b5 .chalk-sub::after{content:"";position:absolute;left:-4px;right:-10px;bottom:-2px;height:9px;background:var(--chalk);-webkit-mask:var(--ck-U) center/100% 100% no-repeat;mask:var(--ck-U) center/100% 100% no-repeat;opacity:.8}
+@media (max-width:760px){.b5-board{--bw:22px}}
+@media (max-height:560px) and (min-width:600px){.b5-board{--bw:24px}}
+@media (prefers-reduced-motion:reduce){.b5 .chalk-x,.b5 .chalk-o,.b5 .chalk-q{transition:none!important}}
+/* 錯誤標出時，被指出的便條旁也畫一個粉筆問號（CHALK-01 Q） */
+.b5 .qnote.flag::after{content:"";position:absolute;bottom:-16px;right:-12px;z-index:3;width:30px;height:44px;background:#ffd2c4;-webkit-mask:var(--ck-Q) center/contain no-repeat;mask:var(--ck-Q) center/contain no-repeat;filter:drop-shadow(0 0 1px rgba(0,0,0,.7));pointer-events:none;animation:b5-qin calc(.3s * var(--mo)) ease-out}
+@keyframes b5-qin{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+/* 粉筆底線（CHALK-01 U）：分類題取消後 .chalk-sub 已不出現，改畫在推理板標題「最終推理」下 */
+.b5 .b5-ttl{position:relative}
+.b5 .b5-ttl::after{content:"";position:absolute;left:-4px;width:5.4em;bottom:-7px;height:9px;background:var(--chalk);-webkit-mask:var(--ck-U) center/100% 100% no-repeat;mask:var(--ck-U) center/100% 100% no-repeat;opacity:.75;pointer-events:none}
+@media (max-width:760px){.b5 .b5-ttl::after{width:4.6em;bottom:auto;top:1.25em;height:7px}}
+/* UR-037 補驗收（12-18）：手機橫式（矮螢幕）原本沿用桌機大卡，托盤蓋住整塊黑板 → 改用直式的精簡小卡、動作列變矮；拿著卡時托盤一樣收成一條 */
+@media (max-height:560px) and (min-width:600px){
+  .b5-bar{padding:4px 16px}.b5-ttl small{display:none}.b5-acts .chalk-btn{min-height:36px;padding:2px 10px;font-size:14px}
+  .b5 .tray-h{margin:0;font-size:13px}.b5 .tray-h small{display:none}.b5 .tray-fold{min-height:30px}
+  .b5 .tray-row{gap:8px;padding:4px 2px 2px}
+  .b5 .ev{flex-basis:150px;min-height:0;padding:6px 8px 5px}.b5 .ev ul{display:none}.b5 .ev img{width:30px;right:4px;top:4px}.b5 .ev .quote-mark{font-size:28px;right:6px}
+  .b5 .ev b{font-size:14px;padding-right:34px}.b5 .ev small{display:block;margin-top:2px;font-size:12px;padding-right:34px}
+  .b5 .tape{width:36px;height:10px;margin-left:-18px;top:-5px}
+  .b5 .ev{height:64px;overflow:hidden}.b5 .ev b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+/* ===== UR-041（12-18）：推理板「側欄」版面 ===== */
+/* 桌機、平板（直放與橫放）、手機橫放：小蘭與手帖證據收在右側固定欄，黑板佔滿左側。
+   原本托盤在黑板下方，筆電與平板要捲到頁底才拿得到證據，捲回時上排便條又被動作列蓋住。
+   手機直放維持「上下疊」（.b5-side 用 display:contents，不改原本的格線區域）。 */
+.b5-side{display:contents}
+@media (min-width:761px),(min-width:600px) and (max-height:560px){
+  .b5{grid-template-columns:minmax(0,1fr) var(--side,290px);grid-template-areas:"bar bar" "board side";scroll-padding-top:calc(var(--barh,60px) + 8px)}
+  .b5-side{grid-area:side;position:sticky;top:calc(var(--barh,60px) + 12px);align-self:start;display:flex;flex-direction:column;gap:10px;min-width:0;
+    max-height:calc(100dvh - var(--b5-top,60px) - var(--barh,60px) - 24px)}
+  .b5-talk{position:relative;top:auto;z-index:auto;flex:0 1 auto;min-height:72px;overflow-y:auto}
+  .b5-tray{position:relative;bottom:auto;z-index:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:8px 10px 10px;border-radius:6px}
+  .b5 .tray-h{margin:0;letter-spacing:.1em}.b5 .tray-h small{display:block;flex-basis:100%;margin:2px 0 0;font-size:12px}
+  .b5 .tray-fold,.b5 .tray-held{display:none}
+  .b5-tray.fold .tray-row{display:flex}
+  .b5 .tray-row{flex:1 1 auto;min-height:0;flex-direction:column;gap:10px;overflow-x:hidden;overflow-y:auto;padding:10px 6px 6px 4px;scrollbar-width:thin}
+  .b5 .ev{flex:none;height:auto;min-height:0;padding:10px 10px 8px}
+  .b5 .ev ul{display:none}.b5 .ev.held ul{display:block}
+  .b5 .ev:hover{transform:translateX(-3px)}.b5 .ev.held{transform:translateX(-6px) rotate(-1deg)}
+}
+/* 手機橫放（矮螢幕）：側欄窄一點，小蘭只佔上方一小段 */
+@media (min-width:600px) and (max-height:560px){
+  .b5{--side:min(34vw,250px);padding:0 10px 8px;gap:8px}
+  .b5-bar{margin:0 -10px;padding:4px 10px}
+  .b5-side{top:calc(var(--barh,44px) + 8px);max-height:calc(100dvh - var(--b5-top,60px) - var(--barh,44px) - 14px);gap:6px}
+  .b5-talk{max-height:calc((100dvh - var(--b5-top,60px) - var(--barh,44px)) * .42);padding:6px 8px;gap:6px;align-items:flex-start}
+  .b5-talk img{width:36px}.b5-talk b{display:none}.b5-talk p{font-size:13px;line-height:1.5}
+  .b5-tray{padding:6px 8px 8px}.b5 .tray-h{font-size:13px}.b5 .tray-h small{display:none}
+  .b5 .tray-row{gap:8px;padding:8px 4px 4px 2px}
+  .b5 .ev{height:auto;overflow:visible;padding:6px 8px 5px}.b5 .ev.held{overflow:visible}
+  .b5-ttl{display:block;font-size:17px}.b5-acts{width:auto;flex-wrap:nowrap}
+}
+@media (min-width:761px),(min-width:600px) and (max-height:560px){
+  .b5-talk{flex:none;align-items:flex-start}
+}
+@media (min-width:600px) and (max-height:560px){
+  .b5-notes{gap:8px;margin-bottom:22px}.b5 .qnote{padding:10px 7px 7px}.b5 .qnote b{font-size:14px;line-height:1.45}.b5 .qnote small{font-size:12px;letter-spacing:.04em}
+  .b5 .qnote .rule{font-size:11.5px;line-height:1.4}.b5 .slot{margin-top:5px;padding:4px;font-size:12px}
+  .b5-cands{gap:12px}.b5 .cand{width:min(100%,128px);padding:6px 6px 8px}.b5 .cand b{font-size:22px}.b5 .cand small{font-size:12px}
+}
+/* 平板直放（窄而高）：側欄窄一點，便條排成 2×2，黑板不必拉得很長 */
+@media (min-width:761px) and (max-aspect-ratio:1/1){
+  .b5{--side:250px}.b5-notes{grid-template-columns:1fr 1fr;gap:16px 14px}
 }

@@ -2,7 +2,7 @@
    結構沿用第四日：事務所 → 地圖室 → 工作畫面（疊在房間上）→ 推理板 → 結案；畫面樣式沿用 day4.css 的類別。
    K- 虛構案件（證據 E04–E09，案件答案與相依不變）：
      D2 配準台（T03）：記憶手繪圖 ↔ 虛構案件參考圖，配 ≥4 組控制點做仿射配準（E04）；疊合後指出對不上的記號（E05）；記憶圖釘（T04）釘候選 A/B/C（E06）。
-     D3 路線工作台：比對記憶描線與案件交通圖，指出錯的一段（E07，不做頂點編輯）；等距銅規（T06）雙環域（E08）；路網紡線（T07）年代路網（E09）。
+     D3 路線工作台：比對記憶描線與案件交通圖，指出錯的一段（E07，不做頂點編輯）；等距銅規（T06）距離圈（E08）；路網紡線（T07）年代路網（E09）。
    R- 真實地方調查（研究紀錄，不寫 E 證據）：地圖室第一層抽屜打開 GIS 調查台（js/desk.js）。
    運算全部用 js/gis 已驗證的函式，從案件幾何實算；不寫死候選或答案。配準門檻 15 m 沿用原型值（待確認）。 */
 (function () {
@@ -12,7 +12,7 @@
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const f0 = v => Math.round(v).toLocaleString('en-US'), f1 = v => (Math.round(v * 10) / 10).toFixed(1);
   const IMG = '../assets/img/', ART = 'art/', PROP = ART + 'props/';
-  const FIC = '<span class="fic">虛構案件資料</span>';
+  const FIC = '<span class="fic" title="虛構案件資料">虛構</span>';   // UR-011
   const sfx = n => window.Sfx && Sfx.play(n);
   const say = (l, o) => window.G2Vn.say(l, o);
   const guide = (t, m) => say([['alan', t, m || 'Thinking']], { kind: 'guide' });
@@ -139,6 +139,7 @@
   const ROOMS = [['office', '事務所'], ['maproom', '地圖室']];
   function moves() { const q = Q(); if (q.step !== q.room || closed(day())) return []; const v = Object.assign({ office: true }, q.visited);
     return ROOMS.filter(([k]) => k !== q.room && v[k]).map(([k, label]) => ({ id: k, label, go: () => go(k) })); }
+  window.G2Scene && window.G2Scene.goalSync && window.G2Scene.goalSync(() => S().day === 2 || S().day === 3, () => goalChip());   // UR-048 A（P2-1）
   function goalChip() {
     window.G2Scene.goalPanel($('#scene'), `<small>今日目標</small>${closed(day()) ? '今天的調查已經結案' : GOAL[day()] + window.G2Hints.nextHtml(RULES())}`, () => X.openNotebook('goal'), moves());
   }
@@ -171,7 +172,7 @@
       <nav class="dock-more" style="display:flex" aria-label="其他物件">${[['plan', '調查日誌'], ['letter', '舊信'], ['chest', '木箱'], ['window', '窗外'], ['lamp', '桌燈']].map(([k, t]) => `<button type="button" data-go="${k}">${t}</button>`).join('')}</nav></div></section>`;
     const room = el.querySelector('.room');
     window.G2Scene.roomFx(room, { S: S() }); window.G2Scene.breathe(room, 'office' + d);
-    room.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { if (window.G2Vn.busy()) return; room.dataset.press = b.dataset.go; sfx('place'); await wait(260); delete room.dataset.press; OFFICE[b.dataset.go](); });
+    room.querySelectorAll('[data-go]').forEach(b => b.onclick = async () => { if (room.dataset.press || window.G2Vn.busy()) return; room.dataset.press = b.dataset.go;   /* UR-048 A：連點不重複觸發 */ sfx('place'); await wait(260); delete room.dataset.press; OFFICE[b.dataset.go](); });
     if (!q.seen.intro) { q.seen.intro = true; save(); INTRO[d](); }
   }
   const doorLabel = () => { const q = Q(); if (closed(day())) return '今天的調查結束'; if (day() === 3 && !q.lin) return q.seen.knock ? '有人敲門' : '門'; return '前往地圖室'; };
@@ -225,7 +226,7 @@
   const INTRO = {
     2: async () => { await (window.G2Chapter ? G2Chapter.idle() : null);
       await say([['alan', '早安！昨天信上的第二句寫著：「照著我記得的那張圖……」', 'Normal'], ['me', '信封裡還夾著一張圖。是林月琴憑記憶畫的。', 'Thinking'],
-        ['alan', '要對照兩張圖，得用時空透視鏡。昨天說的，它收在地圖室收納櫃的「歷史地圖」那層。', 'Curious'], ['alan', '先看看桌上那張手繪圖吧。', 'Curious']]); },
+        ['alan', '要對照兩張圖，得用時空透視鏡。昨天說的，它收在地圖室收納櫃的「歷史地圖」那層。先看看桌上那張手繪圖吧。', 'Curious']]); },
     3: async () => { await (window.G2Chapter ? G2Chapter.idle() : null);
       await say([['alan', '信上的第三句：「離車站四百公尺內，離鐵道百公尺內，沿舊路走不過六百公尺……」', 'Thinking'], ['me', '三個條件。昨天釘下的三個候選，要一個一個用距離去篩。', 'Thinking'],
         ['alan', '今天要量距離、走路線。工具都在地圖室裡，到時候找找看！可是鐵道……昨天那張手繪圖上的鐵道，好像畫歪了。', 'Curious'], ['narr', '（叩、叩。有人敲門。）']]);
@@ -270,11 +271,11 @@
     if (n === 1) return `<p><span class="tag">真實研究資料</span> 大林的真實圖資：1921 年臺灣堡圖、1966 年 Corona 衛星影像、現代正射影像與電子地圖（線上圖磚；來源列在主選單「製作團隊」）。</p>
       <p class="small">這是了解地方的<b>真實調查</b>，和虛構案件分開記錄；不影響案件判定。讀不到圖資時可以改用練習圖，或先略過（記為「待補」）。</p>
       <div class="row"><button type="button" class="primary" id="b-desk">打開 GIS 調查台（選做）</button></div>
-      ${d === 2 && !S().tools.T03.got ? `<div class="dr-tool"><img src="${ART}tools/T03.webp" alt="" aria-hidden="true"><button type="button" class="ghost" id="b-take-T03">圖卷旁邊放著一面黃銅框的鏡子……拿起來看看</button></div>` : ''}`;
+      ${d === 2 && !S().tools.T03.got ? `<button type="button" class="ghost dr-tool" id="b-take-T03"><img src="${ART}tools/T03.webp" alt="" aria-hidden="true"><span>圖卷旁邊放著一面黃銅框的鏡子……拿起來看看<small>（${window.G2Scene.toolTag('T03')}）</small></span></button>` : ''}`;
     if (n === 4) return d === 3 ? `<p>${FIC} 案件交通圖（1966 年設定）：車站、鐵道與當年的道路。</p>
       <div class="legend-card"><p>鐵道沿著車站東西筆直延伸。</p><p>道路標有通行的年份；1975 年後有一段封閉。</p></div>
       <div class="row">${q.transit ? '<span class="small">✓ 已攤在調查桌上</span>' : '<button type="button" class="primary" id="b-transit">把交通圖攤到調查桌上</button>'}</div>
-      ${S().tools.T06.got ? '' : `<div class="dr-tool"><img src="${ART}tools/T06.webp" alt="" aria-hidden="true"><button type="button" class="ghost" id="b-take-T06">交通圖底下還壓著一把黃銅尺……拿起來看看</button></div>`}`
+      ${S().tools.T06.got ? '' : `<button type="button" class="ghost dr-tool" id="b-take-T06"><img src="${ART}tools/T06.webp" alt="" aria-hidden="true"><span>交通圖底下還壓著一副黃銅規尺……拿起來看看<small>（${window.G2Scene.toolTag('T06')}）</small></span></button>`}`
       : `<p>${FIC} 交通路網的圖卷。今天用不上，明天再看。</p>`;
     if (n === 5) return `<div class="dr-tray t5"><img class="dr-bg" src="${PROP}MR-03.webp" alt="" aria-hidden="true"><div class="dr-items"><span class="photo-row"><img src="${ART}photos/IMG_3112.webp" alt="門柱上的字牌照片" loading="lazy"><img src="${ART}photos/IMG_3085.webp" alt="空地上的舊鐵軌照片" loading="lazy"></span></div></div>
       <p class="small"><span class="tag">現場照片</span> 大林糖廠周邊的現況照片（2026 年現地拍攝）。只作地方背景，不是案件證據。</p>`;
@@ -289,7 +290,7 @@
       const bd = $('#b-desk'); if (bd) bd.onclick = () => { X.closeModal(); openGis(); };
       const bt = $('#b-transit'); if (bt) bt.onclick = async () => { q.transit = true; save(); sfx('item'); X.closeModal(); render();
         await guide('案件交通圖攤在調查桌上了！拿它和手繪圖上的鐵道比一比。', 'Surprised'); };
-      const t3 = $('#b-take-T03'); if (t3) t3.onclick = async () => { X.closeModal(); if (await window.G2Scene.acquire(S(), 'T03', 2, { kicker: '探索發現', lead: '歷史地圖的抽屜裡，躺著一面黃銅框的透視鏡。', save })) { render(); await guide('時空透視鏡！把手繪圖和案件參考圖疊在一起看，就靠它了。從下方工具列點它試試。', 'Surprised'); X.toolbarCue('T03'); } };
+      const t3 = $('#b-take-T03'); if (t3) t3.onclick = async () => { X.closeModal(); if (await window.G2Scene.acquire(S(), 'T03', 2, { kicker: '探索發現', lead: '歷史地圖的抽屜裡，躺著一面黃銅框的透視鏡。', save })) { render(); await guide('時空透視鏡！把手繪圖和案件參考圖疊在一起看，就靠它了。從下方工具列點「時空透視鏡」試試。', 'Surprised'); X.toolbarCue('T03'); } };
       const tk = $('#b-take-T06'); if (tk) tk.onclick = async () => { X.closeModal(); if (await window.G2Scene.acquire(S(), 'T06', 3, { kicker: '探索發現', lead: '交通圖底下壓著一把黃銅的平行尺，兩根尺身用連桿相接，刻著公尺刻度。', save })) render(); };
     }, () => { mrOpen = 0; drawDr(); });
     $('#modal').classList.add('m-drawer');
@@ -313,18 +314,19 @@
   // ---------- R- 真實地方調查（GIS 調查台） ----------
   const R_TASKS = {
     2: [{ id: 'R-D2-01', kind: 'check', short: '今昔比對', title: p => p ? '練習：勾選一項，練習記錄觀察' : '用捲簾比較 1921 年堡圖和現代影像，記下你看到的今昔差異',
+      find: '同一個地方，1921 年和現在的差別（車站、市街、糖廠、道路）', why: '先認識真實的大林長什麼樣子；只記你看到的，沒有標準答案。',
       options: ['車站和鐵路的位置，兩個年代都看得到', '市街範圍變大了', '糖廠一帶出現大片整齊的建物', '有些舊路還在，有些不見了', '看不出明顯差異'],
       hints: ['同一個地方，1921 年和現在長得一樣嗎？', '拖中間的捲簾，左邊是 1921 年堡圖，右邊是現代影像；放大到車站和糖廠一帶。', '在「任務」分頁勾選你看到的差異，按「記下觀察」。沒有標準答案。'] },
-    { id: 'R-D2-02', kind: 'pin', target: 'station', radius: 200, short: '照片中的大林車站', title: p => p ? '練習：看照片，在練習圖的車站點位附近放圖釘' : '看現場照片，在現代影像上找出照片裡的大林車站',
+    { id: 'R-D2-02', kind: 'pin', target: 'station', radius: 200, short: '照片中的大林車站', find: '照片裡的站房和站前廣場（地標：鐵路、廣場、「大林」站名牌）', why: '這張照片沒有 GPS；用地圖上的地標找出拍攝地點，是確認照片可信度的第一步。', title: p => p ? '練習：看照片，在練習圖的車站點位附近放圖釘' : '看現場照片，在現代影像上找出照片裡的大林車站',
       ok: '找到了：圖釘在臺鐵大林站現代點位 200 公尺內，照片和地圖說的是同一個地方', no: '照片裡是站房和站前廣場，旁邊就是鐵路。沿著鐵路往市街找找看。',
       photo: { img: ART + 'photos/IMG_2994.webp', title: '大林車站正面', when: '2026-11-28 16:03（相機時間，未校驗）', note: '2026 年現地拍攝；路人與車牌已模糊；地點已確認', html: '<p>站房、站前廣場、「大林」站名牌。照片沒有 GPS，要靠地圖上的地標來找位置。</p>' },
       hints: ['先打開照片看看：站房前面有什麼？', '車站一定在鐵路上。把捲簾往左拖，看現代影像上鐵路和市街交會的地方。', '按「圖釘」，點在鐵路旁、站前有廣場的地方。我幫你打開參考鐵路了。'],
       cue: c => { c.L0.rail = true; c.drawOv(); c.renderPanes(); } }],
-    3: [{ id: 'R-D3-01', kind: 'line', short: '1921 鐵道（練習數化）', title: p => p ? '練習：在練習圖上描一條線' : '在 1921 年堡圖上，沿著車站附近的鐵道描一段線（練習數化，不判對錯）',
+    3: [{ id: 'R-D3-01', kind: 'line', short: '1921 鐵道（練習數化）', find: '1921 年堡圖上黑白相間的鐵道線', why: '把舊地圖上的線描成資料，之後才能和其他年代比較。', title: p => p ? '練習：在練習圖上描一條線' : '在 1921 年堡圖上，沿著車站附近的鐵道描一段線（練習數化，不判對錯）',
       hints: ['舊地圖上的鐵道，長什麼樣子？', '把捲簾拖到右邊，讓 1921 年堡圖露出來；鐵道是黑白相間的線。放大到車站附近。', '按「描線」，沿著黑白相間的鐵道點幾個點，再按「完成這條線」。'] },
-    { id: 'R-D3-02', kind: 'measure', short: '車站到糖廠', title: p => p ? '練習：量測兩個參考點位的距離' : '用描圖筆的量測功能，量車站到糖廠的直線距離',
+    { id: 'R-D3-02', kind: 'measure', short: '車站到糖廠', find: '車站和糖廠兩個參考點位', why: '知道真實的距離，才有尺度感：走路要多久？', title: p => p ? '練習：量測兩個參考點位的距離' : '用描圖筆的量測功能，量車站到糖廠的直線距離',
       hints: ['車站離糖廠有多遠？', '地圖上兩個圓點是參考點位：綠框是車站（位置已確認），紅框是糖廠代表點（待驗證）。', '按「量測」，先點車站圓點，再點糖廠圓點。'] }],
-    4: [{ id: 'R-D4-01', kind: 'pin', target: 'factory', observe: true, short: '糖廠廠區（1966）', title: p => p ? '練習：在練習圖上糖廠點位附近放圖釘' : '在 1966 年衛星影像上找到大林糖廠的廠區，放一枚圖釘（觀察）',
+    4: [{ id: 'R-D4-01', kind: 'pin', target: 'factory', observe: true, short: '糖廠廠區（1966）', find: '1966 年衛星影像上整齊成片的廠房', why: '看看糖廠當年的範圍，對照今天的樣子。', title: p => p ? '練習：在練習圖上糖廠點位附近放圖釘' : '在 1966 年衛星影像上找到大林糖廠的廠區，放一枚圖釘（觀察）',
       note: d => `觀察・待考證：圖釘距糖廠代表點約 ${Math.round(d)} m（糖廠點位待驗證，只作參考）`,
       hints: ['糖廠在車站的北邊。', '拖捲簾，左邊是 1966 年 Corona 影像；找一大片整齊的建物和空地。', '按「圖釘」，點你認為的廠區。這題記成觀察。'] },
     { id: 'R-D4-02', kind: 'pin', target: 'station', observe: true, short: '1966 年的車站', title: p => p ? '練習：任選一處練習記錄觀察' : '在 1966 年影像上，標出你認為當年車站所在的位置（觀察，不判對錯）',
@@ -369,7 +371,9 @@
         refIn += `<g class="kmark ${q.mism === m.id ? 'sel' : ''}" data-mk="${m.id}">${m.xy ? pl([m.pred, m.xy], 'stroke="#ad454c" stroke-width="2" stroke-dasharray="4 3"') + (m.offset >= 8 ? tx([(m.pred[0] + m.xy[0]) / 2, (m.pred[1] + m.xy[1]) / 2], f0(m.offset) + ' m', 'class="kt off"', 6, 14) : '') : ''}${ci(m.pred, 7, 'fill="none" stroke="#ad454c" stroke-width="2.6"')}${tx(m.pred, '✕' + m.id, 'class="kt red"', 10, -8)}${ci(m.pred, 28, 'fill="transparent" class="hit"')}</g>`;
         if (pin) refIn += `<g pointer-events="none"><path d="M${P(m.xy)[0]} ${P(m.xy)[1]} l-9 -22 a10 10 0 1 1 18 0z" fill="#9c4337" stroke="#fbefd3" stroke-width="1.6"/>${tx(m.xy, '候選 ' + m.snapped, 'class="kt b"', 12, 6)}</g>`; });
     }
-    $('#board').innerHTML = `<div class="k-maps ${e04 ? 'one' : ''}">${e04 ? '' : sketchSvg({ hit: true })}${refSvg(refIn, 'ref-svg', `虛構案件參考圖（1966 設定）${e04 ? '｜橘色虛線＝配準副本' : ''} ${FIC}`)}</div>`;
+    // UR-044 D1：手機直放／橫放（窄或矮的畫面）一次只看一張圖，用上方的切換鈕換圖；桌機、平板照舊兩張並排。配對狀態存在 q，換圖不會消失
+    const kv = e04 ? '' : `<div class="k-view" role="group" aria-label="切換要看的圖"><button type="button" data-kv="sketch" aria-pressed="${kView === 'sketch'}" class="${kView === 'sketch' ? 'on' : ''}">手繪圖${q.pick ? '（已選 ' + esc(skLm(q.pick).name) + '）' : ''}</button><button type="button" data-kv="ref" aria-pressed="${kView === 'ref'}" class="${kView === 'ref' ? 'on' : ''}">參考圖</button></div>`;
+    $('#board').innerHTML = `${kv}<div class="k-maps ${e04 ? 'one' : ''}" data-view="${e04 ? 'ref' : kView}">${e04 ? '' : sketchSvg({ hit: true })}${refSvg(refIn, 'ref-svg', `虛構案件參考圖（1966 設定）${e04 ? '｜橘色虛線＝配準副本' : ''} ${FIC}`)}</div>`;
     const step = !e04 ? 'pair' : !ok('E05') ? 'mism' : !ok('E06') ? 'pins' : 'done';
     const R0 = q.pairs.length >= 3 ? (() => { try { return regFit(q.pairs); } catch (e) { return null; } })() : null;
     $('#side').innerHTML = `<h2>配準台</h2>${{
@@ -395,13 +399,32 @@
     $('#side').querySelectorAll('[data-unpair]').forEach(b => b.onclick = () => { q.pairs = q.pairs.filter(p => p.sk !== b.dataset.unpair); save(); w2(); });
     const br = $('#b-reg'); if (br) br.onclick = doReg;
     const tr = $('#b-toreason'); if (tr) tr.onclick = () => go('reason');
-    $('#board').querySelectorAll('[data-sk]').forEach(g => g.onclick = () => { q.pick = q.pick === g.dataset.sk ? null : g.dataset.sk; sfx('card'); save(); w2(); });
+    $('#board').querySelectorAll('[data-kv]').forEach(b => b.onclick = () => { kView = b.dataset.kv; sfx('card'); w2(); });
+    $('#board').querySelectorAll('[data-sk]').forEach(g => g.onclick = () => { q.pick = q.pick === g.dataset.sk ? null : g.dataset.sk; if (q.pick) kView = 'ref'; sfx('card'); save(); w2(); });
     $('#board').querySelectorAll('[data-ref]').forEach(g => g.onclick = () => { if (!q.pick) return X.toast('先點手繪圖上的地標，再點參考圖上同一個地物。');
       if (!S().tools.T03.got) return guide('配準要用時空透視鏡……可是它還沒到手。');
       if (!lensOn()) { X.toolbarCue('T03'); return guide('先點下方工具列的時空透視鏡，把兩張圖疊起來。', 'Curious'); }
-      const sk = q.pick; q.pairs = q.pairs.filter(p => p.sk !== sk && p.ref !== g.dataset.ref); q.pairs.push({ sk, ref: g.dataset.ref }); q.pick = null; save(); sfx('pencil'); w2(); });
+      const sk = q.pick; q.pairs = q.pairs.filter(p => p.sk !== sk && p.ref !== g.dataset.ref); q.pairs.push({ sk, ref: g.dataset.ref }); q.pick = null; kView = 'sketch'; save(); sfx('pencil'); w2(); });
     $('#board').querySelectorAll('[data-mk]').forEach(g => g.onclick = () => step === 'mism' ? pickMism(g.dataset.mk) : step === 'pins' ? pinMark(g.dataset.mk) : null);
+    fitHits();
   }
+  let kView = 'sketch';
+  /** UR-044 D3：控制點的透明觸控圈依「畫面上的實際大小」放大到半徑約 24px（直徑約 48px），
+   *  但不超過和最近一點距離的 0.48 倍，相鄰的觸控圈不會重疊；只改看不見的命中範圍，不動點位、資料與判定 */
+  function fitHits() {
+    document.querySelectorAll('#board .kmap svg').forEach(svg => {
+      const m = svg.getScreenCTM && svg.getScreenCTM(), sc = m ? Math.hypot(m.a, m.b) : 0; if (!sc || !svg.getBoundingClientRect().width) return;
+      const hits = [...svg.querySelectorAll('circle.hit')]; if (!hits.length) return;
+      const pts = [...svg.querySelectorAll('.kl > circle:first-child')].concat(hits).map(c => [+c.getAttribute('cx'), +c.getAttribute('cy')]);
+      hits.forEach(h => { if (!h.dataset.r0) h.dataset.r0 = h.getAttribute('r'); const x = +h.getAttribute('cx'), y = +h.getAttribute('cy');
+        let d = Infinity; pts.forEach(p => { const v = Math.hypot(p[0] - x, p[1] - y); if (v > .01 && v < d) d = v; });
+        h.setAttribute('r', Math.min(Math.max(+h.dataset.r0, 24 / sc), d * .48).toFixed(2)); });
+    });
+    // 鐵道分段：透明的觸控線加寬到畫面上約 44px（相鄰兩段本來就首尾相接，只是線變粗，不改分段與判定）
+    document.querySelectorAll('#board .kmap svg').forEach(svg => { const m = svg.getScreenCTM && svg.getScreenCTM(), sc = m ? Math.hypot(m.a, m.b) : 0; if (!sc) return;
+      svg.querySelectorAll('polyline.hit').forEach(h => { if (!h.dataset.w0) h.dataset.w0 = h.getAttribute('stroke-width'); h.setAttribute('stroke-width', Math.max(+h.dataset.w0, 44 / sc).toFixed(1)); }); });
+  }
+  window.addEventListener('resize', () => { if (document.querySelector('#board .kmap .hit')) fitHits(); });
   /** UR-018（UR-033 ①）：先用白話說結果，正式名詞與數字表收進「給想知道的人」摺疊區（內容不刪，判定不變） */
   function plainReg(D) { const r = S().evidence.results.E04; let R0 = null; try { R0 = r && r.result && r.result.pairs ? regFit(r.result.pairs) : null; } catch (e) { R0 = null; }
     return `<div class="k-plain"><b>兩張圖疊好了</b><p>手繪圖不是照比例畫的：橫的和直的被拉長的程度不一樣，還有一點歪${D.scaleY < 0 ? '，上下也是顛倒的' : ''}。所以不能只用一個比例尺去換算。</p>${R0 ? `<p>對得準不準？拿沒參與對齊的地標來檢查，平均差 <b>${f1(R0.ck.rmse)} 公尺</b>（${REG_MAX} 公尺以內算對準）。</p>` : ''}</div>`; }
@@ -440,13 +463,13 @@
     q.pins.push(m.snapped); GS.markFirstUse(S(), 'T04', 2); save(); sfx('place');
     await window.G2View.open({ kind: 'paper', kicker: FIC, title: `候選地點 ${m.snapped}`, paper: `<h3>圖釘屬性</h3><dl class="ov-dl"><dt>年代</dt><dd>1966（案件設定）</dd><dt>類型</dt><dd>候選會合地點</dd><dt>來源</dt><dd>林月琴的記憶手繪圖（虛構）</dd><dt>可信度</dt><dd>推測（記憶，偏移 ${f1(m.offset)} m）</dd></dl>`,
       html: '<p>圖釘落下。現在還不排除任何一處。</p>', actions: [{ id: 'ok', label: '記下', primary: true }] });
-    if (q.pins.length === 3) { put('E06'); save(); sfx('stamp'); w2(); await say([['alan', '三枚圖釘都釘好了！A、B、C，三張候選卡都亮起來了。', 'Surprised'], ['me', '三個地方，哪一個才是？光靠這張圖還分不出來。', 'Thinking']]); }
+    if (q.pins.length === 3) { put('E06'); save(); sfx('stamp'); w2(); await say([['alan', '三張候選卡都亮起來了！', 'Surprised'], ['me', '三個地方，哪一個才是？光靠這張圖還分不出來。', 'Thinking']]); }
     else w2();
   }
   // ===== 第三日：路線工作台 =====
   function w3() {
     const q = Q(), tab = q.tab, e07 = ok('E07');
-    const tabs = [['rail', '鐵道'], ['buf', '雙環域'], ['net', '路網']];
+    const tabs = [['rail', '鐵道'], ['buf', '距離圈'], ['net', '路網']];
     let inner = '';
     if (tab === 'rail') {
       inner = refBase({ rail: e07, roads: true });
@@ -476,10 +499,10 @@
         : `<p>紅線是手繪圖上的鐵道，黑色細虛線是<b>案件交通圖</b>上的鐵道。<b>哪幾段對不上？</b>點那一段。</p><p class="small">林伯也說「鐵道在那邊彎了一下」——記憶可能混了年代。以有來源的交通圖為準。</p>
           <p class="small">黑色細虛線離開紅線的地方，就是對不上的段。${markedOk().length ? `已指出 ${markedOk().length} 段。` : ''}</p>
           <div class="row"><button type="button" class="primary" id="b-fix" ${markedOk().length ? '' : 'disabled'}>用描圖筆沿交通圖重描</button></div>`,
-      buf: !e07 ? '<p>先把鐵道修好。用畫錯的鐵道做環域，結果不能算數。</p>' : !S().tools.T06.got ? '<p>要畫環域，得用等距銅規。</p>'
+      buf: !e07 ? '<p>先把鐵道修好。用畫錯的鐵道畫距離圈，結果不能算數。</p>' : !S().tools.T06.got ? '<p>要畫距離圈，得用等距銅規。</p>'
         : `<p>用<b>等距銅規</b>畫兩個範圍：車站周圍、鐵道兩旁。兩個範圍<b>重疊</b>的地方，才同時符合。</p>
-          <label class="rng">車站環域<input type="range" min="100" max="600" step="50" value="${q.rS}" data-rng="rS"><span>${q.rS} m</span></label>
-          <label class="rng">鐵道環域<input type="range" min="20" max="300" step="10" value="${q.rR}" data-rng="rR"><span>${q.rR} m</span></label>
+          <div class="rng-row"><label class="rng">車站周圍<input type="range" min="100" max="600" step="50" value="${q.rS}" data-rng="rS"><span>${q.rS} m</span></label><span class="rng-nudge"><button type="button" class="mini" data-nudge-rng="rS" data-d="-1" aria-label="車站周圍減少 50 公尺">−</button><button type="button" class="mini" data-nudge-rng="rS" data-d="1" aria-label="車站周圍增加 50 公尺">＋</button></span></div>
+          <div class="rng-row"><label class="rng">鐵道兩旁<input type="range" min="20" max="300" step="10" value="${q.rR}" data-rng="rR"><span>${q.rR} m</span></label><span class="rng-nudge"><button type="button" class="mini" data-nudge-rng="rR" data-d="-1" aria-label="鐵道兩旁減少 10 公尺">−</button><button type="button" class="mini" data-nudge-rng="rR" data-d="1" aria-label="鐵道兩旁增加 10 公尺">＋</button></span></div>
           <div class="row"><button type="button" class="primary" id="b-buf">執行篩選</button></div>
           ${R8 ? `<table class="ktbl"><tr><th>候選</th><th>距車站</th><th>距鐵道</th><th>重疊內</th></tr>${R8.map(x => `<tr><td>${x.id}</td><td>${f0(x.dStation)} m</td><td>${f0(x.dRail)} m</td><td>${x.pass ? '是' : '否'}</td></tr>`).join('')}</table>
             ${letterBuf ? (ok('E08') ? '<p class="small">✓ 已記進筆記本。</p>' : '') : '<p class="small">這是探索結果。正式判定要用信上寫的距離。</p>'}` : ''}`,
@@ -493,7 +516,11 @@
     }[tab]}${ok('E07') && ok('E08') && ok('E09') ? '<div class="row"><button type="button" class="ghost" id="b-toreason">去推理板</button></div>' : ''}`;
     $('#board').querySelectorAll('[data-tab3]').forEach(b => b.onclick = () => { q.tab = b.dataset.tab3; save(); sfx('card'); w3(); });
     $('#board').querySelectorAll('[data-seg]').forEach(g => g.onclick = () => markSeg(+g.dataset.seg));
+    fitHits();
     $('#side').querySelectorAll('[data-rng]').forEach(r => { r.oninput = () => { q[r.dataset.rng] = +r.value; q.bufShown = false; r.nextElementSibling.textContent = r.value + ' m'; }; r.onchange = () => { save(); w3(); }; });
+    // UR-044：距離圈微調鈕（一次一格，範圍與每格大小和滑桿完全相同；只是另一種操作方式）
+    $('#side').querySelectorAll('[data-nudge-rng]').forEach(b => b.onclick = () => { const r = $(`#side [data-rng="${b.dataset.nudgeRng}"]`); if (!r) return;
+      const v = Math.min(+r.max, Math.max(+r.min, +r.value + (+b.dataset.d) * (+r.step))); if (v === +r.value) return; r.value = v; r.oninput(); r.onchange(); });
     $('#side').querySelectorAll('[data-yr]').forEach(b => b.onclick = () => { q.year = +b.dataset.yr; q.netShown = false; save(); sfx('card'); w3(); });
     const bf = $('#b-fix'); if (bf) bf.onclick = fixRail;
     const bb = $('#b-buf'); if (bb) bb.onclick = doBuf;
@@ -520,7 +547,7 @@
     const letter = q.rS === C.letter.rStation && q.rR === C.letter.rRail;
     if (letter) { EV.bump(S(), 'in_buf'); put('E08'); }
     save(); w3();
-    if (letter) { const p = S().evidence.results.E08.conclusion.pass; await say([['alan', '範圍畫出來了！每個地點在不在兩個範圍重疊的地方，表格裡都有。', 'Surprised'], ['me', '先記下來。距離只是信上的其中一個條件。', 'Thinking']]); }
+    if (letter) { const p = S().evidence.results.E08.conclusion.pass; await say([['alan', '範圍畫出來了！每個地點在不在兩個範圍重疊的地方，表格裡都有。', 'Surprised'], ['me', '先記下來。距離只是信上的其中一個條件。', 'Thinking']], { kind: 'result' }); }   // UR-034 ⑤：範圍剛畫出來，不模糊、不擋
     if (letter) await offerNet();
     else guide('範圍畫出來了。不過信上寫的是「車站四百公尺、鐵道一百公尺」，要用信上的距離才算數喔。', 'Curious');
   }
@@ -528,7 +555,7 @@
     if (!await window.G2Scene.needTool(S(), 'T07', 3, { where: '小蘭那裡', save })) return;
     await oldRoad();
     const q = Q(); q.netShown = true; GS.markFirstUse(S(), 'T07', 3); sfx('drawer');
-    if (q.year === C.letter.year) { EV.bump(S(), 'in_network'); put('E09'); save(); w3(); const p = S().evidence.results.E09.conclusion.pass; await say([['alan', '1966 年的路走完了！每個地點走不走得到、走多遠，表格裡都有。', 'Surprised'], ['me', '林伯記得的那條路，是後來的樣子。當年的路網才是信上說的「舊路」。', 'Thinking']]); }
+    if (q.year === C.letter.year) { EV.bump(S(), 'in_network'); put('E09'); save(); w3(); const p = S().evidence.results.E09.conclusion.pass; await say([['alan', '1966 年的路走完了！每個地點走不走得到、走多遠，表格裡都有。', 'Surprised'], ['me', '林伯記得的那條路，是後來的樣子。當年的路網才是信上說的「舊路」。', 'Thinking']], { kind: 'result' }); }
     else { save(); w3(); const W = walk(q.year), no = W.filter(x => !x.reachable).map(x => x.id); const off = no.filter(z => !C.network.nodes[z]), shut = no.filter(z => C.network.nodes[z]);
       await say([['alan', no.length ? `${q.year} 年的路……${[off.length ? `${off.join('、')}根本沒有路接過去，看起來很近，其實走不到` : '', shut.length ? `${shut.join('、')}要走的那段路${q.year > 1975 ? '後來封起來了——林伯說的就是這個吧' : '那一年還不通'}` : ''].filter(Boolean).join('；')}！` : `${q.year} 年的路，大家都走得到。`, 'Thinking'], ['me', '信裡記得的是 1966 年的路。要用當年的路網判斷。', 'Thinking']]); }
   }
@@ -548,13 +575,16 @@
         { k: 'E09', t: '1966 年路網', ok: ok('E09'), b: ok('E09') ? `步行 600 m 內：${S().evidence.results.E09.conclusion.pass.join('、') || '無'}` : '' },
         { k: 'LIN', t: '林伯的證詞', ok: Q().lin, b: '「走一下就到了」——那條路後來封起來了' },
         { k: 'E07', t: '修正後的鐵道', ok: ok('E07'), b: ok('E07') ? '依案件交通圖修正，筆直沿車站延伸' : '' },
-        { k: 'E08', t: '雙環域', ok: ok('E08'), b: ok('E08') ? `車站 400 m＋鐵道 100 m 重疊：${S().evidence.results.E08.conclusion.pass.join('、') || '無'}` : '' }],
-      judge: (q) => { if (!(ok('E08') && ok('E09'))) return { ok: false, pre: true, say: '距離和路線都還沒量完。先到調查桌把雙環域和路網做完吧。' };
+        { k: 'E08', t: '距離圈', ok: ok('E08'), b: ok('E08') ? `車站 400 m＋鐵道 100 m 重疊：${S().evidence.results.E08.conclusion.pass.join('、') || '無'}` : '' }],
+      judge: (q) => { if (!(ok('E08') && ok('E09'))) return { ok: false, pre: true, say: '距離和路線都還沒量完。先到調查桌把距離圈和路網做完吧。' };
         const p8 = S().evidence.results.E08.conclusion.pass, p9 = S().evidence.results.E09.conclusion.pass, ans = p8.filter(z => p9.includes(z)).sort();
         if (JSON.stringify(q.keep.slice().sort()) !== JSON.stringify(ans)) return { ok: false, say: q.keep.some(z => !p8.includes(z)) ? '有一處不在兩個範圍重疊的地方喔。' : q.keep.some(z => !p9.includes(z)) ? '有一處沿著 1966 年的路走不到，或超過 600 公尺。' : '還有符合條件的地點沒選。' };
-        if (!(q.bpins.includes('E08') && q.bpins.includes('E09'))) return { ok: false, say: '三個條件要有依據：把「雙環域」和「1966 年路網」都釘上。' };
+        if (!(q.bpins.includes('E08') && q.bpins.includes('E09'))) return { ok: false, say: '三個條件要有依據：把「距離圈」和「1966 年路網」都釘上。' };
         return { ok: true, ans }; } },
   };
+  // UR-048 D：退件條＝當次回饋留在板上可回看（文字就是小蘭剛說的那句，不另寫提示、不預告後續）；只存在畫面上，不寫入存檔
+  let slip = null;   // { d, n, t }
+  const slipHtml = d => slip && slip.d === d ? `<div class="rslip" role="status"><span class="rslip-st" aria-hidden="true">退件</span><b>第 ${slip.n} 次提出・未通過</b><p>${esc(slip.t)}</p></div>` : '';
   function wReason() {
     const q = Q(), B = BOARD[day()], cards = B.cards(), isClosed = closed(day());
     q.bpins = q.bpins.filter(k => cards.some(c => c.k === k && c.ok));
@@ -564,11 +594,11 @@
     $('#side').innerHTML = `<h2>推理板</h2><p class="small">問題：${B.q}</p><h3 class="rh">1. 你的結論${B.multi ? '（可複選）' : ''}</h3>
       <div class="choice">${B.opts().map(([k, t]) => `<button type="button" data-pl="${k}" class="${sel(k) ? 'sel' : ''}" ${isClosed ? 'disabled' : ''}>${t}</button>`).join('')}</div>
       <h3 class="rh">2. 釘上的證據（${q.bpins.length}）</h3><p class="small">${q.bpins.length ? q.bpins.map(k => cards.find(c => c.k === k).t).join('、') : '還沒有釘上任何證據。'}</p>
-      ${isClosed ? '<p class="small">✓ 今天已經結案。</p>' : `<div class="row"><button type="button" class="primary" id="b-judge" ${(B.multi ? q.keep.length : q.place) && q.bpins.length ? '' : 'disabled'}>提出推理</button></div>`}`;
+      ${isClosed ? '<p class="small">✓ 今天已經結案。</p>' : `<div class="row"><button type="button" class="primary" id="b-judge" ${(B.multi ? q.keep.length : q.place) && q.bpins.length ? '' : 'disabled'}>提出推理</button></div>${slipHtml(day())}`}`;
     if (isClosed) return;
     document.querySelectorAll('[data-pin]').forEach(b => b.onclick = () => { const c = cards.find(x => x.k === b.dataset.pin); if (!c.ok) { sfx('card'); return X.toast('這張卡還沒取得。'); }
-      q.bpins = q.bpins.includes(c.k) ? q.bpins.filter(x => x !== c.k) : q.bpins.concat(c.k); save(); sfx('pencil'); wReason(); });
-    document.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { const k = b.dataset.pl; if (B.multi) q.keep = q.keep.includes(k) ? q.keep.filter(x => x !== k) : q.keep.concat(k); else q.place = k; save(); sfx('card'); wReason(); });
+      q.bpins = q.bpins.includes(c.k) ? q.bpins.filter(x => x !== c.k) : q.bpins.concat(c.k); save(); sfx('pencil'); G2KeepScroll(wReason); });
+    document.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { const k = b.dataset.pl; if (B.multi) q.keep = q.keep.includes(k) ? q.keep.filter(x => x !== k) : q.keep.concat(k); else q.place = k; save(); sfx('card'); G2KeepScroll(wReason); });
     $('#b-judge').onclick = judge;
     if (!q.seen.board) { q.seen.board = true; save(); guide('推理板！把手上的證據攤開來，想想它們能說明什麼。', 'Curious'); }
   }
@@ -576,7 +606,10 @@
     const q = Q(), r = BOARD[day()].judge(q);
     // 3F-2：第一次答錯只給整體回饋，第二次起才說哪裡不對（分析還沒做完的提醒照常立即說）
     if (!r.ok) { q.wrong++; if (!r.pre) q.btries = (q.btries || 0) + 1; save(); sfx('card');
-      return guide(r.pre || q.btries > 1 ? r.say : day() === 2 ? '結論和手上的證據還對不起來。再看看每張卡說明了什麼。' : '結論和量出來的結果還對不起來。對照釘上的分析結果，再想想。'); }
+      const t = r.pre || q.btries > 1 ? r.say : day() === 2 ? '結論和手上的證據還對不起來。再看看每張卡說明了什麼。' : '結論和量出來的結果還對不起來。對照釘上的分析結果，再想想。';
+      if (!r.pre) { slip = { d: day(), n: q.btries, t }; G2KeepScroll(wReason); setTimeout(() => { const e = document.querySelector('.rslip'); if (e) e.scrollIntoView({ block: 'nearest' }); }, 80); }
+      return guide(t); }
+    slip = null;
     q.step = 'closed'; q.room = 'office'; save(); sfx('stamp'); X.closeModal(); render();
     await say(day() === 2 ? [['alan', '三個地方都先保留！', 'Normal'], ['me', '記憶圖告訴我們「大概在哪」。要分出哪一個，還需要別的條件。', 'Thinking']]
       : [['alan', `${r.ans.join('、')}！${r.ans.length > 1 ? '兩處都符合' : '符合'}信上的三個條件！`, 'Surprised'], ['me', `${candIds().filter(z => !r.ans.includes(z)).join('、') || '沒有地點'}被排除了。可是……${r.ans.length > 1 ? '剩下的，要怎麼分？' : ''}`, 'Thinking']]);
@@ -621,12 +654,12 @@
     { key: 'transit', when: () => !q.transit, spot: where('#hot-door', '#dr-4,#dk-dr-4'), lv: ['要比鐵道，得有一張有來源的交通圖。', '地圖室收納櫃裡，有一層放交通路網。', '到地圖室，打開收納櫃第四層「交通路網」，把交通圖攤到調查桌上。'] },
     { key: 'rail', when: () => !ok('E07'), spot: where('#hot-door', '#mr-desk,#dk-mr-desk'), lv: ['手繪圖上的鐵道，和交通圖一樣嗎？', '在調查桌的「鐵道」分頁，比較紅線和黑色細虛線。', '點紅線和黑色細虛線分開的那幾段，再按「用描圖筆沿交通圖重描」。'] },
     { key: 'getcomp', give: 'T06', when: () => q.transit && !S().tools.T06.got, spot: where('#hot-door', '#dr-4,#dk-dr-4'), lv: ['要畫出「離車站多遠」的範圍，需要一把專門量距離的銅尺。', '交通路網那層抽屜裡，交通圖底下好像還壓著什麼。', '到地圖室，打開收納櫃第四層「交通路網」，拿起等距銅規。'] },
-    { key: 'buf', when: () => !ok('E08'), tool: 'T06', lv: ['信上說「離車站四百公尺內，離鐵道百公尺內」。', '用等距銅規畫兩個範圍。', '在「雙環域」分頁，把車站環域調到 400 m、鐵道環域調到 100 m，按「執行篩選」。'] },
+    { key: 'buf', when: () => !ok('E08'), tool: 'T06', lv: ['信上說「離車站四百公尺內，離鐵道百公尺內」。', '用等距銅規畫兩個範圍。', '在「距離圈」分頁，把「車站周圍」調到 400 m、「鐵道兩旁」調到 100 m，按「執行篩選」。'] },
     { key: 'getnet', when: () => ok('E08') && !S().tools.T07.got, lv: ['小蘭好像有東西要給你。', '按「問小蘭」，她會把路網紡線交給你。', '按右上角的「問小蘭」，收下路網紡線。'] },
     { key: 'net', when: () => !ok('E09'), tool: 'T07', lv: ['「沿舊路走不過六百公尺」。舊路，是哪一年的路？', '用路網紡線；路段有通行的年份。', '在「路網」分頁選 1966 年，按「計算步行路徑」。'] },
-    { key: 'reason', when: () => q.step !== 'closed', spot: where('#hot-board,#dk-board', '#mr-back,#dk-mr-back'), lv: ['三個條件都量完了。哪些地點同時符合？', '到推理板：結論要和量出來的結果一致。', '選出雙環域和 1966 年路網都通過的地點，釘上這兩張卡，提出推理。'] },
+    { key: 'reason', when: () => q.step !== 'closed', spot: where('#hot-board,#dk-board', '#mr-back,#dk-mr-back'), lv: ['三個條件都量完了。哪些地點同時符合？', '到推理板：結論要和量出來的結果一致。', '選出距離圈和 1966 年路網都通過的地點，釘上這兩張卡，提出推理。'] },
   ]; };
-  /** R3.1 D02：雙環域（E08）完成後，路網紡線由小蘭交給玩家，玩家按「收下」 */
+  /** R3.1 D02：距離圈（E08）完成後，路網紡線由小蘭交給玩家，玩家按「收下」 */
   /** Y-10（報告 44 第 7 節）：E08 之後、路網分析之前；只播一次（q.seen.oldRoad，選填欄位）；已取得 E09 不補播 */
   async function oldRoad() {
     const q = Q(); if (day() !== 3 || !q.lin || !ok('E08') || ok('E09') || q.seen.oldRoad) return; q.seen.oldRoad = true; save();
@@ -663,7 +696,7 @@
     const N = d === 2 ? { head: '三個地方，哪一個才是？', body: '偵探把林月琴的記憶手繪圖配準到案件參考圖上，釘下了三個候選地點。記憶有些地方偏得多，但三處都還不能排除。' }
       : { head: `${(S().evidence.results.E08.conclusion.pass.filter(z => S().evidence.results.E09.conclusion.pass.includes(z))).length > 1 ? '兩處都符合！' : '符合條件的地點找到了'}消失的會合棚又在哪？`, body: '用車站與鐵道的距離、1966 年的舊路網篩選後，候選地點只剩下少數幾處。林伯記得的路，原來是後來的樣子。' };
     const clue = d === 2 ? { title: '今日線索：三枚圖釘', lines: [`記憶手繪圖上的三個 ✕，在案件圖上是候選 <b>${candIds().join('、')}</b>。`, ok('E05') ? `✕${S().evidence.results.E05.conclusion.mismatch} 偏得最多：外婆記憶裡的那一帶，畫得不太準。` : ''].filter(Boolean), sign: '三處都先保留。' }
-      : { title: '今日線索：距離與舊路', lines: [`雙環域內：${S().evidence.results.E08.conclusion.pass.join('、') || '無'}；1966 年步行 600 m 內：${S().evidence.results.E09.conclusion.pass.join('、') || '無'}。`, '林伯記得的路，是 1975 年後封閉之後的樣子。'], sign: '地景之印形成（待最終確認）。' };
+      : { title: '今日線索：距離與舊路', lines: [`距離圈內：${S().evidence.results.E08.conclusion.pass.join('、') || '無'}；1966 年步行 600 m 內：${S().evidence.results.E09.conclusion.pass.join('、') || '無'}。`, '林伯記得的路，是 1975 年後封閉之後的樣子。'], sign: '地景之印形成（待最終確認）。' };
     return { talk: [['narr', '黃昏。事務所的燈又亮了起來。'], ['alan', d === 2 ? '今天把外婆的圖對上了！三個地方都釘好了。' : '今天把鐵道修好，還量了好多距離！', 'Normal'], ['me', '我來把今天的線索整理一下。', 'Smile']],
       clue, seal: seal ? { name: '地景之印', why: '鐵道、距離與舊路，指出了符合條件的地方。' } : null, firstUsed, newTools,
       news: { head: N.head, body: N.body }, letter: X.LETTER[d] || null,
