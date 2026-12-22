@@ -7,7 +7,7 @@
   'use strict';
   const KEY = 'dalin2-bgm';
   const TRACKS = { office: 'bgm-office', study: 'bgm-study', field: 'bgm-field', board: 'bgm-board', finale: 'bgm-finale' };
-  const FADE = 1200, GAIN = 0.6;
+  const FADE = 1200, GAIN = 0.3;   // 12-23 製作人：太大聲，0.6→0.3（約 -6 dB）
   let pref = { vol: 0.5, mute: false };
   try { Object.assign(pref, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 無痕模式 */ }
   let unlocked = false, cur = null, el = null, want = null, seen = null, timer = 0;
