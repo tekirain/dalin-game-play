@@ -145,3 +145,7 @@ html[data-motion="reduce"] *{animation:none !important;transition:none !importan
 .cr-st.ok{background:#e1ecd9;color:#2f5a2a;border:1px solid #8fb07f}.cr-st.wip{background:#f6e2b8;color:#7a4e10;border:1px solid #d1a454}.cr-st.tbd{background:#efdcd6;color:#7a2a20;border:1px solid #c98a7c}
 @media (max-width:560px){.cr-roles{grid-template-columns:1fr}.cr-tab{padding:6px 9px;font-size:15px;letter-spacing:.02em}.cr-modal .op-paper{padding-inline:16px}}
 @media (max-height:560px){.cr-modal .op-paper{max-height:94dvh}.cr-modal .op-paper h2{font-size:24px;margin:.1em 0}.cr-lead{margin-bottom:12px;padding:8px}}
+
+/* UR-052（2026-12-23）：全遊戲文字不能反白選取（滑鼠拖曳、連點、手機長按都不會選到字、不跳出複製選單）；輸入框仍可正常選取與打字 */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable="true"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
