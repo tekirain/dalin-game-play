@@ -133,7 +133,7 @@ table.led{border-collapse:collapse;width:100%;font-size:15px;background:#fffaf0}
 .late-card .late-note{margin:4px 0 0;font-size:18px;line-height:1.7;color:#5d4a7a;font-style:italic}
 @media (max-width:600px){.letter-wrap{flex-direction:column;align-items:center}.letter-art{width:70%;flex-basis:auto}}
 .set-row{display:flex;align-items:center;gap:12px;min-height:44px}
-.sfx-ctl{display:inline-flex;align-items:center;gap:8px}
+.sfx-ctl{display:inline-flex;align-items:center;gap:8px}.sfx-ctl input[type=range]{accent-color:#8c2f26}
 .sfx-ctl .b{min-height:40px;padding:4px 12px;border:1px solid #6d3a26;background:#fbf0da;color:#6d3a26;cursor:pointer}
 .news .stale{margin:0 0 6px}
 

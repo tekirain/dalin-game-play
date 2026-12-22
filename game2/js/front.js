@@ -25,7 +25,7 @@
     </section>
     <section class="cr-page" data-k="ai" role="tabpanel" hidden>
       <p class="cr-lede">本作由上述製作團隊企劃、撰寫與完成；以下 AI 工具為輔助製作工具，不列為製作者。</p>
-      ${src('使用的 AI 工具', [['Claude（Anthropic）', '協助程式開發與除錯、自動測試與驗收腳本、企劃與研究文件整理、文字修改建議。內容方向與定稿由製作團隊決定。'], ['ChatGPT（OpenAI）', '協助製作部分美術素材，包含 GIS 工具收藏卡插畫；各素材的製作方式逐項確認中。', 'wip'], ['Codex（OpenAI）', '協助程式與流程審查、開發環境檢查。']])}
+      ${src('使用的 AI 工具', [['Claude（Anthropic）', '協助程式開發與除錯、自動測試與驗收腳本、企劃與研究文件整理、文字修改建議。內容方向與定稿由製作團隊決定。'], ['ChatGPT（OpenAI）', '協助製作部分美術素材，包含 GIS 工具收藏卡插畫；各素材的製作方式逐項確認中。', 'wip'], ['Codex（OpenAI）', '協助程式與流程審查、開發環境檢查。'], ['Suno', '生成背景音樂；曲風方向與選曲由製作團隊決定。']])}
       ${src('尚待確認', [['漫畫、角色立繪與其他美術素材', '製作方式與來源待製作團隊確認，確認前不推定。', 'tbd']])}
     </section>
     <section class="cr-page" data-k="src" role="tabpanel" hidden>
@@ -34,7 +34,7 @@
       ${src('現地照片', [['莊昆翰、蔣嘉芸', '2026 年現地調查拍攝']])}
       ${src('漫畫、角色立繪與遊戲美術', [['開場與結尾漫畫、角色立繪、場景與介面素材', '來源與授權待確認', 'tbd'], ['GIS 工具收藏卡插畫', '以 ChatGPT 協助製作', 'wip']])}
       ${src('字型', [['宇文天穹 ThenKhung', 'SIL Open Font License 1.1（授權文件隨附）', 'ok'], ['Hina Mincho', 'SIL Open Font License 1.1（授權文件隨附）', 'ok'], ['Cormorant Garamond', 'SIL Open Font License 1.1（授權文件隨附）', 'ok'], ['明朝體 Ming A', '使用授權確認中', 'wip'], ['Noto Sans／Serif TC、LXGW WenKai TC、IBM Plex Mono、Old Standard TT', '授權待逐一確認', 'tbd']])}
-      ${src('音樂與音效', [['音效', '由遊戲程式即時合成，未使用外部音檔'], ['背景音樂', '本版本未使用']])}
+      ${src('音樂與音效', [['音效', '由遊戲程式即時合成，未使用外部音檔'], ['背景音樂', '製作團隊以 Suno 付費方案生成（5 首）', 'ok']])}
       ${src('其他第三方資源', [['Leaflet', '開源地圖函式庫（BSD 2-Clause，授權文件隨附）', 'ok']])}
     </section></div>`;
 
@@ -84,8 +84,8 @@
     };
     const M = {
       settings: () => {
-        const p = paper('設定', `<label class="op-check"><input type="checkbox" id="op-motion" ${reduced() ? 'checked' : ''}> 減少場景動畫</label>`, []);
-        const box = document.querySelector('#op-motion');
+        const p = paper('設定', `${window.Bgm ? `<div class="set-row"><span>背景音樂</span>${Bgm.control()}</div>` : ''}<label class="op-check"><input type="checkbox" id="op-motion" ${reduced() ? 'checked' : ''}> 減少場景動畫</label>`, []);
+        const box = document.querySelector('#op-motion'); const sm = document.querySelector('.op-modal:last-of-type'); if (sm && window.Bgm) Bgm.wire(sm);
         box.onchange = () => { try { localStorage.setItem(MOTION_KEY, box.checked ? 'reduce' : 'full'); } catch (e) {} applyMotion(); };
         return p;
       },
