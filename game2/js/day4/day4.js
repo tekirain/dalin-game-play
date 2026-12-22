@@ -80,7 +80,7 @@
   const untr = (z, q) => { const o = C.zones[z].origin; return [o[0] + q[0], o[1] + 100 - q[1]]; };
   const poly = (pts, f, a) => `<polygon points="${pts.map(f).map(q => q.map(v => +v.toFixed(3)).join(',')).join(' ')}" ${a || ''}/>`;
   const zoneImg = (layer, z, ox, oy, extra) => layer.map(t => poly(t.poly, tr(z, ox, oy), `fill="url(#p-${t.cls})"${extra || ''}`)).join('');
-  const FIC = '<span class="fic" title="由案件資料畫出的虛構合成影像">虛構</span>';   // UR-011：一般畫面只留「※虛構」小註記，完整說明在 title 與手帖
+  const FIC = '';   // UR-011：一般畫面只留「※虛構」小註記，完整說明在 title 與手帖
 
   // ---------- 畫面框架：房間（事務所／地圖室）＋疊在上面的工作畫面 ----------
   const PLACE = { office: '事務所', maproom: '地圖室', lens: '地圖室・時空透視鏡', desk: '地圖室・調查桌', light: '地圖室・時光燈箱', reason: '推理板', closed: '事務所' };
@@ -196,7 +196,7 @@
   function openRecord() {
     const q = d4(); sfx('paper');
     const lines = ['本區舊棚舍陸續拆除，原址改作他用。', '拆除前，棚舍與附屬建物占用相當面積。', '會合棚所在建物區拆除後，<b>原建物用地超過三分之二</b>整理為空地。', '（本紀錄未載明地點。）'];
-    X.modal(`<div class="paper-kicker">黃阿姨帶來的舊紀錄・<span class="fic">虛構案件文件，非史料</span></div><h2>拆除整地紀錄</h2>
+    X.modal(`<div class="paper-kicker">黃阿姨帶來的舊紀錄</div><h2>拆除整地紀錄</h2>
       <p class="small">${q.noted ? '已抄進筆記本的句子以紅框標示。' : '紙頁泛黃，字跡還算清楚。有哪一句值得抄下來嗎？'}</p>
       <div class="doc rec-paper">${lines.map((l, i) => `<p class="ln ${q.noted && i === 2 ? 'hit' : ''}" data-l="${i}">${l}</p>`).join('')}</div>`, () => {
       if (q.noted) return;
@@ -214,7 +214,7 @@
     const lines = L.slice(0, 4).map((t, i) => ({ t, i })).filter(x => done.includes(x.i));
     // PR-01A 信封＋信紙（插畫，不含文字）；PR-01B 空白便箋：晚年附註寫在便箋上，和原信分開
     const orig = lines.filter(x => x.i !== 3), late = lines.find(x => x.i === 3);
-    X.modal(`<div class="paper-kicker">林月琴的舊信（虛構）</div><h2>沒有寄出的信</h2>
+    X.modal(`<div class="paper-kicker">林月琴的舊信</div><h2>沒有寄出的信</h2>
       <div class="letter-wrap"><img class="letter-art" src="${PROP}PR-01A.webp" alt="褪色的信封與信紙（插畫）">
       <div class="letter-copy">${orig.map(x => `<p>「${esc(x.t)}」</p>`).join('') || '<p>信上的字還看不清楚。</p>'}<p class="letter-sign">民國七十九年　母 月琴</p></div></div>
       ${late ? `<div class="late-card"><small>晚年附註（筆跡較新）</small><p class="late-note">「${esc(late.t)}」</p></div>` : ''}
@@ -292,17 +292,17 @@
   const card = (t, s, cls = '') => `<span class="dr-card ${cls}"><b>${t}</b><small>${s}</small></span>`;
   function drawerBody(n) {
     const q = d4(), R = S().evidence.results;
-    if (n === 1) return tray(1, card('舊地形圖', '索引卡', 'r1') + card('糖廠周邊舊圖', '索引卡', 'r2')) + `<p class="small"><span class="tag">真實研究資料</span> 1966 年 Corona 衛星影像與現代正射影像（線上圖磚；來源列在主選單「製作團隊」）。這是真實調查，和案件分開記錄。</p>
+    if (n === 1) return tray(1, card('舊地形圖', '索引卡', 'r1') + card('糖廠周邊舊圖', '索引卡', 'r2')) + `<p class="small">1966 年 Corona 衛星影像與現代正射影像（線上圖磚；來源列在主選單「製作團隊」）。這是真實調查，和案件分開記錄。</p>
       <div class="row"><button type="button" class="primary" id="b-desk">打開 GIS 調查台（選做）</button></div>
       <ul class="dr-list"><li>舊地形圖索引卡：年代、出處<b>待查證</b></li><li>糖廠周邊舊圖索引卡：原圖<b>尚未取得</b>，只有索引</li></ul>
       <p class="small">真實的地圖，用來了解地方的過去；它不是虛構案件的證據。</p>`;
     if (n === 2) return tray(2, `<span class="film-row">${['early', 'late'].map(k => `<button type="button" class="film-env ${q.films.includes(k) ? 'got' : ''}" data-film="${k}" ${q.films.includes(k) ? 'disabled' : ''} aria-label="${FILMS[k].name}">
       ${sleeve(k)}<b class="vh">${FILMS[k].name}</b><small>${q.films.includes(k) ? '已放到調查桌' : '取出'}</small></button>`).join('')}</span>`) + (S().tools.T08.got ? '' : `<button type="button" class="ghost dr-tool" id="b-take-T08"><img src="${ART}tools/T08.webp" alt="" aria-hidden="true"><span>封套後面立著一只木盒……打開看看<small>（${window.G2Scene.toolTag('T08')}）</small></span></button>`) + `<p class="small">${FIC} 案件用的影像依虛構案件圖的地塊幾何繪製，和真實大林無關。點封套取出底片。</p>`;
-    if (n === 3) return tray(3, `<span class="dr-card legend-mini">${['建物', '空地', '其他'].map(c => `<i class="lg p-${c}"></i>`).join('')}<small>圖例卡</small></span>`) + `<p class="small"><span class="fic" title="虛構案件資料">虛構</span> 兩期影像共用的土地分類圖例卡。</p>
+    if (n === 3) return tray(3, `<span class="dr-card legend-mini">${['建物', '空地', '其他'].map(c => `<i class="lg p-${c}"></i>`).join('')}<small>圖例卡</small></span>`) + `<p class="small"> 兩期影像共用的土地分類圖例卡。</p>
       <div class="legend-card">${[['建物', '灰色屋頂，一格一格'], ['空地', '黃土色，有小石子'], ['其他', '綠色條紋的田']].map(([c, t]) => `<p><i class="lg p-${c}"></i><b>${c}</b>　${t}</p>`).join('')}</div>
       <div class="row">${q.legend ? '<span class="small">✓ 已夾進筆記本</span>' : '<button type="button" id="b-legend">把圖例卡夾進筆記本</button>'}</div>`;
     if (n === 4) { const stub = ['E08', 'E09'].some(k => R[k] && R[k].stub);
-      return tray(4, card('路網篩選紀錄', '第三日的紀錄', 'k4') + card('距離圈量測表', '第三日的紀錄', 'k4b')) + `<p class="small"><span class="fic" title="虛構案件資料">虛構</span> 第三日的路網與環域篩選紀錄${stub ? '　<span class="tag tmp">暫代</span>' : ''}</p>
+      return tray(4, card('路網篩選紀錄', '第三日的紀錄', 'k4') + card('距離圈量測表', '第三日的紀錄', 'k4b')) + `<p class="small"> 第三日的路網與環域篩選紀錄${stub ? '　<span class="tag tmp">暫代</span>' : ''}</p>
       <div class="legend-card"><p>離車站 400 m、離鐵道 100 m 內，沿 1966 年的路走不超過 600 m：</p><p><b>符合的候選地點：${listJoin(cands()) || '（尚無）'}</b></p></div>
       ${stub ? '<p class="small">第三日關卡尚未實作；這份紀錄由案件資料實際運算產生，標「暫代」。</p>' : ''}`; }
     return tray(5, `<span class="photo-row"><img src="${ART}photos/IMG_3112.webp" alt="門柱上的字牌照片" loading="lazy"><img src="${ART}photos/IMG_3085.webp" alt="空地上的舊鐵軌照片" loading="lazy"></span>`) + `<p class="small"><span class="tag">真實照片</span> 大林糖廠周邊的現況照片（拍攝日期<b>未經核對</b>）。只作地方背景參考，<b>不是案件證據</b>。</p>
@@ -310,7 +310,7 @@
       <p class="small">小蘭：「真的地方，也一直在變呢。」</p>`;
   }
   /** 底片封套（PR-07A 早期／PR-07B 後期）：插畫不含文字，年代與資料類別由程式寫在封套標籤上 */
-  const sleeve = k => `<span class="sleeve ${k}"><img src="${PROP}${k === 'early' ? 'PR-07A' : 'PR-07B'}.webp" alt="" aria-hidden="true"><span class="sl-lbl">${k === 'early' ? '早期' : '後期'}<small>虛構案件影像</small></span></span>`;
+  const sleeve = k => `<span class="sleeve ${k}"><img src="${PROP}${k === 'early' ? 'PR-07A' : 'PR-07B'}.webp" alt="" aria-hidden="true"><span class="sl-lbl">${k === 'early' ? '早期' : '後期'}</span></span>`;
   const FILMS = { early: { name: '早期影像底片', say: '早期的底片！那時候的棚子應該都還在。' },
     late: { name: '後期影像底片', say: '後期的底片。上面還留著之前有人描過的邊界線。' } };
   /** 打開抽屜：抽屜往外拉（CSS），內容在紙面面板中查看；關上時滑回 */
@@ -320,7 +320,7 @@
     q.drawers[n] = true; save(); sfx('drawer');
     mrOpen = n; drawDr();
     const close = () => { mrOpen = 0; drawDr(); $('#modal').classList.remove('m-drawer'); sfx('drawerClose'); };
-    X.modal(`<div class="paper-kicker drawer-kick">地圖收納櫃・第 ${n} 層　<span class="dr-tag">${d.tag === 'R-' ? '真實研究資料' : '虛構案件資料'}</span></div><h2>${d.name}</h2><div class="drawer-in has-tray" id="drawer-in">${drawerBody(n)}</div>
+    X.modal(`<div class="paper-kicker drawer-kick">地圖收納櫃・第 ${n} 層</div><h2>${d.name}</h2><div class="drawer-in has-tray" id="drawer-in">${drawerBody(n)}</div>
       <div class="row"><button type="button" class="ghost" id="b-drclose">關上抽屜</button></div>`, () => bindDrawer(n), close);
     $('#modal').classList.add('m-drawer');   // 桌機：面板靠右，讓左邊拉開的抽屜看得見
   }
@@ -352,7 +352,7 @@
   function openLedger() {
     const q = d4(), c = cands(), L = D.ledger(q.sc, c), cls = C.CLASSES, eq = D.totalsEqual(L, c); sfx('paper');
     const tbl = z => `<table class="led"><tr><th>${z} 地（${n0(L[z].area)} m²）</th>${cls.map(k => `<th>${k}</th>`).join('')}</tr><tr><td>早期</td>${cls.map(k => `<td>${n0(L[z].early[k] || 0)}</td>`).join('')}</tr><tr><td>後期</td>${cls.map(k => `<td>${n0(L[z].late[k] || 0)}</td>`).join('')}</tr></table>`;
-    X.modal(`<div class="paper-kicker">土地分類圖冊・統計帳 <span class="fic" title="虛構案件資料">虛構</span></div><h2>土地統計</h2><p class="small">單位：平方公尺。由兩期分類圖層的面積計算。</p>${c.map(tbl).join('<br>')}<div id="trapq"></div>`, () => {
+    X.modal(`<div class="paper-kicker">土地分類圖冊・統計帳</div><h2>土地統計</h2><p class="small">單位：平方公尺。由兩期分類圖層的面積計算。</p>${c.map(tbl).join('<br>')}<div id="trapq"></div>`, () => {
       const box = $('#trapq');
       if (q.trap.done) { box.innerHTML = '<p class="small">筆記：只看總量分不出來，要比的是「同一塊地，以前是什麼、後來變成什麼」。</p>'; return; }
       if (!eq) { q.trap.done = true; save(); box.innerHTML = '<p class="small">各地總量不一樣，但總量只說「多少」，沒說「哪一塊地」。</p>'; return; }
@@ -563,7 +563,7 @@
   function openBook() {
     const K = S().closure && EV.closureStatus(S()) === '有效' ? S().closure : an(); if (K.ok === false) return X.toast(K.why);
     const cls = C.CLASSES, m = z => `<table class="led"><tr><th>${z}：以前＼後來</th>${cls.map(c => `<th>${c}</th>`).join('')}</tr>${cls.map(a => `<tr><td>${a}</td>${cls.map(b => `<td ${a === '建物' && b === '空地' ? 'class="hl"' : ''}>${n0(K.zones[z].matrix[a][b])}</td>`).join('')}</tr>`).join('')}</table>`;
-    X.modal(`<div class="paper-kicker">時光燈箱・轉換矩陣 <span class="fic" title="虛構案件資料">虛構</span></div><h2>詳細分析帳本</h2><p class="small">每一格是「以前是左邊的類別、後來變成上面的類別」的面積（m²），由兩期多邊形實際相交算出。</p>${(K.cands || cands()).map(m).join('<br>')}`);
+    X.modal(`<div class="paper-kicker">時光燈箱・轉換矩陣</div><h2>詳細分析帳本</h2><p class="small">每一格是「以前是左邊的類別、後來變成上面的類別」的面積（m²），由兩期多邊形實際相交算出。</p>${(K.cands || cands()).map(m).join('<br>')}`);
   }
 
   // 4. 推理板（E13、結案快照）：回顧手上的證據，選結論、釘上支持的證據
@@ -571,7 +571,7 @@
   function boardCards() {
     const q = d4(), c = cands(), E = S().evidence.results, A = ok('E12') && !q.editing ? an() : null, L = q.trap.done ? D.ledger(q.sc, c) : null;
     const out = [{ k: 'now', t: '現在的樣子', b: `${listJoin(c)} 現在都是空地。`, src: '昨天的現場觀察' }];
-    if (q.record) out.push(q.noted ? { k: 'rec', t: '拆除整地紀錄', b: '會合棚所在建物區拆除後，<b>原建物用地超過三分之二</b>整理為空地。（未載明地點）', src: '黃阿姨帶來的紀錄 <span class="fic">虛構</span>' }
+    if (q.record) out.push(q.noted ? { k: 'rec', t: '拆除整地紀錄', b: '會合棚所在建物區拆除後，<b>原建物用地超過三分之二</b>整理為空地。（未載明地點）', src: '黃阿姨帶來的紀錄' }
       : { k: 'rec', t: '拆除整地紀錄', b: '還沒細讀。紀錄裡的哪一句，能當判斷的標準？', src: '放在事務所的桌上', locked: true });
     if (q.seen.huang) out.push({ k: 'huang', t: '黃阿姨的回憶', b: '「那一片的棚子後來幾乎全拆了……不過是哪一處，我也說不準了。」', src: '黃阿姨' });
     if (E.E10) out.push({ k: 'lens', t: '透視鏡的觀察', b: `${c.map(z => `${z} 地找到 ${(E.E10.result.kinds[z] || []).length} 種變化`).join('；')}；兩地後來都多了空地。`, src: '時空透視鏡' });
@@ -706,7 +706,7 @@
   function goalHTML() {
     const q = d4(), E = S().evidence.results, blur = E.E12 && !ok('E12');
     const pages = [`<div class="page"><h3>今天的問題</h3><p>${listJoin(cands())}，哪一處是會合棚的原址？（外婆的附註：會合棚「後來拆去、變成空地」）</p></div>`];
-    if (q.noted) pages.push(`<div class="page"><h3>拆除整地紀錄 <span class="fic">虛構</span></h3><p>原建物用地<b>超過三分之二</b>整理為空地。（未載明地點）</p></div>`);
+    if (q.noted) pages.push(`<div class="page"><h3>拆除整地紀錄</h3><p>原建物用地<b>超過三分之二</b>整理為空地。（未載明地點）</p></div>`);
     if (q.legend) pages.push(`<div class="page"><h3>土地分類圖例</h3><p>建物：灰色屋頂，一格一格；空地：黃土色，有小石子；其他：綠色條紋的田。</p></div>`);
     if (E.E10) pages.push(`<div class="page"><h3>時空透視鏡</h3><p>${cands().map(z => `${z} 地找到 ${(E.E10.result.kinds[z] || []).length} 種變化`).join('；')}。</p></div>`);
     if (q.trap.done) pages.push(`<div class="page"><h3>土地統計</h3><p>各類總量相同 → 要比「哪一塊地變成什麼」。</p></div>`);

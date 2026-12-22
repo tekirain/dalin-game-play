@@ -155,9 +155,9 @@
   /** R3.1 UX04 人物頁：只列見過的人（依既有進度判斷，不新增存檔欄位） */
   const PEOPLE = [
     { name: '小蘭', role: '助手', note: '事務所的助手，會依你卡住的地方給提示。', met: () => true },
-    { name: '林伯', role: '虛構角色・第三日', note: '記得早年的路和鐵道；來事務所說了一段往事。', met: () => !!(S.d3 && S.d3.lin) || !!S.collections.C05 },
-    { name: '陳小姐', role: '虛構角色・文史工作室', note: '整理地方交通圖；提醒圖的年代和來源要一起記。', met: () => !!S.collections.C07 },
-    { name: '黃阿姨', role: '虛構角色・第四日', note: '住在宿舍區，記得拆除整地前後的樣子。', met: () => !!(S.d4 && S.d4.seen && S.d4.seen.huang) || !!S.collections.C08 },
+    { name: '林伯', role: '第三日', note: '記得早年的路和鐵道；來事務所說了一段往事。', met: () => !!(S.d3 && S.d3.lin) || !!S.collections.C05 },
+    { name: '陳小姐', role: '文史工作室', note: '整理地方交通圖；提醒圖的年代和來源要一起記。', met: () => !!S.collections.C07 },
+    { name: '黃阿姨', role: '第四日', note: '住在宿舍區，記得拆除整地前後的樣子。', met: () => !!(S.d4 && S.d4.seen && S.d4.seen.huang) || !!S.collections.C08 },
   ];
   function openNotebook(which) {
     if (which) tab = which;

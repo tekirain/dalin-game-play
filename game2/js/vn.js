@@ -8,9 +8,9 @@
   const CAST = {
     alan: { name: '小蘭', role: '助手', art: { Normal: 'Alan_Normal', Curious: 'Alan_Curious', Thinking: 'Alan_Thinking', Surprised: 'Alan_Surprised' } },
     me: { name: '偵探', role: '你', art: { Normal: 'Detective_Normal', Curious: 'Detective_Curious', Thinking: 'Detective_Thinking', Surprised: 'Detective_Surprised', Smile: 'Detective_Smile' } },
-    huang: { name: '黃阿姨', role: '虛構角色', art: { Normal: 'art/characters/Huang.webp' } },   // R3.1 4D：NPC 立繪（各一張，表情不分）
-    lin: { name: '林伯', role: '虛構角色', art: { Normal: 'art/characters/Lin.webp' } },
-    chen: { name: '陳小姐', role: '虛構角色', art: { Normal: 'art/characters/Chen.webp' } },
+    huang: { name: '黃阿姨', role: '宿舍區住戶', art: { Normal: 'art/characters/Huang.webp' } },   // R3.1 4D：NPC 立繪（各一張，表情不分）
+    lin: { name: '林伯', role: '來訪的長輩', art: { Normal: 'art/characters/Lin.webp' } },
+    chen: { name: '陳小姐', role: '文史工作室', art: { Normal: 'art/characters/Chen.webp' } },
     yian: { name: '林以安', role: '委託人', art: { Normal: 'art/characters/LinYian.webp', Smile: 'art/characters/LinYian_Smile.webp', Tear: 'art/characters/LinYian_Tear.webp' } },   // 第五日起（UR-029）；UR-032 表情差分：Smile 懷念的微笑、Tear 含淚釋懷（只換臉，身體像素與 Normal 相同）
     narr: { name: '', role: '' }
   };

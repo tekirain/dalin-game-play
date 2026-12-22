@@ -13,7 +13,7 @@
   const view = o => root.G2View.open(o);
   const PH = 'art/photos/', PROP = 'art/props/';
   const REAL = '<span class="tag">現況照片</span>';
-  const PRAC = '<span class="fic">練習資料・虛構</span>';
+  const PRAC = '';   // UR-011（12-23 製作人）：不再顯示「虛構／真實」小標籤；說明文字保留在「關於這裡」
 
   // ---------------- D04-S01 黃阿姨訪談 ----------------
   const QH = [
@@ -39,7 +39,7 @@
   const HUANG = {
     bg: p => inHouse(p) ? 'art/scenes/SC-10.webp' : PH + 'IMG_3116.webp', ar: p => inHouse(p) ? 1672 / 941 : 1600 / 1067,
     alt: p => inHouse(p) ? '黃阿姨家的客廳：圓桌上擺著茶壺和茶杯（虛構情境插畫）' : '黑瓦平房與門前圓環花圃的現況照片',
-    src: p => inHouse(p) ? '<span class="tag tmp">虛構情境插畫</span> 黃阿姨家的客廳是虛構場景，不代表任何真實住宅的內部。'
+    src: p => inHouse(p) ? '黃阿姨家的客廳是虛構場景，不代表任何真實住宅的內部。'
       : `${REAL} 大林糖廠園區內的日式平房（用途待確認），攝於 2026-11-29 17:12（相機紀錄時間，未經核對）。抵達前的外景，只作場景氣氛；黃阿姨與對話為虛構。`,
     goal: '聽黃阿姨說說「全都消失」：指的是<b>哪個年代</b>、<b>哪一片範圍</b>？看看四周，也許能幫她想起來。',
     intro: [['narr', '（傍晚，黃阿姨家門口。黑瓦平房前有一圈圓環花圃。）'], ['huang', '哎呀，你們真的來啦！'],
@@ -97,11 +97,11 @@
       rows: { lot: '（練習資料・略）', use: '原倉庫用地 → 其他用途', area: '（略）', loc: '工場旁' } } },
   ];
   /** 虛構練習文件 → PR-15 文件卡（剪報的報頭、照片框不放任何真實報名或照片） */
-  const docCard = d => root.G2Doc.html(Object.assign({ label: d.t + '（練習資料・虛構）', body: d.body, stamp: '練習資料' },
-    d.card.type === 'news' ? { mast: '剪　報', photo: '（照片未收錄）', box: '虛構練習資料' } : {}, d.card));
+  const docCard = d => root.G2Doc.html(Object.assign({ label: d.t, body: d.body, stamp: '練習資料' },
+    d.card.type === 'news' ? { mast: '剪　報', photo: '（照片未收錄）', box: '練習資料' } : {}, d.card));
   const RECS = {
     bg: '../assets/img/library.jpg', ar: 1672 / 941, alt: '文史資料室（插畫）', practice: true,
-    src: `${PRAC} 資料室插畫為原版場景；文件全部是虛構的練習資料（真實史料要先確認來源，才會放進來）。`,
+    src: `資料室插畫為原版場景；文件全部是虛構的練習資料（真實史料要先確認來源，才會放進來）。`,
     goal: '翻翻資料室裡的紀錄，各找出一份說<b>停產</b>、<b>建物</b>、<b>土地用途</b>的文件，分清楚這三件事。',
     intro: [['narr', '（文史資料室。桌上攤著剪報冊，書架上排著裝訂好的公文。）'], ['alan', '這是「停閉紀錄」的練習資料。真正的史料還在確認來源，今天先用練習資料。', 'Normal'],
       ['me', '練習也好。重點是把停產、建物、土地用途三件事分清楚。', 'Thinking']],
@@ -130,7 +130,7 @@
   };
   function openDoc(C, p, d) {
     p.read[d.id] = true; C.save();
-    return view({ kind: 'paper', kicker: `${PRAC}`, title: d.t, doc: docCard(d),
+    return view({ kind: 'paper', kicker: '練習資料', title: d.t, doc: docCard(d),
       html: `<p>讀讀看這份文件，判斷它說的是哪一件事：<b>停產</b>、<b>建物</b>，還是<b>土地用途</b>？</p><p class="small">字太小時，按文件右下角的「放大閱讀」。</p>`, note: '分錯不扣分，可以重新歸類。',
       actions: CATS.map((c, i) => ({ id: 'c' + i, label: c, primary: true, fn: async () => {
         if (d.cat !== c) { await say([d.cat ? ['alan', `嗯……這份寫的好像是「${CATHINT[d.cat]}」耶。再讀一次？`, 'Thinking'] : ['alan', '這份說的不是停產、建物，也不是土地用途。先放一邊吧。', 'Thinking']], { kind: 'guide' }); if (!d.cat) { p.aside[d.id] = true; C.save(); return; } return false; }   // 分錯：視窗留著，可直接重選
@@ -259,7 +259,7 @@
       return `<h3>問林伯</h3><div class="fx-q">${qs.map(q => `<button type="button" data-q="${q.id}" class="${p.asked[q.id] ? 'done' : ''}">${esc(q.q)}${p.asked[q.id] ? ' ✓' : ''}</button>`).join('')}</div>
         ${QL.length > qs.length ? `<p class="fx-hint">看看這台車，可能會想到別的問題（還有 ${QL.length - qs.length} 個）。</p>` : ''}
         <h3>車輛觀察</h3><dl class="fx-note">${ob.map(([k, t, v]) => `<dt>${t}</dt><dd>${p.seen[k] ? v : '……'}</dd>`).join('')}</dl>
-        <h3>口述紀錄 <span class="fic">虛構人物</span></h3><dl class="fx-note"><dt>那條路</dt><dd>${p.asked.when ? '他出外工作幾年後回來，路就走不通了（年份記不清）' : '……'}</dd>
+        <h3>口述紀錄</h3><dl class="fx-note"><dt>那條路</dt><dd>${p.asked.when ? '他出外工作幾年後回來，路就走不通了（年份記不清）' : '……'}</dd>
         <dt>這種火車</dt><dd>${p.asked.train ? '「好像有看過」，不確定是不是這台、什麼時候' : '……'}</dd></dl>
         ${root.G2Scene.showHtml(root.G2Scene.showItems(C.s, []), p.shown)}`;
     },
@@ -296,7 +296,7 @@
     { id: 'idxGov', tab: '公文', t: '登錄卡：公文影本', rows: [['年代', '各年不一'], ['存放', '工作桌資料夾']] },
     { id: 'idxNone', tab: '未登錄', t: '（空白卡）', rows: [['說明', '手描的草圖、沒有年份的資料，都還沒登錄。']] },
   ];
-  const idxCard = c => `<div class="fx-idx"><b>${esc(c.t)}</b><dl>${c.rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl><span class="fic">練習資料・虛構</span></div>`;
+  const idxCard = c => `<div class="fx-idx"><b>${esc(c.t)}</b><dl>${c.rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`;
   async function drawerView(C, p) {
     const pick = id => { const c = IDX.find(x => x.id === id); p.read[id] = true; C.save(); sfx('card'); return idxCard(c); };
     await view({ kind: 'prop', img: SC + 'SC-11B.webp', alt: '索引櫃抽屜內部：一排索引卡與分類標籤（插畫）', kicker: PRAC, title: '索引櫃・抽屜裡',
@@ -309,7 +309,7 @@
   }
   const STUDIO = {
     bg: SC + 'SC-11.webp', ar: 1672 / 941, alt: '地方文史工作室：書櫃、索引櫃、展示板與工作桌（插畫）', practice: true,
-    src: `${PRAC} 工作室是虛構插畫；展示板上畫的照片與地圖是插畫的一部分，<b>不是史料</b>。交通圖、索引卡、剪報全部是練習資料（真實圖卡要先確認來源）。`,
+    src: `工作室是虛構插畫；展示板上畫的照片與地圖是插畫的一部分，<b>不是史料</b>。交通圖、索引卡、剪報全部是練習資料（真實圖卡要先確認來源）。`,
     goal: '信中描述的是 1966 年。找出<b>年代與來源都清楚</b>、可以用來對照 1966 年條件的交通圖。',
     intro: [['narr', '（地方文史工作室。書櫃、索引櫃、展示板，桌上堆著剪報和資料夾。）'], ['chen', '交通圖都在這裡了。我們的資料都有登錄卡，找東西先查索引櫃喔。'],
       ['alan', '今天的交通圖是練習資料，真的圖卡還在確認來源。', 'Normal'], ['me', '看圖之前，先看「哪一年」「誰畫的」。', 'Thinking']],
@@ -349,7 +349,7 @@
       if (sp.id === 'board') return view({ kind: 'prop', img: SC + 'SC-11.webp', zoom: { x: 55, y: 34, s: 2.1 }, alt: '展示板（插畫局部）', kicker: PRAC, title: '展示板',
         html: p.read.idxMap ? '<p>中央的大地圖就是索引卡登錄的<b>交通圖甲</b>：1966 年製，有製圖單位印章與圖例。</p>' : '<p>中央釘著一張大地圖，但沒有說明牌，看不出是哪一年、誰畫的。</p><p>工作室的資料都有登錄卡……也許索引櫃查得到。</p>',
         note: '四周畫的照片是場景插畫，不是史料。', actions: [{ id: 'back', label: '退後' }] });
-      if (sp.id === 'desk') { const d = { type: 'news', label: '剪報：交通圖重新繪製（練習資料・虛構）', mast: '剪　報', dateText: '1985 年○月○日', head: '地方交通圖重新繪製', photo: '（照片未收錄）', box: '虛構練習資料', stamp: '練習資料',
+      if (sp.id === 'desk') { const d = { type: 'news', label: '剪報：交通圖重新繪製', mast: '剪　報', dateText: '1985 年○月○日', head: '地方交通圖重新繪製', photo: '（照片未收錄）', box: '虛構練習資料', stamp: '練習資料',
           body: '本地交通圖於本年重新繪製出版，路線依現況更新，附製圖單位與圖例。' };
         return view({ kind: 'paper', kicker: PRAC, title: '工作桌上的剪報', doc: root.G2Doc.html(d), html: '<p>這是 1985 年重新繪製的交通圖（交通圖乙）的消息。和展示板上的交通圖甲，是不同年代的版本。</p>', actions: [{ id: 'back', label: '放回桌上' }] }); }
     },
@@ -471,13 +471,13 @@
   const MOVE = { books: '左邊的書和羅盤', papers: '中間的紙張和放大鏡', tools: '右邊的墨水瓶、信封和圓規' };
   const fragView = (C, p) => { p.read.front = true; C.save();
     return view({ kind: 'prop', img: PROP + 'PR-05A.webp', alt: '殘圖碎片正面：山、水與虛線小路（虛構道具插畫）', backImg: PROP + 'PR-05B.webp', backAlt: '殘圖碎片背面：像羅盤的星形符號與箭頭（虛構道具插畫）',
-      kicker: '虛構道具', title: '殘圖碎片', html: '<p>正面畫著山、水和虛線的小路，邊角有花紋框，像是從一張大圖上撕下來的。</p><p>翻到背面看看。</p>',
+      kicker: '調查桌暗格', title: '殘圖碎片', html: '<p>正面畫著山、水和虛線的小路，邊角有花紋框，像是從一張大圖上撕下來的。</p><p>翻到背面看看。</p>',
       back: '<p>背面有一個像羅盤的星形符號，上方畫著箭頭，兩邊是雲紋。</p><p>它指的是什麼，現在還看不出來。</p>',
       note: '殘圖碎片會收在手帖的收藏裡。背面的符號是什麼意思，現在還不知道。', actions: [{ id: 'ok', label: '看好了' }], onFlip: () => { p.read.back = true; C.save(); } }).then(() => C.draw()); };
   async function deskStep(C, p, st, lines) { p.st = st; C.save(); C.anim = 'fade'; C.draw(); C.anim = null; if (lines) await say(lines); }
   const DESK = {
     bg: p => SC + DESK_ART[Math.min(4, deskSt(p))] + '.webp', ar: p => deskSt(p) >= 2 ? 1671 / 941 : 1672 / 941, alt: p => DESK_ALT[Math.min(4, deskSt(p))],
-    src: '<span class="tag tmp">虛構情境插畫</span> 調查桌與暗格是虛構場景；殘圖碎片是虛構道具，不是案件證據。',
+    src: '調查桌與暗格是虛構場景；殘圖碎片是虛構道具，不是案件證據。',
     // AN-33：已移開的那堆文具——原處轉暗、褪色（表示已經移到桌上，不再可點）；剛移開的那堆另外播「拿起、淡出」。沒有空抽屜的局部圖，所以不假裝畫出空位
     layer: (C, p) => deskSt(p) !== 1 ? '' : Object.keys(MOVE).filter(k => p.put[k]).map(k => { const r = PILE[k], st = `left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`;
       const crop = `background-image:url(${SC}SC-06B.webp);background-size:${(100 / r[2] * 100).toFixed(2)}% ${(100 / r[3] * 100).toFixed(2)}%;background-position:${(r[0] / (100 - r[2]) * 100).toFixed(3)}% ${(r[1] / (100 - r[3]) * 100).toFixed(3)}%`;

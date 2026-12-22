@@ -15,7 +15,7 @@
   const $ = s => document.querySelector(s);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const IMG = '../assets/img/', ART = 'art/', PROP = ART + 'props/';
-  const FIC = '<span class="fic">虛構</span>', REAL = '<span class="tag">真實文獻・引文</span>', INF = '<span class="tag tmp">推論</span>';
+  const FIC = '', REAL = '', INF = '<span class="tag tmp">推論</span>';
   const sfx = n => window.Sfx && Sfx.play(n);
   const say = (l, o) => window.G2Vn.say(l, o);
   const guide = (t, m) => say([['alan', t, m || 'Thinking']], { kind: 'guide' });
@@ -235,8 +235,8 @@
   };
   async function readSrc(k) {
     const q = Q(), s = SRC[k]; const first = !q.docs[k]; q.docs[k] = true; save(); sfx('paper');
-    await view({ kind: 'paper', kicker: `${s.where}・真實文獻（引文）`, title: s.title,
-      html: `<p>${REAL}</p>${s.quotes.map(t => `<p class="d1-quote">${esc(t)}</p>`).join('')}<p class="small">出處：<a href="${s.url}" target="_blank" rel="noopener" title="在新分頁開啟，遊戲畫面不會離開">${esc(s.url)}</a>（另開分頁；引用原句，未改寫）</p>`,
+    await view({ kind: 'paper', kicker: `${s.where}`, title: s.title,
+      html: `${s.quotes.map(t => `<p class="d1-quote">${esc(t)}</p>`).join('')}<p class="small">出處：<a href="${s.url}" target="_blank" rel="noopener" title="在新分頁開啟，遊戲畫面不會離開">${esc(s.url)}</a>（另開分頁；引用原句，未改寫）</p>`,
       note: k === 'A' ? '注意紀年：這份資料用民國紀年（民國元年＝1912 年）。' : '這一條講的是 1972 年的事；它告訴我們當時用的名字。' });
     render();
     if (first) await say(k === 'A' ? [['alan', '「前身為大林糖廠」、「改為虎尾糖廠大林工場」……同一座工場，換過好幾個名字！', 'Surprised']] : [['me', '1972 年，它還叫「大林糖廠」。那 1966 年呢？', 'Thinking']]);
@@ -254,7 +254,7 @@
       if (t) { render(); await say([['alan', '黃銅經緯尺！可以看地圖用的是哪一種座標，還能換算。', 'Surprised']]); return; } }
     render();
   }
-  const idxOut = n => ({ 大林糖廠: '→ 左邊書架〈虎尾糖廠大林工場〉；右邊書架〈歷史沿革〉1972 年條。', 大林工場: '→ 左邊書架〈虎尾糖廠大林工場〉（現在的名稱）。', 大日本製糖: '→ 左邊書架〈虎尾糖廠大林工場〉提到「原隸屬」。' })[n] + '　<span class="tag">真實文獻</span>';
+  const idxOut = n => ({ 大林糖廠: '→ 左邊書架〈虎尾糖廠大林工場〉；右邊書架〈歷史沿革〉1972 年條。', 大林工場: '→ 左邊書架〈虎尾糖廠大林工場〉（現在的名稱）。', 大日本製糖: '→ 左邊書架〈虎尾糖廠大林工場〉提到「原隸屬」。' })[n] + '';
   async function openCabinet() { await say([['narr', '（檔案櫃裡是一疊疊空白的借閱單。）'], ['chen', '那是借閱單，不是史料喔。']]); }
 
   // ---------- E01：年表與名稱 ----------
@@ -304,7 +304,7 @@
     if (ok('E02')) return openLegend();
     const r = await view({ kind: 'paper', kicker: '閱讀桌・圖資目錄', title: '要用哪一張圖找？',
       html: `<p>目錄上列著三張圖，各附一張來源卡。要找的是信中<b>記憶的</b> 1966 年的大林；要在<b>案件</b>裡找那個地方，該用哪一張當底圖？</p>
-        <div class="d1-maps">${MAPS.map(m => `<div class="d1-map"><b>${esc(m.t)}</b> <span class="tag">${m.tag === 'R-' ? '真實研究圖' : '案件資料'}</span><small>${esc(m.note)}</small></div>`).join('')}</div>`,
+        <div class="d1-maps">${MAPS.map(m => `<div class="d1-map"><b>${esc(m.t)}</b><small>${esc(m.note)}</small></div>`).join('')}</div>`,
       actions: MAPS.map(m => ({ id: m.id, label: m.t })) });
     const m = MAPS.find(x => x.id === r); if (!m) return render();
     if (!m.ok) { q.wrong++; save(); sfx('card'); await say([['alan', m.why, 'Thinking']], { kind: 'guide' }); return openCatalog(); }   // F9：答錯後留在圖資目錄
@@ -332,7 +332,7 @@
     factory: { name: '大林糖廠', ll: [120.4560635, 23.6122451], start: 1913, src: '1939 年糖廠圖層（研究小組數化）；台灣糖業公司各糖廠歷史整理表', status: '點位待驗證' } };
   async function openPoints() {
     const rec1 = RS.get(S(), 'R-D1-01'), rec2 = RS.get(S(), 'R-D1-02');
-    const r = await view({ kind: 'paper', kicker: '桌上的點位圖・真實研究資料（R-）・選做', title: '大林的兩個點位',
+    const r = await view({ kind: 'paper', kicker: '桌上的點位圖・選做', title: '大林的兩個點位',
       html: `<p class="small">選做：和案件分開記錄，做不做都不影響案件判定。</p>
         <table class="d1-attr"><thead><tr><th>名稱</th><th>設立年（屬性）</th><th>來源</th><th>位置狀態</th></tr></thead><tbody>
         <tr><td>${PT.factory.name}</td><td>${PT.factory.start}</td><td>${esc(PT.factory.src)}</td><td>${PT.factory.status}</td></tr>

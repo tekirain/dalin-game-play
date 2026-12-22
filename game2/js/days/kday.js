@@ -12,7 +12,7 @@
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const f0 = v => Math.round(v).toLocaleString('en-US'), f1 = v => (Math.round(v * 10) / 10).toFixed(1);
   const IMG = '../assets/img/', ART = 'art/', PROP = ART + 'props/';
-  const FIC = '<span class="fic" title="虛構案件資料">虛構</span>';   // UR-011
+  const FIC = '';   // UR-011
   const sfx = n => window.Sfx && Sfx.play(n);
   const say = (l, o) => window.G2Vn.say(l, o);
   const guide = (t, m) => say([['alan', t, m || 'Thinking']], { kind: 'guide' });
@@ -191,7 +191,7 @@
   function openLetter() {
     sfx('paper'); const L = X.LETTER, dd = S().daysDone, lines = L.slice(0, 4).map((t, i) => ({ t, i })).filter(x => dd.includes(x.i));
     const orig = lines.filter(x => x.i !== 3), late = lines.find(x => x.i === 3);
-    X.modal(`<div class="paper-kicker">林月琴的舊信（虛構）</div><h2>沒有寄出的信</h2>
+    X.modal(`<div class="paper-kicker">林月琴的舊信</div><h2>沒有寄出的信</h2>
       <div class="letter-wrap"><img class="letter-art" src="${PROP}PR-01A.webp" alt="褪色的信封與信紙（插畫）"><div class="letter-copy">${orig.map(x => `<p>「${esc(x.t)}」</p>`).join('') || '<p>信上的字還看不清楚。</p>'}<p class="letter-sign">民國七十九年　母 月琴</p></div></div>
       ${late ? `<div class="late-card"><small>晚年附註（筆跡較新）</small><p class="late-note">「${esc(late.t)}」</p></div>` : ''}<p class="small">信件內容為虛構故事。</p>`);
   }
@@ -220,7 +220,7 @@
   }
   function openTestimony() {
     const q = Q(); sfx('paper'); q.seen.testimony = true; save();
-    X.modal(`<div class="paper-kicker">林伯的證詞卡（虛構人物）</div><h2>「走一下就到了」</h2><div class="k-card"><p>從車站順著北邊那條路走，一下子就到了。</p><p>那條路後來好像封起來了。</p><p>鐵道在那邊彎了一下。</p><p class="small">（記憶沒有標年份。）</p></div>
+    X.modal(`<div class="paper-kicker">林伯的證詞卡</div><h2>「走一下就到了」</h2><div class="k-card"><p>從車站順著北邊那條路走，一下子就到了。</p><p>那條路後來好像封起來了。</p><p>鐵道在那邊彎了一下。</p><p class="small">（記憶沒有標年份。）</p></div>
       <p class="small">證詞是記憶：可能混著不同年代的樣子。不判定誰說謊，用地圖和路網去對。</p>`);
   }
   const INTRO = {
@@ -268,7 +268,7 @@
   }
   function drawerBody(n) {
     const q = Q(), d = day();
-    if (n === 1) return `<p><span class="tag">真實研究資料</span> 大林的真實圖資：1921 年臺灣堡圖、1966 年 Corona 衛星影像、現代正射影像與電子地圖（線上圖磚；來源列在主選單「製作團隊」）。</p>
+    if (n === 1) return `<p>大林的真實圖資：1921 年臺灣堡圖、1966 年 Corona 衛星影像、現代正射影像與電子地圖（線上圖磚；來源列在主選單「製作團隊」）。</p>
       <p class="small">這是了解地方的<b>真實調查</b>，和虛構案件分開記錄；不影響案件判定。讀不到圖資時可以改用練習圖，或先略過（記為「待補」）。</p>
       <div class="row"><button type="button" class="primary" id="b-desk">打開 GIS 調查台（選做）</button></div>
       ${d === 2 && !S().tools.T03.got ? `<button type="button" class="ghost dr-tool" id="b-take-T03"><img src="${ART}tools/T03.webp" alt="" aria-hidden="true"><span>圖卷旁邊放著一面黃銅框的鏡子……拿起來看看<small>（${window.G2Scene.toolTag('T03')}）</small></span></button>` : ''}`;
@@ -284,7 +284,7 @@
   function openDrawer(n) {
     if (window.G2Vn.busy()) return;
     const q = Q(), d = DRAWERS[n - 1]; q.drawers[n] = true; save(); sfx('drawer'); mrOpen = n; drawDr();
-    X.modal(`<div class="paper-kicker drawer-kick">地圖收納櫃・第 ${n} 層　<span class="dr-tag">${d.tag === 'R-' ? '真實研究資料' : '虛構案件資料'}</span></div><h2>${d.name}</h2><div class="drawer-in">${drawerBody(n)}</div>
+    X.modal(`<div class="paper-kicker drawer-kick">地圖收納櫃・第 ${n} 層</div><h2>${d.name}</h2><div class="drawer-in">${drawerBody(n)}</div>
       <div class="row"><button type="button" class="ghost" id="b-drclose">關上抽屜</button></div>`, () => {
       $('#b-drclose').onclick = () => X.closeModal();
       const bd = $('#b-desk'); if (bd) bd.onclick = () => { X.closeModal(); openGis(); };
@@ -679,7 +679,7 @@
   function goalHTML() {
     const d = day(), q = Q(), pages = [`<div class="page"><h3>今天的問題</h3><p>${GOAL[d]}</p></div>`];
     const E = S().evidence.results;
-    if (d === 2) { if (q.sketch) pages.push('<div class="page"><h3>記憶手繪圖 <span class="fic">虛構</span></h3><p>三個紅色 ✕。憑記憶畫的，比例與方向可能不準。</p></div>');
+    if (d === 2) { if (q.sketch) pages.push('<div class="page"><h3>記憶手繪圖</h3><p>三個紅色 ✕。憑記憶畫的，比例與方向可能不準。</p></div>');
       if (ok('E04')) pages.push(`<div class="page"><h3>配準</h3><p>控制點 ${regFitSafe().n} 組，檢核誤差 ${f1(regFitSafe().ck)} m。</p></div>`);
       if (ok('E05')) pages.push(`<div class="page"><h3>疊合比對</h3><p>✕${E.E05.conclusion.mismatch} 對得最差（只是線索，原因未知）。</p></div>`);
       if (ok('E06')) pages.push(`<div class="page"><h3>三枚圖釘</h3><p>候選 ${candIds().join('、')}。</p></div>`); }

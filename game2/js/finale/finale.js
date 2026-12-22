@@ -313,7 +313,7 @@
     // 第五批 REPORT-01（2026-12-18）：空白雙頁卷宗；左頁＝標題＋玩家地圖（照片角內完整顯示）＋三枚印記，右頁＝五日歷程＋收藏＋結案章。手機單頁翻閱。
     const mapTitle = s.d5 && s.d5.map && s.d5.map.title ? `：「${esc(s.d5.map.title)}」` : '';
     $('#fn-stage').innerHTML = `<section class="report"><article class="book" id="r-book" data-pg="0">
-      <div class="pg l" aria-label="報告書左頁"><header class="r-hd"><small>黃昏事務所・結案報告書</small><h2>塵封的財富</h2><p>委託人：林以安　受託：黃昏事務所</p><p>會合棚的位置：${esc(place())}（虛構案件）</p></header>
+      <div class="pg l" aria-label="報告書左頁"><header class="r-hd"><small>黃昏事務所・結案報告書</small><h2>塵封的財富</h2><p>委託人：林以安　受託：黃昏事務所</p><p>會合棚的位置：${esc(place())}</p></header>
         <figure class="r-map">${img ? `<img src="${img}" alt="玩家親手製作的調查地圖">` : '<div class="r-nomap"><p>找不到第五日的地圖</p></div>'}</figure><p class="r-cap">偵探親手製作的調查地圖${mapTitle}</p>
         <div class="r-seals"><h3>三枚印記</h3><div class="seals">${SEALS.map(z => `<figure class="${EV.sealOk(s, z.ev) ? '' : 'off'}"><img src="${A}SEAL-${z.id}.webp" alt=""><figcaption>${z.t}</figcaption></figure>`).join('')}</div></div></div>
       <div class="pg r" aria-label="報告書右頁"><div class="r-body"><h3>五日調查歷程</h3><ol class="days">${DAYS.map(d => `<li><b>${d[0]}</b><span>${d[1]}</span><small>${d[2]}</small>${d[3] && EV.sealOk(s, d[4]) ? `<img src="${PROP}${d[3]}.webp" alt="">` : ''}</li>`).join('')}</ol>
