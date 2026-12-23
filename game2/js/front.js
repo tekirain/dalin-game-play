@@ -69,7 +69,7 @@
           <button type="button" class="sub" data-m="credits">製作團隊</button>
           <button type="button" class="sub" data-m="info">遊戲背景資訊</button>
         </nav>
-        ${window.G2_SITE && window.G2_SITE.playtest ? '<p class="front-playtest" role="note"><b>《黃昏事務所 2.0》開發中試玩版</b><span>部分場景、功能及研究資料仍在製作中，目前可遊玩到第四日，尚非完整的五日劇情。</span></p>' : ''}
+        ${window.G2_SITE && window.G2_SITE.playtest ? '<p class="front-playtest" role="note"><b>《黃昏事務所 2.0》開發中試玩版</b><span>可遊玩完整五日與終章，部分研究資料仍在製作中。</span></p>' : ''}
         ${opt.notice ? `<p class="front-notice" role="alert">${esc(opt.notice)}</p>` : ''}
       </div>${opt.dev ? '<span class="front-dev">開發者模式（測試存檔）</span>' : ''}</section>`;
     const leave = () => document.body.classList.remove('at-menu');
