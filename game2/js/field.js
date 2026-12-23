@@ -65,7 +65,7 @@
       // R3.1 UX05：可出示紀錄或已取得的證據；不相關的給自然回應（G2Scene.showLines）
       const items = root.G2Scene.showItems(C.s, C.s.d4 && C.s.d4.record ? [{ k: 'record', name: '拆除整地紀錄' }] : []);
       el.querySelectorAll('[data-show]').forEach(b => b.onclick = C.guard(async () => { const k = b.dataset.show; p.shown[k] = true; C.save(); sfx('paper');
-        await say(k === 'record' ? [['me', '阿姨，您帶來的這本紀錄上寫著：「原建物用地超過三分之二整理為空地」。', 'Thinking'], ['huang', '幾分之幾，這我可說不上來。我只記得我看得到的那幾間。'],
+        await say(k === 'record' ? [['me', '阿姨，您帶來的這本紀錄上寫著：<b>「原建物用地超過三分之二整理為空地」</b>。', 'Thinking'], ['huang', '幾分之幾，這我可說不上來。我只記得我看得到的那幾間。'],
           ['me', '記憶告訴我們「有變」；紀錄和地圖，才說得出「變了多少、在哪裡」。', 'Thinking']]
           : root.G2Scene.showLines(items, k, {}, () => [['huang', '這些圖和數字，我看不太懂……我能說的，就是我自己看到、走過的地方。']])); C.draw(); }));
     },

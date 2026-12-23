@@ -82,24 +82,24 @@ html[data-motion="reduce"] .room :is(.dk-flap,.dk-cover){transform:none!importan
 
 /* ---------- 今日目標：一張斜放的便箋（UR-008） ---------- */
 .goal-wrap{gap:0;align-items:flex-start}
-.goal-wrap .d4-goal{position:relative;inset:auto;margin:0;max-width:min(390px,58vw);padding:26px 38px 22px 40px;border:0;border-radius:2px;background:#f5e6c4 url(../art/props/PR-01B.webp) center/100% 100% no-repeat;color:#3b2417;box-shadow:0 6px 14px #1a0c0866,0 1px 0 #fff8 inset;transform:rotate(-1.2deg);font:400 14px/1.5 var(--kai,var(--serif));text-shadow:none}
+.goal-wrap .d4-goal{position:relative;inset:auto;margin:0;max-width:min(390px,58vw);padding:26px 38px 22px 40px;border:0;border-radius:2px;background:#f5e6c4 url(../art/props/PR-01B.webp) center/100% 100% no-repeat;color:#3b2417;box-shadow:0 6px 14px #1a0c0866,0 1px 0 #fff8 inset;transform:rotate(-1.2deg);font:400 15px/1.5 var(--kai,var(--serif));text-shadow:none}
 .goal-wrap .d4-goal:hover{background-color:#fbefd3;filter:brightness(1.03)}
-.goal-wrap .d4-goal small{color:#9a4a32;font:700 11px var(--sans);letter-spacing:.24em}
-.goal-wrap .d4-goal .goal-next{margin-top:6px;padding-top:6px;border-top:1px dashed #9a6a4a77;color:#2f1b11;font:600 14.5px/1.5 var(--kai,var(--sans))}
+.goal-wrap .d4-goal small{color:#9a4a32;font:700 12px var(--sans);letter-spacing:.24em}
+.goal-wrap .d4-goal .goal-next{margin-top:6px;padding-top:6px;border-top:1px dashed #9a6a4a77;color:#2f1b11;font:600 15px/1.5 var(--kai,var(--sans))}
 .goal-wrap .d4-goal .goal-next b{color:#b03a2e;letter-spacing:.12em}
 .goal-wrap .d4-goal.upd{animation:fx-note calc(.7s * var(--motion,1)) ease-out 1}
 .goal-wrap .d4-goal.upd .goal-next{background:linear-gradient(transparent 62%,#f4c76a88 62%) no-repeat;background-size:100% 100%}
 @keyframes fx-note{0%{transform:rotate(-1.2deg)}25%{transform:rotate(1deg) translateY(-3px)}55%{transform:rotate(-2deg)}100%{transform:rotate(-1.2deg)}}
 .goal-wrap .d4-goal.min{padding:16px 38px;font-size:0}
-.goal-wrap .d4-goal.min small{font-size:11px}
+.goal-wrap .d4-goal.min small{font-size:12px}
 .goal-ops{margin:0;z-index:1}
 @media (min-width:761px){ .goal-ops{position:absolute;left:calc(100% - 6px);top:18px} }
 body:has(.op-modal) .goal-wrap{visibility:hidden}   /* 設定等紙張彈窗開著時，便箋不浮在遮罩上 */
-.goal-op#goal-tg{min-height:26px;padding:2px 8px;border:0;border-radius:0 3px 3px 0;background:#9a4a32;color:#fff3dc;font:600 11px var(--sans);box-shadow:0 2px 4px #0005}
+.goal-op#goal-tg{min-height:26px;padding:2px 8px;border:0;border-radius:0 3px 3px 0;background:#9a4a32;color:#fff3dc;font:600 12px var(--sans);box-shadow:0 2px 4px #0005}
 .goal-op#goal-tg:hover,.goal-op#goal-tg:focus-visible{background:#b05a3e}
 html[data-motion="reduce"] .goal-wrap .d4-goal.upd{animation:none}
-@media (max-width:760px){ .goal-wrap{flex-wrap:nowrap;align-items:stretch;gap:4px} .goal-wrap .d4-goal{transform:none;max-width:none;flex:1;min-width:0;padding:24px 34px 20px 36px;font-size:14px}
-  .goal-wrap .d4-goal .goal-next{font-size:13.5px} .goal-ops{flex:none} .goal-op#goal-tg{min-height:44px;border-radius:3px} }
+@media (max-width:760px){ .goal-wrap{flex-wrap:nowrap;align-items:stretch;gap:4px} .goal-wrap .d4-goal{transform:none;max-width:none;flex:1;min-width:0;padding:24px 34px 20px 36px;font-size:15px}
+  .goal-wrap .d4-goal .goal-next{font-size:15px} .goal-ops{flex:none} .goal-op#goal-tg{min-height:44px;border-radius:3px} }
 
 /* ---------- 減少動態：只保留亮度 ---------- */
 html[data-motion="reduce"] .room .fx-door .leaf{transform:none!important}
@@ -126,8 +126,8 @@ html[data-motion="reduce"] .sc-breathe{animation:none!important}
 /* 資料室、地圖室（.d4-map）與工作台（第二、三日 .k-work）：便箋縮成「今日目標＋下一步」，不蓋左上角的書架、羅盤熱點與工作台分頁。原註：工作台開著時，便箋縮成「今日目標＋下一步」，不蓋工作台分頁；完整目標點便箋看手帖 */
 @media (min-width:761px){
   body:is(:has(.d4-workwrap),:has(.d4-map)) .goal-wrap .d4-goal{font-size:0;max-width:min(300px,34vw);padding:16px 28px 13px 30px}
-  body:is(:has(.d4-workwrap),:has(.d4-map)) .goal-wrap .d4-goal small{font-size:11px}
-  body:is(:has(.d4-workwrap),:has(.d4-map)) .goal-wrap .d4-goal .goal-next{font-size:13px;margin-top:2px;padding-top:4px}
+  body:is(:has(.d4-workwrap),:has(.d4-map)) .goal-wrap .d4-goal small{font-size:12px}
+  body:is(:has(.d4-workwrap),:has(.d4-map)) .goal-wrap .d4-goal .goal-next{font-size:15px;margin-top:2px;padding-top:4px}
 }
 
 /* ===== 場景物件動作 objFx（scene.js；資料室、地圖室、外勤插畫場景）：切出物件本身做動作，滑鼠離開自然收回 ===== */
@@ -250,7 +250,7 @@ html[data-motion="reduce"] .fx-liftout{opacity:0!important}
 /* ---------- 工具列樣式試作（設定「工具列（試作）」，dalin2-toolbar；預設 A 不變）---------- */
 .tool-rest,.tbag{display:none}
 .tbag{flex:0 0 auto;width:64px;min-height:64px;border-radius:10px;padding:2px;background:#f3dcae;border:1px solid #c99a5e;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;position:relative}
-.tbag img{width:44px;height:36px;object-fit:contain}.tbag span{font-size:10.5px;color:var(--tea)}
+.tbag img{width:44px;height:36px;object-fit:contain}.tbag span{font-size:12px;color:var(--tea)}
 /* B：只顯示已取得；最後一格是「還有幾封未開封」的小籤，不佔整格 */
 html[data-toolbar=got] .toolbar .tool.locked{display:none}
 html[data-toolbar=got] .toolbar .tool-rest{display:flex;align-items:center;gap:2px;padding:0 6px;color:#f0dcc0;font:400 12px var(--sans);opacity:.85}
@@ -321,15 +321,15 @@ html[data-toolbar=bag] .toolbar.open .tool{animation:tb-in calc(.22s * var(--mot
 .fic{display:inline;background:none;border:0;border-radius:0;padding:0;color:#8a6a58;font:italic 400 12px var(--sans,sans-serif);letter-spacing:.02em;vertical-align:baseline}
 .fic::before{content:"※"}
 /* UR-018：配準結果先白話、技術細節摺疊 */
-.k-plain{margin:8px 0;padding:8px 10px;background:#fff7e6;border-left:3px solid #b27e55;border-radius:2px}.k-plain b{font-family:var(--kai,serif)}.k-plain p{margin:4px 0;font-size:14px;line-height:1.6}
-.k-tech{margin-top:6px}.k-tech>summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:13px;color:#7a5a40}
+.k-plain{margin:8px 0;padding:8px 10px;background:#fff7e6;border-left:3px solid #b27e55;border-radius:2px}.k-plain b{font-family:var(--kai,serif)}.k-plain p{margin:4px 0;font-size:15px;line-height:1.6}
+.k-tech{margin-top:6px}.k-tech>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:15px;color:#6b4c34;text-decoration:underline dotted;text-underline-offset:4px}
 
 /* UR-037 COVER：桌機房間畫面的目標便箋蓋住窗戶等物件上緣 → 目標剛更新時完整展開（.fresh，9 秒），之後折成只剩「今日目標＋下一步」的小便箋；
    滑鼠移上或鍵盤聚焦時再完整展開。手機（≤760px）與工作台畫面維持原樣。點便箋開手帖的功能不變 */
 @media (min-width:761px){
   body:not(:has(.d4-workwrap)):not(:has(.d4-map)) .goal-wrap .d4-goal:not(.fresh):not(.min):not(:hover):not(:focus-visible){font-size:0;max-width:min(300px,34vw);padding:16px 28px 13px 30px}
-  body:not(:has(.d4-workwrap)):not(:has(.d4-map)) .goal-wrap .d4-goal:not(.fresh):not(.min):not(:hover):not(:focus-visible) small{font-size:11px}
-  body:not(:has(.d4-workwrap)):not(:has(.d4-map)) .goal-wrap .d4-goal:not(.fresh):not(.min):not(:hover):not(:focus-visible) .goal-next{font-size:13px;margin-top:2px;padding-top:4px}
+  body:not(:has(.d4-workwrap)):not(:has(.d4-map)) .goal-wrap .d4-goal:not(.fresh):not(.min):not(:hover):not(:focus-visible) small{font-size:12px}
+  body:not(:has(.d4-workwrap)):not(:has(.d4-map)) .goal-wrap .d4-goal:not(.fresh):not(.min):not(:hover):not(:focus-visible) .goal-next{font-size:15px;margin-top:2px;padding-top:4px}
 }
 /* ---------- UR-041（12-18）：超寬螢幕（21:9 等，寬高比 ≥ 11:5）----------
    場景舞台最寬 197.5vh，左右會留出模糊墊底的邊；底部置中的工具列會蓋住閱讀桌抽屜等低處物件。

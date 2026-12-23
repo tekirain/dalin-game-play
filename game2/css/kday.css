@@ -2,7 +2,7 @@
 .k-maps{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:100%;min-height:0}
 .k-maps.one{grid-template-columns:1fr}
 .kmap{margin:0;display:flex;flex-direction:column;min-height:0;background:#fbf3e2;border:1px solid #b68c5e;border-radius:4px;overflow:hidden}
-.kmap figcaption{padding:4px 8px;font:400 12.5px/1.4 var(--sans,'Noto Sans TC',sans-serif);color:#5a3a2e;background:#efe0c0;border-bottom:1px solid #c8a379}
+.kmap figcaption{padding:4px 8px;font:400 15px/1.5 var(--sans,'Noto Sans TC',sans-serif);color:#5a3a2e;background:#efe0c0;border-bottom:1px solid #c8a379}
 .kmap svg{flex:1 1 auto;width:100%;height:100%;min-height:240px;touch-action:manipulation}
 .kmap.sketch svg{background:radial-gradient(ellipse at 50% 45%,#fbf0d6,#ecd7ad 70%,#d9b98a);filter:sepia(.15)}
 .kmap .kt{font:600 15px 'Noto Sans TC',sans-serif;fill:#3b2416;paint-order:stroke;stroke:#fbf3e2;stroke-width:4px}
@@ -82,3 +82,5 @@ body:has(.d4-work[data-step="reason"]) .goal-wrap{display:none}
 /* UR-044：距離圈微調鈕 */
 .k-work .rng-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0 6px}.k-work .rng-row .rng{flex:1 1 210px;min-width:0;margin:6px 0;white-space:nowrap}.k-work .rng-row .rng input{min-width:60px}   /* 窄欄（手機橫放側欄）時微調鈕換到下一行，標籤不被擠成直排 */
 .k-work .rng-nudge{display:flex;gap:4px;flex:0 0 auto}.k-work .rng-nudge button{min-width:44px;min-height:44px;padding:0;font-size:20px}
+/* UR-050 驗收修正：手機圖說換行後，不讓右上角關閉鈕蓋到字 */
+@media (max-width:760px){.kmap figcaption{padding-right:52px}}

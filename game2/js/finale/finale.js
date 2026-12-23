@@ -337,10 +337,16 @@
     $('#fn-tray').innerHTML = '<button type="button" class="r-next" id="r-next">下一頁：工作人員與素材來源</button>'; $('#r-next').onclick = () => go('credits');
   }
   function rCredits() {
-    const C = [['黃昏事務所：塵封的財富', ''], ['企劃・製作', '製作人'], ['程式・系統', 'Claude Code（Anthropic）'], ['美術', 'AI 圖像生成（製作人提供，依 23 號美術資產總表）'], ['殘圖另一半', 'AI 外擴生成，依原殘圖透明邊界由程式切割；背面由程式加工'],
-      ['人物立繪', '小蘭、偵探、林以安、林月琴、黃阿姨、林伯、陳小姐'], ['地圖與圖資', '中央研究院人文社會科學研究中心 地理資訊科學研究專題中心、內政部國土測繪中心（真實地方調查；授權依各來源）'],
-      ['字型', '依 fonts/ 授權檔'], ['音效', '程式合成'], ['特別感謝', '大林的每一條小路'], ['', '素材授權未全部確認前，不公開散布'], ['', '本作的會合棚與家族故事為虛構']];
-    $('#fn-stage').innerHTML = `<section class="credits"><div class="roll ${reduced() ? '' : 'run'}" id="roll">${C.map(([a, b]) => `<p><small>${a}</small>${b}</p>`).join('')}</div></section>`;
+    // UR-054：職務、AI 輔助與授權說明讀 team.js，和主選單「製作團隊」同一份；AI 工具不列為製作者
+    const TM = root.G2Team;
+    const C = [['黃昏事務所：塵封的財富', ''], ['共同製作', TM.LEAD.join('・')], ...TM.ROLES, ['AI 輔助製作', `${TM.AI.map(a => a[0]).join('、')}<br>${TM.AI_NOTE}`], [TM.ART_PENDING[0], TM.ART_PENDING[1]],
+      ['登場人物', '小蘭、偵探、林以安、林月琴、黃阿姨、林伯、陳小姐'], ['地圖與圖資', '中央研究院人文社會科學研究中心 地理資訊科學研究專題中心、內政部國土測繪中心（真實地方調查；授權依各來源）'],
+      ['音效', '程式合成'], ['素材與授權', TM.LICENSE_NOTE], ['特別感謝', '大林的每一條小路'], ['', '本作的會合棚與家族故事為虛構']];
+    $('#fn-stage').innerHTML = `<section class="credits"><div class="roll" id="roll" tabindex="0" aria-label="工作人員名單">${C.map(([a, b]) => `<p><small>${a}</small>${b}</p>`).join('')}</div></section>`;
+    // 捲到最後一行才停（以前固定只上移 6vh，名單後半段永遠被裁掉）；停下後可自己往回捲。減少動畫時直接可捲
+    const roll = $('#roll'), dist = roll.scrollHeight - roll.clientHeight;
+    if (!reduced()) { roll.style.setProperty('--roll-y', `${-dist}px`); roll.style.setProperty('--roll-t', `${Math.max(14, Math.round(dist / 45))}s`); roll.classList.add('run');
+      roll.lastElementChild.addEventListener('animationend', () => { roll.classList.remove('run'); roll.scrollTop = dist; }, { once: true }); }
     $('#fn-tray').innerHTML = '<button type="button" class="r-next" id="r-next">回到事務所</button>';
     $('#r-next').onclick = () => { const q = Q(); q.done = 1; q.doneAt = q.doneAt || new Date().toISOString(); go('night'); };
   }

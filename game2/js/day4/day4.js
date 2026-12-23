@@ -449,14 +449,16 @@
         <div class="row"><button type="button" class="ghost" id="b-img">${view.img ? '看描圖' : '只看影像'}</button></div>`
       : `<h2>描圖筆：修正這條線</h2><p>紅線是之前描的「建物｜${esc(q.cls)}」邊界。它有貼在影像上兩種顏色的交界嗎？</p>
         ${q.pen ? `<div class="row"><button type="button" id="b-l" aria-label="往左">◀</button><button type="button" id="b-r" aria-label="往右">▶</button><button type="button" class="ghost" id="b-img">${view.img ? '看描圖' : '只看影像'}</button><button type="button" class="ghost" id="b-zoom">${view.zoom ? '縮回' : '放大'}</button></div>
-          <p class="small">直接拖動紅線，或按 ◀ ▶（每次 1 公尺，按住會連續移動）；點一下紅線後也能用鍵盤 ← →。靠近影像上的交界會「喀」一聲對齊；對齊哪裡由你決定。${D.imageEdges(q.sc).includes(q.cut) ? '<br><b>已貼齊影像上的交界</b>' : ''}</p>
-          <div class="row"><button type="button" class="primary" id="b-done">描好了</button></div>`
+          <p class="small">拖動紅線，或按 ◀ ▶（每次 1 公尺）。靠近影像上的交界會「喀」一聲對齊；對齊哪裡由你決定。${D.imageEdges(q.sc).includes(q.cut) ? '<br><b>已貼齊影像上的交界</b>' : ''}</p>
+          <div class="row"><button type="button" class="primary" id="b-done">描好了</button></div>
+          <details class="k-tech" id="pen-more"${view.penMore ? ' open' : ''}><summary>其他移動方式</summary><p class="small">按住 ◀ ▶ 會連續移動；點一下紅線後，也能用鍵盤 ← →。</p></details>`
         : `<p class="hintline">這條線，要用描邊界的工具才能移動。</p><div class="row"><button type="button" class="ghost" id="b-img">${view.img ? '看描圖' : '只看影像'}</button></div>`}
         <div class="d4-legend" aria-label="地類圖例">${[['建物', '灰色屋頂，一格一格（窄長的灰色條也是建物）'], ['空地', '黃土色、有小石子'], ['其他', '綠色田地條紋']].map(([c, t]) => `<span><i class="lg p-${c}"></i><b>${c}</b>${t}</span>`).join('')}</div>
         <p class="small">判讀：「？」＝${esc(q.cls)}　<button type="button" class="ghost mini" id="b-recls">改判讀</button></p>`;
     $('#desk').querySelectorAll('[data-ask]').forEach(e => e.onclick = () => X.toast('對照圖例，從右邊選它的類別。'));
     document.querySelectorAll('[data-cls]').forEach(b => b.onclick = async () => { edited(); q.cls = b.dataset.cls; save(); sfx('pencil'); X.toast(`已記下：「？」＝${q.cls}`); wDesk(); X.toolbarCue(cueTool());
       if (!q.seen.trace) { q.seen.trace = true; save(); await say([['alan', D.imageEdges(q.sc).includes(q.cut) ? '記下來了！這條紅線看起來貼在影像的交界上，用描圖筆確認一下就好，不一定要移動。' : '記下來了！咦……這條紅線，好像沒有貼在影像的交界上？', 'Thinking']], { kind: 'guide' }); } });
+    const pm = $('#pen-more'); if (pm) pm.ontoggle = () => { view.penMore = pm.open; };   // 每移 1 公尺會重畫，展開狀態要留著
     const bi = $('#b-img'); if (bi) bi.onclick = () => { view.img = !view.img; wDesk(); };
     const bz = $('#b-zoom'); if (bz) bz.onclick = () => { view.zoom = !view.zoom; view.cx = null; wDesk(); };
     const br = $('#b-recls'); if (br) br.onclick = () => { edited(); q.cls = null; save(); wDesk(); };
@@ -628,11 +630,11 @@
     X.closeModal();
     const lines = ending === 'solved'
       ? [['alan', `是 ${A.answer} 地！原本的建物用地，有 ${p1(A.zones[A.answer].ratio)} 變成了空地。`, 'Surprised'], ['me', '紀錄寫的條件，和量出來的結果對上了。會合棚，就在這裡。', 'Smile']]
-      : ending === 'insufficient' ? [['alan', '兩處都超過三分之二……光靠這份紀錄，分不出是哪一處。', 'Thinking'], ['me', '分析沒有錯。只是證據還不夠指出唯一的地點。', 'Thinking']]
-      : [['alan', '複查過了，兩處都不符合紀錄。這份資料指不出會合棚。', 'Thinking']];
+      : ending === 'insufficient' ? [['alan', '偵探，把這兩處的數字和拆除紀錄再比一次……這份紀錄，指向哪一處呢？', 'Thinking'], ['me', '分析沒有錯。只是證據還不夠指出唯一的地點。', 'Thinking']]
+      : [['alan', '複查過了。偵探，把這兩處的數字和拆除紀錄放在一起看……你怎麼想？', 'Thinking'], ['me', '兩處都對不上。那就照實寫下「對不上」，今天先到這裡。', 'Thinking']];
     render();
     await say(lines);
-    await say([['alan', '天都黑了，今天就到這裡吧。', 'Normal']]);
+    if (ending !== 'none') await say([['alan', '天都黑了，今天就到這裡吧。', 'Normal']]);   // UR-050 D4：「都不符合」由偵探收尾，句數不變
     X.finish();
   }
 

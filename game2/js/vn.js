@@ -81,6 +81,14 @@
   }
   const logShown = () => { const p = document.getElementById('vn-log'); return !!p && !p.hidden; };
   /** lines：[[角色, 文字, 表情?]]；opt.kind：'story'（背景模糊、立繪大）或 'guide'（操作說明：不模糊、立繪小）。回傳 Promise。 */
+  /** UR-050：對話旁的重點紙條。m＝{ t: 標題, li: [已經說出口的原句…] }；不擋點擊，讀屏由對話本身提供 */
+  function memo(m) {
+    let e = document.getElementById('vn-memo');
+    if (!m) { if (e) e.remove(); return; }
+    if (!e) { e = document.createElement('div'); e.id = 'vn-memo'; e.className = 'vn-memo'; e.setAttribute('aria-hidden', 'true'); document.body.appendChild(e); }
+    const old = e.querySelectorAll('li').length;
+    e.innerHTML = `<h4>${m.t}</h4><ul>${m.li.map((x, i) => `<li class="${i >= old ? 'new' : ''}">${x}</li>`).join('')}</ul>`;
+  }
   function say(lines, opt = {}) {
     ensure();
     lines = (lines || []).filter(Boolean); if (!lines.length) return Promise.resolve();
@@ -108,6 +116,7 @@
         vn.classList.toggle('narr', !c.name);
         vn.querySelector('.tx').innerHTML = L[1];   // 台詞由程式內文提供（可含 <b>），不放玩家輸入
         vn.querySelector('.nx').setAttribute('aria-label', T.i < T.lines.length - 1 ? '繼續對話' : '結束對話');
+        memo(L.kind === 'story' && L[3] && L[3].memo);   // UR-050：旁邊並列顯示已說過的重點（不需點擊、不改台詞）
         LOG.push({ who: c.name || '', tx: L[1] }); if (LOG.length > 200) LOG.shift();
         markRead(L[1]); ops(); tick();
         const im = tpor.querySelector('img'); if (im && !im.complete) im.addEventListener('load', () => { if (now === T) place(); }, { once: true });
@@ -168,7 +177,7 @@
         if (gone) return; gone = true; clearTimeout(timer); logOpen(false);
         if (ST && ST.save && ST.S && ST.S.scene !== 'title' && store()) ST.save();   // 已讀隨存檔保存（標題畫面不寫存檔）
         vn.querySelector('.vn-ops').removeEventListener('click', op); vn.removeEventListener('wheel', wheel); pup(); [vn, talk].forEach(x => pons.forEach(([n, f]) => x.removeEventListener(n, f)));
-        vn.hidden = true; vn.classList.remove('vn-note', 'vn-wait'); talk.classList.remove('note');
+        memo(null); vn.hidden = true; vn.classList.remove('vn-note', 'vn-wait'); talk.classList.remove('note');
         vn.removeEventListener('click', next); document.removeEventListener('keydown', next); talk.removeEventListener('click', next);
         window.removeEventListener('resize', place);
         document.body.classList.remove('talking', 'talk-keep');

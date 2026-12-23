@@ -169,7 +169,7 @@ table.led{border-collapse:collapse;width:100%;font-size:15px;background:#fffaf0}
 /* ==================== R2.1 探索體驗 ==================== */
 /* 今日目標（左上，點開筆記本；不提示下一步） */
 .d4-goal{position:fixed;left:20px;top:64px;z-index:850;max-width:min(420px,60vw);text-align:left;padding:6px 14px 7px;border:1px solid #c99a5e99;border-radius:4px;background:#2c1917d0;color:#ffe9bf;font:400 14px/1.45 var(--serif);letter-spacing:.06em;cursor:pointer;box-shadow:0 3px 10px #0006}
-.d4-goal small{display:block;font:400 11px var(--sans);letter-spacing:.2em;color:#f0c674}
+.d4-goal small{display:block;font:400 12px var(--sans);letter-spacing:.2em;color:#f0c674}
 .d4-goal .goal-next{display:block;margin-top:4px;padding-top:4px;border-top:1px dashed #c99a5e66;font:400 13px/1.5 var(--sans);color:#f6dcae}
 .d4-goal .goal-next b{margin-right:.5em;font-weight:700;color:#f0c674;letter-spacing:.1em}
 .d4-goal:hover{background:#4a2a20e6}
@@ -201,7 +201,7 @@ body.talking .d4-goal{opacity:.55;pointer-events:none}
 /* 抽屜內容面板 */
 .drawer-kick .dr-tag{display:inline-block;margin-left:6px;padding:0 6px;border:1px solid #b27e55;border-radius:3px;font-size:12px;letter-spacing:.06em}
 .drawer-in{animation:drawerin calc(.32s * var(--motion,1)) ease-out both;transform-origin:top;padding:10px 12px;margin:6px 0;background:linear-gradient(#6b3f26,#4d2c1b);border:3px solid #3a2114;box-shadow:inset 0 6px 12px #0008;border-radius:2px}
-.drawer-in>*{background:#fbf3e2;border-radius:2px}
+.drawer-in>*{background:#fbf3e2;border-radius:2px;line-height:1.6}
 .drawer-in>p.small,.drawer-in>.row{background:none;color:#f3dfbd}
 .drawer-in .row button{color:#4a2a20}
 @keyframes drawerin{from{transform:scaleY(.3) translateY(-20px);opacity:0}}
@@ -263,7 +263,7 @@ html[data-motion="reduce"] .m2 .m2-drawer{transition:none}
 /* ---------- 第一批正式道具美術（art/props/，素材 ID 見總表 23）：只換外觀，GIS 幾何、判定與操作不變 ---------- */
 /* PR-06B 拆除整地紀錄・閱讀版：紙面插畫不含文字，句子由程式排在紙上（關鍵句點選互動不變） */
 .doc.rec-paper{width:min(440px,100%);aspect-ratio:860/1164;box-sizing:border-box;margin:6px auto 0;padding:calc(min(440px,100%) * .34) calc(min(440px,100%) * .12) calc(min(440px,100%) * .2);background:url("../art/props/PR-06B.webp") center/100% 100% no-repeat;overflow:auto;font:400 15.5px/1.75 var(--kai);color:#3f261e}
-.doc.rec-paper p.ln{margin:2px 0;padding:3px 8px}
+.doc.rec-paper p.ln{margin:2px 0;padding:3px 8px;font-size:max(15px,1em)}
 @media (max-width:760px){.doc.rec-paper{font-size:14.5px;line-height:1.6}}
 /* PR-07A／B 底片封套：標籤上的年代與資料類別由程式寫 */
 .sleeve{position:relative;display:inline-block;width:64px;line-height:0}
@@ -354,7 +354,7 @@ button.dr-tool small{display:block;font-size:12px;color:#7a5a3a}   /* UR-044：�
 .d4-goal.min{padding-bottom:6px;font-size:0}
 .d4-goal.min .goal-next{display:none}
 .goal-ops{display:flex;flex-direction:column;gap:4px}
-.goal-op{min-height:32px;padding:2px 10px;border:1px solid #c99a5e99;border-radius:4px;background:#2c1917c0;color:#f6dcae;font:400 12px/1.2 var(--sans);cursor:pointer;white-space:nowrap}
+.goal-op{min-height:32px;padding:2px 10px;border:1px solid #c99a5e99;border-radius:4px;background:#2c1917c0;color:#f6dcae;font:400 13px/1.2 var(--sans);cursor:pointer;white-space:nowrap}
 .goal-op:hover,.goal-op:focus-visible{background:#4a2a20e6;outline:2px solid #f0c67488;outline-offset:1px}
 body.talking .goal-wrap{opacity:.55;pointer-events:none}   /* UR-048 B：手機對話時便箋區不再整塊空白 */
 @media (max-width:760px){
@@ -400,7 +400,10 @@ html[data-motion="reduce"] #desk .d4-cut{transition:none}
 
 /* UR-048 D：推理板退件條（第二～四日；紙條＋朱色退件章，沿用推理板色票） */
 .rslip{position:relative;margin:10px 0 4px;padding:8px 12px 8px 14px;background:#fbf1dc;border:1px solid #c9a27a;border-left:4px solid #ad454c;box-shadow:0 2px 6px #2a140b33;color:#4a2a20;font-size:14px;rotate:-.6deg}
-.rslip b{display:block;font-size:13px;color:#7a2a1c;margin-right:56px}.rslip p{margin:4px 0 0;line-height:1.55}
+.rslip b{display:block;font-size:13px;color:#7a2a1c;margin-right:56px}.rslip p{margin:4px 0 0;font-size:15px;line-height:1.55}
 .rslip-st{position:absolute;right:8px;top:6px;padding:1px 6px;border:2px solid #b8432f;border-radius:4px;color:#b8432f;font:700 14px var(--serif);letter-spacing:.15em;rotate:8deg;opacity:.85}
 .rslip{scroll-margin:16px 0 120px;animation:rslip-in calc(.35s * var(--motion,1)) ease-out}
 @keyframes rslip-in{from{opacity:0;translate:0 -6px}}
+/* UR-050：頁面說明與結果訊息 */
+.sheet p.small,.pages p.small,.d4-work p.small{font-size:var(--fs-min);line-height:var(--lh-body)}
+#side .msg{font-size:15px;line-height:1.55}

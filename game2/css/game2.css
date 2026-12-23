@@ -1,7 +1,7 @@
 /* 黃昏事務所 2.0｜遊戲外殼（色票沿用 css/taisho.css；Art Style V1.1） */
 html,body{height:100%}
 body{overflow-x:hidden;font-size:16px}
-.tag{font-size:11px}
+.tag{font-size:12px}
 .tag.warn{background:var(--stamp)}
 .tag.tmp{background:#555}
 button.primary{background:var(--tea);color:#fff6e6;border-color:var(--tea)}
@@ -40,9 +40,9 @@ html[data-motion="reduce"] *{animation:none !important;transition:none !importan
 
 /* 工具列 */
 .toolbar{display:flex;gap:6px;padding:8px 10px;background:#4a2a1a;overflow-x:auto;scrollbar-width:thin}
-.tool{flex:0 0 auto;width:64px;min-height:64px;border-radius:10px;padding:2px;background:#f8ebcf;border:1px solid #e8c88a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.tool{flex:0 0 auto;width:64px;min-height:64px;border-radius:10px;padding:2px 0;background:#f8ebcf;border:1px solid #e8c88a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .tool img{width:54px;height:36px;object-fit:contain}
-.tool span{font-size:10.5px;line-height:1.1;color:var(--tea);letter-spacing:0}
+.tool span{font-size:12px;line-height:1.1;color:var(--tea);letter-spacing:0}
 .tool.locked{background:#7a5544;border-color:#7a5544;color:#e8d2b0}
 .tool.locked span{color:#f0dcc0}
 .tool .env{width:30px;height:36px;background:url(../art/tools/envelope.webp) center/contain no-repeat;opacity:.9}

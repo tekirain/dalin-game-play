@@ -1,13 +1,13 @@
 /* 第五日（UR-029）：製圖工作區（由 proto/map 移植，限定在 .d5-map 內，不污染其他畫面） */
 .d5-map{--kai:'Hina Mincho','Noto Serif TC',serif;--ink:#3a2a20;--paper:#f6ecd6;--red:#a5281c;position:fixed;inset:0;z-index:800;overflow:auto;padding:60px 0 104px;box-sizing:border-box;color:var(--ink);background:#2b1a12 radial-gradient(ellipse at 40% 10%,#6a4430,#24140d 75%)}
 .d5-top{box-sizing:border-box;width:100%;max-width:none;margin:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;background:linear-gradient(#4a2b1c,#3a2116);border-bottom:2px solid #8a5a34;color:#f3e3c4}
-.d5-top b{font:700 20px var(--kai);letter-spacing:.2em}.d5-top small{font-size:13px;opacity:.8;flex:1 1 300px}
+.d5-top b{font:700 20px var(--kai);letter-spacing:.2em}.d5-top small{font-size:15px;line-height:1.5;opacity:.9;flex:1 1 300px}
 .d5-back{min-height:44px;padding:6px 14px;border:1px solid #d9b98a;border-radius:4px;background:transparent;color:#f3e3c4;cursor:pointer}
 .d5-stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;padding:12px 16px;max-width:1600px;margin:0 auto;align-items:start}
 .d5-desk{min-width:0}
 .d5-paper{padding:12px;background:linear-gradient(135deg,#7b4a2b,#5a341f);border-radius:4px;box-shadow:0 12px 30px rgba(0,0,0,.55)}
 #d5-cv{display:block;width:100%;height:auto;box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:crosshair}
-.d5-tip{margin:0 2px 8px;color:#e9d6b6;font-size:14px}
+.d5-tip{margin:0 2px 8px;color:#e9d6b6;font-size:15px;line-height:1.5}
 .d5-warn{margin:0 16px 12px;padding:10px 14px;background:#fbe3d6;border:1px solid var(--red);border-radius:4px;color:#6a1a10}
 .d5-side{max-height:calc(100vh - 230px);overflow:auto;position:sticky;top:8px;padding:10px 14px 14px;background:var(--paper);border-radius:6px;border:1px solid #c9a978;box-shadow:0 8px 22px rgba(0,0,0,.45)}
 .d5-side section{padding:8px 0 10px;border-bottom:1px dashed #c9a978}
@@ -31,7 +31,7 @@
   .d5-side{position:static;max-height:none}
   .d5-top small{display:none}
   .d5-desk{position:sticky;top:0;z-index:5;margin:0 -8px;padding:6px 8px;background:linear-gradient(#2b1a12 85%,rgba(43,26,18,0))}
-  .d5-tip{display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.4}
+  .d5-tip{display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.5}
   .d5-paper{padding:4px}
   .d5-stage.zoom .d5-desk{position:static}
   .d5-stage.zoom .d5-paper{overflow-x:auto;-webkit-overflow-scrolling:touch}.d5-stage.zoom #d5-cv{width:880px;max-width:none}

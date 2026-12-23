@@ -289,7 +289,7 @@
   async function askName() {
     const q = Q();
     const r = await view({ kind: 'paper', kicker: '年表接起來了', title: '記憶中的 1966 年，它叫什麼？',
-      html: `<p>林月琴記憶中的大林是民國五十五年（1966）。那時候，信上的「舊工場」叫什麼名字？</p><p class="small">年表：民國前3年（1909）設立 → <b>民國五十五年（1966）記憶圖邊註</b> → 1972 年仍稱「大林糖廠」→ 民國七十九年（1990）寫信 → 民國103年（2014）改名。</p>`,
+      html: `<p>林月琴記憶中的大林是民國五十五年（1966）。那時候，信上的「舊工場」叫什麼名字？</p><ol class="d1-tl" aria-label="年表"><li><b>1909</b>民國前3年，設立</li><li class="now"><b>1966</b>民國五十五年，記憶圖邊註</li><li><b>1972</b>仍稱「大林糖廠」</li><li><b>1990</b>民國七十九年，寫信</li><li><b>2014</b>民國103年，改名</li></ol>`,
       actions: NAMES.map(n => ({ id: n.id, label: n.t })) });
     const n = NAMES.find(x => x.id === r); if (!n) return render();
     if (!n.ok) { q.wrong++; save(); sfx('card'); await say([['alan', n.why, 'Thinking']], { kind: 'guide' }); return askName(); }

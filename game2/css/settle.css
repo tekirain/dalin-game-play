@@ -60,9 +60,9 @@ body.talking .st-ctl{z-index:1400}
 
 @media (max-width:760px){
   /* 手機：放大插圖，讓紙面置中（紙面中心在圖片 56% 處），手掌可超出右緣 */
-  .clue-art{width:min(165vw,calc((100vh - 120px) * 1.431 * 1.15));left:calc(50vw - .561 * min(165vw,calc((100vh - 120px) * 1.431 * 1.15)));transform:translate(0,72%)}
+  .clue-art{width:min(178vw,calc((100vh - 120px) * 1.431 * 1.15));left:calc(50vw - .561 * min(178vw,calc((100vh - 120px) * 1.431 * 1.15)));transform:translate(0,72%)}
   .clue.up .clue-art{transform:translate(0,8%)}
-  .clue-txt{width:38.5%;height:35%;line-height:1.42}.clue-txt .clue-h{font-size:15px;padding-bottom:.2em;margin-bottom:.25em}.clue-txt p{margin:.15em 0}   /* UR-050：15px 內文完整放進紙面安全區 */
+  .clue-txt{width:38.5%;height:35%;line-height:1.5}.clue-txt .clue-h{font-size:15px;padding-bottom:.2em;margin-bottom:.25em}.clue-txt p{margin:.15em 0}   /* UR-050：15px 內文完整放進紙面安全區 */
   .st-tool{grid-template-columns:1fr;top:46%;max-height:calc(100% - 120px);overflow-y:auto}
   .st-tinfo h2{font-size:22px}
   .st-seal h2{font-size:26px}
@@ -129,10 +129,11 @@ body.talking .st-ctl{z-index:1400}
 .note-txt h4{margin:0;height:8.4cqw;font:600 5.4cqw/8.4cqw var(--kai);letter-spacing:.14em;color:#2f4d57}
 .note-txt ul{list-style:none;margin:0;padding:0}
 .note-txt li{margin:0;font:400 max(var(--fs-min),3.8cqw)/max(24px,6.6cqw) var(--kai)}
-.note-txt li small{display:block;font:400 max(14px,3.1cqw)/1.55 var(--kai);color:#4b5e63}   /* UR-048 A（P2-5）：觀察文字換行顯示，不再截成「照片...」 */
+.note-txt li small{display:block;font:400 max(15px,3.1cqw)/1.55 var(--kai);color:#4b5e63}   /* UR-048 A（P2-5）：觀察文字換行顯示，不再截成「照片...」 */
 .note-txt .small{margin:0;font:400 max(var(--fs-min),3.1cqw)/max(24px,6.6cqw) var(--kai);color:#4b5e63}
 .note-txt .rk{display:inline;margin-right:.4em;padding:0;background:none;border-radius:0;font:600 max(14px,3.4cqw)/1 var(--kai);color:#8c2f26;border-bottom:1px solid currentColor}
 .note-txt .rk.real{color:#2f6b5e}.note-txt .rk.obs{color:#8a6a2f}.note-txt .rk.practice{color:#9c4337}.note-txt .rk.pending{color:#6d6a66}
+.real-find .note-txt .rk{background:none}.real-find .note-txt .rk.obs{color:#6f5320}   /* UR-054：上方 .real-find .rk.* 的底色權重較高，會把字蓋成同色色塊 */
 /* 信封：按下後信封往下讓開、信紙浮出，逐字顯影（沿用原本的逐字顯示） */
 .st-env{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
 .st-sum .env-btn{position:relative;padding:0;min-height:0;width:min(120px,40%);aspect-ratio:.78;border:0;cursor:pointer;color:transparent;font-size:0;background:url(../art/tools/envelope.webp) center/contain no-repeat;filter:drop-shadow(0 6px 8px #0b050388);transform:rotate(-3deg);transition:transform calc(.3s * var(--motion,1)),width calc(.4s * var(--motion,1))}
@@ -178,3 +179,8 @@ html[data-motion="reduce"] .st-sum *{animation:none!important}
 
 /* UR-050：手機橫放時晚報不再受螢幕高度壓縮（內文 ≥15px），整頁上下捲動 */
 @media (max-height:560px) and (min-width:761px){.st-sum .news.np{width:min(58vw,560px)}.st-sum{justify-content:flex-start}}
+/* UR-050 驗收修正：字放大後，晚報「今日收穫」和便條會裁掉最後幾行（捲軸又看不見）→ 便條隨內容長高、收穫欄加高；窄報紙省略項目小圖；仍放不下時看得到捲軸 */
+.note{aspect-ratio:auto}
+.note-txt{position:relative;left:auto;top:auto;height:auto;min-height:53.7cqw;margin:12.9cqw 0 11.2cqw 10.5cqw;overflow:visible}
+.np-got{height:17%;scrollbar-width:thin}
+@container (max-width:530px){.np-got{left:60.6%;width:34.2%;height:22.5%}.np-got h4{margin-bottom:.1em}.np-got li>:is(img,.np-dot){display:none}.np-got ul{font:400 14px/1.3 var(--serif)}.np-got li{display:inline;margin:0;line-height:1.3}.np-got li+li::before{content:'；'}}

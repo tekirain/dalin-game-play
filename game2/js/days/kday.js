@@ -228,7 +228,7 @@
       await say([['alan', '早安！昨天信上的第二句寫著：「照著我記得的那張圖……」', 'Normal'], ['me', '信封裡還夾著一張圖。是林月琴憑記憶畫的。', 'Thinking'],
         ['alan', '要對照兩張圖，得用時空透視鏡。昨天說的，它收在地圖室收納櫃的「歷史地圖」那層。先看看桌上那張手繪圖吧。', 'Curious']]); },
     3: async () => { await (window.G2Chapter ? G2Chapter.idle() : null);
-      await say([['alan', '信上的第三句：「離車站四百公尺內，離鐵道百公尺內，沿舊路走不過六百公尺……」', 'Thinking'], ['me', '三個條件。昨天釘下的三個候選，要一個一個用距離去篩。', 'Thinking'],
+      await say([['alan', '信上的第三句：<b>「離車站四百公尺內，離鐵道百公尺內，沿舊路走不過六百公尺……」</b>', 'Thinking'], ['me', '三個條件。昨天釘下的三個候選，要一個一個用距離去篩。', 'Thinking'],
         ['alan', '今天要量距離、走路線。工具都在地圖室裡，到時候找找看！可是鐵道……昨天那張手繪圖上的鐵道，好像畫歪了。', 'Curious'], ['narr', '（叩、叩。有人敲門。）']]);
       Q().seen.knock = true; save(); render(); },
   };
@@ -511,9 +511,9 @@
           <div class="row">${C.network.years.map(y => `<button type="button" class="${q.year === y ? 'primary' : 'ghost'}" data-yr="${y}">${y} 年</button>`).join('')}</div>
           <div class="row"><button type="button" class="primary" id="b-net">計算步行路徑</button></div>
           ${W ? `<table class="ktbl"><tr><th>候選</th><th>${q.year} 年步行</th></tr>${W.map(x => `<tr><td>${x.id}</td><td>${x.reachable ? f0(x.length) + ' m' : '走不到'}</td></tr>`).join('')}</table>
-            ${W.some(x => !x.reachable) ? `<p class="small">「走不到」：${W.filter(x => !x.reachable && !C.network.nodes[x.id]).map(x => x.id).join('、') ? `${W.filter(x => !x.reachable && !C.network.nodes[x.id]).map(x => x.id).join('、')}<b>沒有任何一條路接到那裡</b>——地圖上看起來離路口很近，可是路沒有通過去（灰色斷線）。` : ''}${W.filter(x => !x.reachable && C.network.nodes[x.id]).map(x => x.id).join('、') ? `${W.filter(x => !x.reachable && C.network.nodes[x.id]).map(x => x.id).join('、')}要經過的路段在 ${q.year} 年還沒開或已經封閉（淡色虛線）。` : ''}</p>` : ''}
+            ${W.some(x => !x.reachable) ? `<p class="small">「走不到」：${W.filter(x => !x.reachable && !C.network.nodes[x.id]).map(x => x.id).join('、') ? `${W.filter(x => !x.reachable && !C.network.nodes[x.id]).map(x => x.id).join('、')}<b>沒有任何一條路接到那裡</b>（灰色斷線）。` : ''}${W.filter(x => !x.reachable && C.network.nodes[x.id]).map(x => x.id).join('、') ? `${W.filter(x => !x.reachable && C.network.nodes[x.id]).map(x => x.id).join('、')}要經過的路段在 ${q.year} 年還沒開或已經封閉（淡色虛線）。` : ''}</p>` : ''}
             ${q.year !== C.letter.year ? '<p class="small">我們要重建的是 1966 年的生活路徑，不是 1990 年的赴約路線。後來的路網不能代替當年的條件。</p>' : ok('E09') ? '<p class="small">✓ 已記進筆記本。</p>' : ''}` : ''}`,
-    }[tab]}${ok('E07') && ok('E08') && ok('E09') ? '<div class="row"><button type="button" class="ghost" id="b-toreason">去推理板</button></div>' : ''}`;
+    }[tab]}${ok('E07') && ok('E08') && ok('E09') ? '<div class="row"><button type="button" class="ghost" id="b-toreason">去推理板</button></div>' : ''}${W && W.some(x => !x.reachable && !C.network.nodes[x.id]) ? '<details class="k-tech"><summary>看起來很近，為什麼走不到？</summary><p class="small">地圖上看起來離路口很近，可是路沒有通過去。</p></details>' : ''}`;
     $('#board').querySelectorAll('[data-tab3]').forEach(b => b.onclick = () => { q.tab = b.dataset.tab3; save(); sfx('card'); w3(); });
     $('#board').querySelectorAll('[data-seg]').forEach(g => g.onclick = () => markSeg(+g.dataset.seg));
     fitHits();

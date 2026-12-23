@@ -13,20 +13,20 @@
 
   // 小型紙張對話框（同舊版 paper()）
   /** UR-050（D5）：正式製作人員名錄。姓名與分工依製作人 2026-12-20 提供，順序不變；未確認的授權不標成已取得 */
-  const ROLES = [['專案統籌', '莊昆翰、蔣嘉芸'], ['遊戲企劃', '蔣嘉芸'], ['劇情與世界觀設計', '蔣嘉芸'], ['GIS 資料與歷史研究', '蔣嘉芸'], ['遊戲程式開發', '莊昆翰'], ['美術與視覺設計', '莊昆翰、蔣嘉芸'], ['介面與互動設計', '莊昆翰'], ['現地調查與攝影', '莊昆翰、蔣嘉芸']];
+  const TEAM = window.G2Team, ROLES = TEAM.ROLES;   // UR-054：與終章片尾共用 team.js
   const ST = { ok: ['已確認', 'ok'], wip: ['確認中', 'wip'], tbd: ['待確認', 'tbd'] };
   const src = (h, items) => `<section class="cr-grp"><h3>${h}</h3><dl>${items.map(([n, d, s]) => `<div><dt>${n}${s ? ` <span class="cr-st ${ST[s][1]}">${ST[s][0]}</span>` : ''}</dt><dd>${d}</dd></div>`).join('')}</dl></section>`;
   const CREDITS = `<div class="cr"><div class="cr-tabs" role="tablist" aria-label="製作名錄">
       <button type="button" class="cr-tab" role="tab" data-k="team" aria-selected="true">製作團隊</button><button type="button" class="cr-tab" role="tab" data-k="ai" aria-selected="false" tabindex="-1">AI 輔助製作</button><button type="button" class="cr-tab" role="tab" data-k="src" aria-selected="false" tabindex="-1">素材與授權</button></div>
     <section class="cr-page" data-k="team" role="tabpanel">
       <p class="cr-work">《塵封的財富》<small>大林秘藏事件 — CASE No. 1</small></p>
-      <div class="cr-lead"><span>共同製作</span><b>莊昆翰<i>・</i>蔣嘉芸</b></div>
+      <div class="cr-lead"><span>共同製作</span><b>${TEAM.LEAD.join('<i>・</i>')}</b></div>
       <dl class="cr-roles">${ROLES.map(([r, n]) => `<div><dt>${r}</dt><dd>${n}</dd></div>`).join('')}</dl>
     </section>
     <section class="cr-page" data-k="ai" role="tabpanel" hidden>
-      <p class="cr-lede">本作由上述製作團隊企劃、撰寫與完成；以下 AI 工具為輔助製作工具，不列為製作者。</p>
-      ${src('使用的 AI 工具', [['Claude（Anthropic）', '協助程式開發與除錯、自動測試與驗收腳本、企劃與研究文件整理、文字修改建議。內容方向與定稿由製作團隊決定。'], ['ChatGPT（OpenAI）', '協助製作部分美術素材，包含 GIS 工具收藏卡插畫；各素材的製作方式逐項確認中。', 'wip'], ['Codex（OpenAI）', '協助程式與流程審查、開發環境檢查。'], ['Suno', '生成背景音樂；曲風方向與選曲由製作團隊決定。']])}
-      ${src('尚待確認', [['漫畫、角色立繪與其他美術素材', '製作方式與來源待製作團隊確認，確認前不推定。', 'tbd']])}
+      <p class="cr-lede">本作由上述製作團隊企劃、撰寫與完成；以下 ${TEAM.AI_NOTE}。</p>
+      ${src('使用的 AI 工具', TEAM.AI)}
+      ${src('尚待確認', [TEAM.ART_PENDING])}
     </section>
     <section class="cr-page" data-k="src" role="tabpanel" hidden>
       ${src('GIS 地圖圖資', [['中央研究院人社中心 GIS 專題中心', '歷史地圖線上圖磚（只在線上瀏覽，不下載保存）', 'wip'], ['內政部國土測繪中心', '現代地圖線上圖磚（只在線上瀏覽，不下載保存）', 'wip']])}
